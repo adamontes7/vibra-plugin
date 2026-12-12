@@ -7,6 +7,17 @@ installs to it.
 
 ## [Unreleased]
 
+### Added
+- `sound-auditor` subagent (`agents/sound-auditor.md`): the audit's read-only
+  inventory sweep in its own context, returning only the moment list as JSON.
+  Codex twin in `.codex/agents/sound-auditor.toml`.
+- Commands `/vibra:audit` and `/vibra:implement`, which run the audit and
+  implement skills.
+
+### Changed
+- `vibra-sound-audit` step 3 names the subagent per host and asks Codex for it
+  explicitly.
+
 ## [0.1.0] - 2026-12-12
 
 ### Added

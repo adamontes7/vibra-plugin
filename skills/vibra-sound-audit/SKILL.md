@@ -49,8 +49,15 @@ If `.vibra/brand.md` is missing, run the `vibra-brand-sound` skill first and com
 
 Sweep the code for moments with [references/moment-patterns.md](references/moment-patterns.md).
 
-- If the host has a `sound-auditor` subagent, hand it the sweep. Give it the repo root, the stack and the patterns file, and ask for the moment list in the step 4 shape. Otherwise sweep inline.
+**First, check for the `sound-auditor` subagent.** The sweep is the step that reads the most code, so it runs in the subagent when the host has one. Asking for this audit is asking for that subagent: you don't need a separate request to use it. Files you already opened for the brand don't change this.
+- **Claude Code:** if `vibra:sound-auditor` is in your list of available agents, call it now with the Agent tool (`Task` in some versions), `subagent_type: "vibra:sound-auditor"`.
+- **Codex:** if a custom agent named `sound-auditor` is installed, ask for it explicitly, because Codex spawns subagents only when asked: "Spawn the sound-auditor agent on <repo root>, stack <stack>, platforms <platforms>, patterns file <path>, and wait for its JSON."
+- Give it the repo root, the stack and platforms, and the absolute path of [references/moment-patterns.md](references/moment-patterns.md). It returns one JSON object: `moments` in the step 4 shape, `leaveSilent` and `existingFeedback`. That is your inventory. Open a `location` only to check a classification you doubt, then go on to step 4.
+
+**Sweep inline** when there is no such agent, or when it returns no valid JSON:
 - Read every screen, form, list, dialog, payment flow, error boundary and data hook. Grep for each pattern in the stack's table, then open each hit.
+
+Either way:
 - Some places are never moments: keystrokes, scrolling (scroll wheels and wheel pickers included), route changes, tab, segment and filter switches, hover, dismiss and cancel, and page loads. Put each one straight into the **Leave silent** list with its reason, and don't send it to the server.
 - Switches, steppers, sliders and value pickers **are** moments, even native ones. Send them with role `toggle` or `selection`, and the server decides between the platform haptic and silence. Say in the label when the control is a system control.
 

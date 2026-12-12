@@ -129,6 +129,21 @@ Ask your agent to add sound or haptics to your app, or to audit its UX feedback.
 
 Then run `vibra-sound-implement` to install it. Without the `vibra` server (not connected, or not signed in) the skill stops after the inventory and says how to connect: no plan is shown unchecked. A copy of the standards rubric (Vibra-Website-V2#41) sits in the skill's `references/` for reading offline; the server stays the authority.
 
+## Commands, the sound-auditor subagent and MCP prompts
+
+**Commands (Claude Code).** Two thin entry points that run the skills:
+
+| Command | Runs | Argument |
+|---|---|---|
+| `/vibra:audit` | `vibra-sound-audit`, from detection to the approval question | optional: the part of the app to focus on |
+| `/vibra:implement` | `vibra-sound-implement` on an approved plan | optional: the plan's path (default `.vibra/sound-plan.json`) |
+
+**The `sound-auditor` subagent** ([`agents/sound-auditor.md`](agents/sound-auditor.md), `vibra:sound-auditor` in Claude Code) does the audit's inventory sweep in its own context. It has only Read, Grep and Glob, reads the audit skill's [`moment-patterns.md`](skills/vibra-sound-audit/references/moment-patterns.md) before it searches, and hands back one JSON object: `moments` (the audit's step 4 fields, in the sound plan's moment shape without the decision), `leaveSilent` and `existingFeedback`. The main conversation gets that list, not the files it read. It is optional: without subagents, the skill sweeps inline and finds the same moments.
+
+**Codex** gets a twin, [`.codex/agents/sound-auditor.toml`](.codex/agents/sound-auditor.toml). Codex spawns a subagent only when asked, so the audit skill asks for `sound-auditor` by name. Packaging it for Codex installs is P2 (Vibra-Website-V2#54); until then, copy the file into your project's `.codex/agents/` or `~/.codex/agents/`. Keep its instructions in step with the Claude Code file.
+
+**MCP prompts** for hosts without skills (VS Code Copilot, MCP Inspector and others): the `vibra` server offers the prompts `audit` (argument `focus`) and `implement` (argument `plan`). Each carries the workflow in short form and names the tools in the order to call them. In Claude Code they also show up as `/mcp__plugin_vibra_vibra__audit` and `/mcp__plugin_vibra_vibra__implement`, but prefer the commands above, which run the full skills. The prompts live in the website repo, under `lib/mcp/prompts/`.
+
 ## Install an approved plan (`vibra-sound-implement`)
 
 Once you've approved a plan in `vibra-sound-audit`, start the install yourself. It changes your code, so your agent never starts it on its own:
@@ -136,6 +151,8 @@ Once you've approved a plan in `vibra-sound-audit`, start the install yourself. 
 ```
 /vibra:vibra-sound-implement
 ```
+
+`/vibra:implement` does the same: it reads the skill file directly, because the skill is set so the agent can't load it by itself.
 
 The skill:
 
