@@ -22,5 +22,7 @@ jobs:
         run: claude plugin validate .
       - name: Lint skills
         run: node scripts/lint-skills.mjs
-      - name: Test the skills lint
+      - name: Check the host manifests agree
+        run: node scripts/check-manifests.mjs
+      - name: Test the skills lint and the manifests check
         run: node --test scripts/*.test.mjs
