@@ -12,8 +12,8 @@ installs to it.
   plays the plugin headless in Claude Code and Codex on every golden fixture,
   brand and host, a scorer for recall, precision, silence, "must" violations,
   brand, install and privacy, a Markdown report per run, a local MCP harness,
-  the MCP contract and Inspector checks on every pull request, a nightly eval
-  workflow, and the security review.
+  the MCP contract and Inspector checks on every pull request, and the
+  security review.
 - `sound-auditor` subagent (`agents/sound-auditor.md`): the audit's read-only
   inventory sweep in its own context, returning only the moment list as JSON.
   Codex twin in `.codex/agents/sound-auditor.toml`.

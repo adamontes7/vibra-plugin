@@ -78,7 +78,6 @@ Other flags: `--parallel N` (cells side by side), `--model <alias>`, `--codex-mo
 |---|---|---|
 | `ci.yml` → `evals-schema` | Every pull request | The fixtures' answer keys (`npm run check` in `fixtures/`) and the scorer's tests |
 | `ci.yml` → `mcp-contract` | Every pull request | Against production: the 401 Bearer challenge, RFC 9728 metadata, CIMD and PKCE on the authorization server. With a `VIBRA_MCP_TOKEN` secret, MCP Inspector CLI also lists the tools and prompts the skills call and checks each tool has an `outputSchema` |
-| `evals.yml` | Nightly, and by hand (`workflow_dispatch`) | The matrix against the harness. Needs `ANTHROPIC_API_KEY` and `WEBSITE_REPO_TOKEN` (read access to the website repo, for the harness); Codex runs only with `OPENAI_API_KEY`. Pushes the report to the `evals/reports` branch and uploads the runs as an artifact. Skips with a warning when a secret is missing |
 
 `VIBRA_MCP_TOKEN` has to be a token AuthKit issued for `https://www.vibra.dev/api/mcp`. Those expire in minutes, so the Inspector step stays skipped until there is a long-lived eval credential (a website change, not made here).
 

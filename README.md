@@ -323,4 +323,4 @@ node evals/harness/start.mjs --website ../Vibra-Website-V2       # a local serve
 node evals/run.mjs --mcp-url http://localhost:3055/api/mcp --fixtures nextjs-app --brands brand-a --hosts claude --reps 1
 ```
 
-On every pull request CI also checks the fixtures' answer keys, tests the scorer, and checks the production server's sign-in contract (and, with a `VIBRA_MCP_TOKEN` secret, lists its tools with MCP Inspector). The full matrix costs money, so it runs nightly or by hand (`.github/workflows/evals.yml`). See [evals/README.md](evals/README.md) for the scores, the D9 bar and the release gate.
+On every pull request CI also checks the fixtures' answer keys, tests the scorer, and checks the production server's sign-in contract (and, with a `VIBRA_MCP_TOKEN` secret, lists its tools with MCP Inspector). The eval runs themselves use a model, so they only run when someone starts them by hand. See [evals/README.md](evals/README.md) for the scores, the D9 bar and the release gate.
