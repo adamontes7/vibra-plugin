@@ -1,0 +1,102 @@
+name: Evals
+
+# The full eval matrix costs money (see `node evals/run.mjs --estimate`), so it
+# runs nightly and by hand, never on pull requests. Vibra-Website-V2#55.
+on:
+  schedule:
+    - cron: "17 7 * * *"
+  workflow_dispatch:
+    inputs:
+      fixtures:
+        description: "Fixtures, comma-separated (empty: all)"
+        required: false
+      brands:
+        description: "Brands, comma-separated (empty: brand-a,brand-b)"
+        required: false
+      hosts:
+        description: "Hosts (claude, codex)"
+        required: false
+        default: claude
+      reps:
+        description: "Runs per cell"
+        required: false
+        default: "3"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: evals
+  cancel-in-progress: false
+
+jobs:
+  evals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 600
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      WEBSITE_REPO_TOKEN: ${{ secrets.WEBSITE_REPO_TOKEN }}
+    steps:
+      - name: Needs secrets
+        if: env.ANTHROPIC_API_KEY == '' || env.WEBSITE_REPO_TOKEN == ''
+        run: |
+          echo "::warning::Evals need ANTHROPIC_API_KEY and WEBSITE_REPO_TOKEN (read access to adamontes7/Vibra-Website-V2, for the local harness). Skipping."
+          exit 0
+      - uses: actions/checkout@v4
+        if: env.ANTHROPIC_API_KEY != '' && env.WEBSITE_REPO_TOKEN != ''
+      - uses: actions/checkout@v4
+        if: env.ANTHROPIC_API_KEY != '' && env.WEBSITE_REPO_TOKEN != ''
+        with:
+          repository: adamontes7/Vibra-Website-V2
+          token: ${{ secrets.WEBSITE_REPO_TOKEN }}
+          path: website
+      - uses: actions/setup-node@v4
+        if: env.ANTHROPIC_API_KEY != '' && env.WEBSITE_REPO_TOKEN != ''
+        with:
+          node-version: 22
+      - name: Install Claude Code, Codex and the website
+        if: env.ANTHROPIC_API_KEY != '' && env.WEBSITE_REPO_TOKEN != ''
+        run: |
+          npm install -g @anthropic-ai/claude-code@latest
+          if [ -n "$OPENAI_API_KEY" ]; then npm install -g @openai/codex@latest; fi
+          (cd website && npm ci --no-audit --no-fund)
+      - name: Start the local harness
+        if: env.ANTHROPIC_API_KEY != '' && env.WEBSITE_REPO_TOKEN != ''
+        run: |
+          node evals/harness/start.mjs --website website --port 3055 > harness.out 2>&1 &
+          for i in $(seq 1 60); do curl -sf localhost:3055/health && break; sleep 2; done
+      - name: Run the matrix
+        if: env.ANTHROPIC_API_KEY != '' && env.WEBSITE_REPO_TOKEN != ''
+        env:
+          IN_HOSTS: ${{ inputs.hosts || 'claude' }}
+          IN_REPS: ${{ inputs.reps || '3' }}
+          IN_FIXTURES: ${{ inputs.fixtures }}
+          IN_BRANDS: ${{ inputs.brands }}
+        run: |
+          HOSTS="$IN_HOSTS"
+          if [ -z "$OPENAI_API_KEY" ]; then HOSTS=$(echo "$HOSTS" | sed 's/,*codex//; s/^,//'); fi
+          ARGS="--hosts ${HOSTS:-claude} --reps $IN_REPS --parallel 3 --mcp-url http://localhost:3055/api/mcp --runs-dir $RUNNER_TEMP/vibra-evals"
+          [ -n "$IN_FIXTURES" ] && ARGS="$ARGS --fixtures $IN_FIXTURES"
+          [ -n "$IN_BRANDS" ] && ARGS="$ARGS --brands $IN_BRANDS"
+          node evals/run.mjs --estimate $ARGS
+          node evals/run.mjs $ARGS --run-id "ci-$(date -u +%Y-%m-%d-%H%M)"
+      - name: Commit the report
+        if: env.ANTHROPIC_API_KEY != '' && env.WEBSITE_REPO_TOKEN != ''
+        run: |
+          git config user.name "vibra-evals"
+          git config user.email "evals@users.noreply.github.com"
+          git checkout -B evals/reports
+          git add evals/reports
+          git commit -m "Eval report $(date -u +%Y-%m-%d)" || exit 0
+          git push -f origin evals/reports
+      - uses: actions/upload-artifact@v4
+        if: always() && env.ANTHROPIC_API_KEY != ''
+        with:
+          name: eval-runs
+          path: |
+            ${{ runner.temp }}/vibra-evals/*/cells/*/result.json
+            ${{ runner.temp }}/vibra-evals/*/cells/*/*.out.md
+            evals/reports/
+            harness.out
+          retention-days: 14

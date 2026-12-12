@@ -1,0 +1,34 @@
+{
+  "$comment": "The eval matrix (Vibra-Website-V2#55): every fixture x brand x host, reps runs each. evals/README.md explains each field.",
+  "fixtures": {
+    "nextjs-app": {
+      "install": [["npm", "ci", "--no-audit", "--no-fund", "--prefer-offline"]],
+      "build": [["npm", "run", "build"]]
+    },
+    "vite-spa": {
+      "install": [["npm", "ci", "--no-audit", "--no-fund", "--prefer-offline"]],
+      "build": [["npm", "run", "build"]]
+    },
+    "expo-app": {
+      "install": [["npm", "ci", "--no-audit", "--no-fund", "--prefer-offline"]],
+      "build": [["npx", "tsc", "--noEmit"]]
+    },
+    "swiftui-app": {
+      "install": [],
+      "build": [["swift", "build"]],
+      "buildOn": ["darwin"]
+    }
+  },
+  "brands": ["brand-a", "brand-b"],
+  "hosts": ["claude", "codex"],
+  "reps": 3,
+  "tolerance": 3,
+  "bar": { "recall": 0.8, "precision": 0.8, "mustViolations": 0, "silence": 0.9 },
+  "turnTimeoutMinutes": 40,
+  "maxBudgetUsdPerTurn": 15,
+  "codexPricing": null,
+  "estimate": {
+    "$comment": "Used only when no earlier run has a measured cost for a fixture and host. USD per cell (audit + approval + install).",
+    "defaultCellUsd": { "claude": 6, "codex": 4 }
+  }
+}
