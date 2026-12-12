@@ -1,0 +1,10 @@
+{
+  "$schema": "../../schema/brand-expected.schema.json",
+  "brand": "Stillwater (calm wellness)",
+  "brief": "BRAND.md",
+  "descriptorPool": ["Calm", "Soft", "Grounded", "Airy", "Spacious"],
+  "soundSystem": "zen-master",
+  "mustNotPick": ["lightweight", "space-man"],
+  "heroCandidates": ["all-todos-done"],
+  "why": "Unhurried, warm, earthy, used in quiet rooms: Calm, Soft, Grounded is a near-literal match. A playful or cosmic system would fight 'never shouts' and 'no confetti'."
+}

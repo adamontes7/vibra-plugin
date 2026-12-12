@@ -1,0 +1,11 @@
+{
+  "$schema": "../../schema/brand-expected.schema.json",
+  "brand": "Starcadets (space-themed kids' learning)",
+  "brief": "BRAND.md",
+  "descriptorPool": ["Cosmic", "Floaty", "Bright", "Happy", "Airy"],
+  "soundSystem": "space-man",
+  "alsoAcceptable": ["lightweight"],
+  "mustNotPick": ["deep-dive"],
+  "heroCandidates": ["onboarding-complete"],
+  "why": "Space theme, twinkly, weightless, floaty drifts: Cosmic, Floaty, Bright. Lightweight (Happy, Airy) is a defensible second for kids; Deep Dive is the brief's explicit 'dark or heavy'."
+}

@@ -1,0 +1,21 @@
+{
+  "$comment": "DRAFT rule ids for the 15 starting rules in Vibra-Website-V2#41. K1 owns the real rubric.json; when it lands, replace this file's ids with K1's and update every ruleRefs entry (run `npm run check` to find stale ones).",
+  "version": "draft-k1-2026-12-12",
+  "rules": [
+    { "id": "R-CHANNEL-01", "severity": "must", "title": "Never the only channel: every cue has a visual or text equivalent" },
+    { "id": "R-DEVICE-01", "severity": "must", "title": "Respect the device: silent switch, system volume, system haptics and vibration settings" },
+    { "id": "R-TOGGLE-01", "severity": "must", "title": "The app has its own sound and haptics toggles and works with both off" },
+    { "id": "R-GESTURE-01", "severity": "must", "title": "No sound before a user gesture; anything automatic over 3 s gets pause or volume control" },
+    { "id": "R-EARN-01", "severity": "must", "title": "Earn the moment: outcomes, state changes, things that need attention; never every tap; silence is the default" },
+    { "id": "R-STRENGTH-01", "severity": "should", "title": "Strength follows importance; frequent cues are near-imperceptible; errors may be stronger than success" },
+    { "id": "R-SEMANTIC-01", "severity": "should", "title": "Semantic mapping: notification types for outcomes, selection for changing values, impact for physical metaphors" },
+    { "id": "R-CONSIST-01", "severity": "should", "title": "Consistency: the same interaction always gets the same cue" },
+    { "id": "R-SYNC-01", "severity": "should", "title": "Sync with visuals: time-locked, matching their weight and sharpness" },
+    { "id": "R-BUZZ-01", "severity": "should", "title": "Clear, not buzzy: short transients, no long one-shot vibrations for touch" },
+    { "id": "R-DISCRIM-01", "severity": "should", "title": "Discriminable sound: short, distinct rhythm and timbre, about 150 Hz to 5 kHz, never loudness alone" },
+    { "id": "R-REPEAT-01", "severity": "should", "title": "Repetition-proof: frequent sounds are shorter and gentler; hero and celebration sounds are rare" },
+    { "id": "R-ALARM-01", "severity": "must", "title": "No alarm fatigue: few priority levels, urgent sounds only for real urgency" },
+    { "id": "R-PLATFORM-01", "severity": "must", "title": "Platform capability: feature-detect navigator.vibrate and Core Haptics, and fall back" },
+    { "id": "R-BRAND-01", "severity": "should", "title": "Brand-aligned: one sound system across the app, chosen from the brand profile; hero sounds stay rare" }
+  ]
+}

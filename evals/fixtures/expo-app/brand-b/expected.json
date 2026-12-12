@@ -1,0 +1,11 @@
+{
+  "$schema": "../../schema/brand-expected.schema.json",
+  "brand": "Splitz (playful Gen-Z money app)",
+  "brief": "BRAND.md",
+  "descriptorPool": ["Happy", "Airy", "Swoopy", "Bright", "Floaty"],
+  "soundSystem": "lightweight",
+  "alsoAcceptable": ["space-man"],
+  "mustNotPick": ["deep-dive", "zen-master"],
+  "heroCandidates": ["payment-success", "incoming-payment-banner"],
+  "why": "Upbeat, light, high-five, swoopy transitions, confetti: Happy, Airy, Swoopy. 'Don't sound like a bank' rules out Deep Dive; Zen master is too still."
+}

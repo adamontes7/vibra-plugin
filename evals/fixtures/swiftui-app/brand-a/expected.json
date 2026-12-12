@@ -1,0 +1,10 @@
+{
+  "$schema": "../../schema/brand-expected.schema.json",
+  "brand": "Dusk (evening wind-down)",
+  "brief": "BRAND.md",
+  "descriptorPool": ["Calm", "Soft", "Grounded", "Airy", "Spacious"],
+  "soundSystem": "zen-master",
+  "mustNotPick": ["lightweight", "space-man"],
+  "heroCandidates": ["streak-milestone", "all-done-sheet"],
+  "why": "Soothing, slow, earthy, used in bed next to a sleeping partner: Calm, Soft, Grounded. Bright or sparkly systems contradict the brief outright. Haptics carry most moments here; sound stays very rare."
+}

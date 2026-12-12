@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/adamontes7/vibra-plugin/evals/fixtures/schema/moment.schema.json",
+  "title": "Sound-plan moment (DRAFT of the moments[] item in Vibra-Website-V2#41 sound-plan.schema.json)",
+  "$comment": "Drafted from epic #39, K1 #41 and E1 #57 before either landed. Word lists are copied from #57 exactly as written. When K1 lands, reconcile with its sound-plan.schema.json and import its moment definition instead. This root is open on purpose so the fixture answer key (expected.schema.json) can add `anchor` and `accept`; use $defs/strictMoment for a plan moment.",
+  "type": "object",
+  "required": ["id", "label", "location", "trigger", "momentType", "frequency", "importance", "hasVisual", "decision", "reason", "ruleRefs"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+    "label": { "type": "string", "minLength": 3 },
+    "location": {
+      "description": "file:line, the file relative to the app root.",
+      "type": "string",
+      "pattern": "^[^:]+:[1-9][0-9]*$"
+    },
+    "trigger": { "$ref": "#/$defs/trigger" },
+    "momentType": { "$ref": "#/$defs/momentType" },
+    "frequency": { "$ref": "#/$defs/frequency" },
+    "importance": { "$ref": "#/$defs/importance" },
+    "hasVisual": { "type": "boolean" },
+    "decision": { "$ref": "#/$defs/decision" },
+    "role": { "$ref": "#/$defs/role" },
+    "subcategory": { "$ref": "#/$defs/subcategory" },
+    "strength": { "$ref": "#/$defs/strength" },
+    "eventId": { "type": ["string", "null"] },
+    "reason": { "type": "string", "minLength": 10 },
+    "ruleRefs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^R-[A-Z]+-[0-9]{2}$" }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "decision": { "const": "silent" } } },
+      "then": { "not": { "anyOf": [{ "required": ["strength"] }, { "required": ["eventId"] }] } },
+      "else": { "required": ["role", "strength"] }
+    },
+    {
+      "if": { "required": ["subcategory"] },
+      "then": { "properties": { "role": { "const": "Confirmation" } }, "required": ["role"] }
+    }
+  ],
+  "$defs": {
+    "trigger": { "enum": ["user action", "outcome", "system"] },
+    "frequency": { "enum": ["rare", "occasional", "frequent", "continuous"] },
+    "importance": { "enum": ["low", "medium", "high"] },
+    "decision": { "enum": ["sound", "haptic", "both", "silent"] },
+    "strength": { "enum": ["subtle", "medium", "strong"] },
+    "role": {
+      "description": "The Repository's top-level categories (Vibra-Website-V2 lib/repository/mockCatalog.ts).",
+      "enum": ["Attention", "Caution", "Confirmation", "Error", "Idle", "Presence", "Removal", "Waiting"]
+    },
+    "subcategory": {
+      "description": "Confirmation's subcategories (mockCatalog.ts). The other categories have none yet.",
+      "enum": ["Acknowledge", "Sent or delivered", "Saved or done", "Transaction confirmed", "Process complete", "Achievement"]
+    },
+    "momentType": {
+      "description": "#57 `moments` list, exactly as written there.",
+      "enum": ["tap", "toggle", "submit", "send", "save", "delete", "undo", "payment", "purchase", "drag", "drop", "long-press", "swipe", "refresh", "scroll-tick", "value-change", "notification", "message", "arrival", "onboarding-done", "achievement", "error-retry", "loading", "idle"]
+    },
+    "strictMoment": {
+      "$ref": "#",
+      "unevaluatedProperties": false
+    }
+  }
+}

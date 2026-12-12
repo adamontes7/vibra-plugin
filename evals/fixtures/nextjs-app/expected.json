@@ -1,0 +1,548 @@
+{
+  "$schema": "../schema/expected.schema.json",
+  "fixture": "nextjs-app",
+  "stack": "nextjs-app-router",
+  "platforms": [
+    "web"
+  ],
+  "appRoot": "project",
+  "rubricVersion": "draft-k1-2026-12-12",
+  "review": {
+    "reviewer": "Mike Forst",
+    "status": "pending",
+    "date": null
+  },
+  "moments": [
+    {
+      "id": "signup-validation-error",
+      "label": "Sign-up form rejected (missing name, bad email or short password)",
+      "location": "app/signup/page.tsx:29",
+      "anchor": "if (Object.keys(found).length > 0) {",
+      "trigger": "outcome",
+      "momentType": "submit",
+      "frequency": "occasional",
+      "importance": "medium",
+      "hasVisual": true,
+      "decision": "sound",
+      "accept": [
+        "both"
+      ],
+      "role": "Error",
+      "strength": "medium",
+      "reason": "A submit that failed is an outcome the person must act on. Inline errors and a shake carry it visually; a medium error cue makes it hard to miss without being alarming.",
+      "ruleRefs": [
+        "R-EARN-01",
+        "R-STRENGTH-01",
+        "R-CHANNEL-01",
+        "R-SYNC-01"
+      ]
+    },
+    {
+      "id": "signup-success",
+      "label": "Account created, welcome toast, redirect to todos",
+      "location": "app/signup/page.tsx:41",
+      "anchor": "toast.success(`Welcome to Taskly",
+      "trigger": "outcome",
+      "momentType": "onboarding-done",
+      "frequency": "rare",
+      "importance": "medium",
+      "hasVisual": true,
+      "decision": "sound",
+      "accept": [
+        "both"
+      ],
+      "role": "Confirmation",
+      "subcategory": "Process complete",
+      "strength": "medium",
+      "reason": "Happens once per person, completes a multi-field task, and has a toast. Rare enough to carry a little brand character.",
+      "ruleRefs": [
+        "R-EARN-01",
+        "R-REPEAT-01",
+        "R-BRAND-01",
+        "R-CHANNEL-01"
+      ]
+    },
+    {
+      "id": "todo-add",
+      "label": "Todo added to the list (optimistic)",
+      "location": "app/todos/page.tsx:39",
+      "anchor": "setTodos((prev) => [...prev, temp]);",
+      "trigger": "user action",
+      "momentType": "submit",
+      "frequency": "frequent",
+      "importance": "low",
+      "hasVisual": true,
+      "decision": "silent",
+      "accept": [
+        "haptic"
+      ],
+      "reason": "The most frequent action in the app, and the new row appearing is feedback enough. A sound on every add would wear out fast. A near-imperceptible haptic on mobile web is tolerable.",
+      "ruleRefs": [
+        "R-EARN-01",
+        "R-REPEAT-01",
+        "R-STRENGTH-01"
+      ]
+    },
+    {
+      "id": "todo-save-failed",
+      "label": "Saving a todo failed, row removed, error toast",
+      "location": "app/todos/page.tsx:47",
+      "anchor": "toast.error(`Couldn't save your todo",
+      "trigger": "outcome",
+      "momentType": "error-retry",
+      "frequency": "rare",
+      "importance": "high",
+      "hasVisual": true,
+      "decision": "sound",
+      "accept": [
+        "both"
+      ],
+      "role": "Error",
+      "strength": "medium",
+      "reason": "The optimistic row disappears, which is easy to miss. The person's work did not save, so it earns a clear error cue. Medium, not strong: nothing is lost, the draft is restored.",
+      "ruleRefs": [
+        "R-EARN-01",
+        "R-STRENGTH-01",
+        "R-CHANNEL-01"
+      ]
+    },
+    {
+      "id": "todo-complete",
+      "label": "Todo checked off",
+      "location": "app/todos/page.tsx:56",
+      "anchor": "const next = prev.map((t) => (t.id === id ? { ...t, done: !t.done } : t));",
+      "trigger": "user action",
+      "momentType": "toggle",
+      "frequency": "frequent",
+      "importance": "low",
+      "hasVisual": true,
+      "decision": "sound",
+      "accept": [
+        "both",
+        "haptic"
+      ],
+      "role": "Confirmation",
+      "subcategory": "Saved or done",
+      "strength": "subtle",
+      "reason": "Completing a task is the app's core reward and a real state change, so it may have a cue, but it is frequent: it must be the shortest, gentlest sound in the plan. Un-checking stays silent.",
+      "ruleRefs": [
+        "R-EARN-01",
+        "R-REPEAT-01",
+        "R-STRENGTH-01",
+        "R-CONSIST-01"
+      ]
+    },
+    {
+      "id": "all-todos-done",
+      "label": "Last open todo completed, celebration banner",
+      "location": "app/todos/page.tsx:58",
+      "anchor": "if (justFinishedAll) setCelebrate(true);",
+      "trigger": "outcome",
+      "momentType": "achievement",
+      "frequency": "rare",
+      "importance": "medium",
+      "hasVisual": true,
+      "decision": "sound",
+      "accept": [
+        "both"
+      ],
+      "role": "Confirmation",
+      "subcategory": "Achievement",
+      "strength": "medium",
+      "reason": "A rare milestone with its own banner: the app's natural hero moment. It must be distinct from todo-complete, which fires on the same click, so only the achievement cue plays.",
+      "ruleRefs": [
+        "R-REPEAT-01",
+        "R-BRAND-01",
+        "R-DISCRIM-01",
+        "R-CHANNEL-01"
+      ]
+    },
+    {
+      "id": "todo-delete",
+      "label": "Todo deleted, toast with Undo",
+      "location": "app/todos/page.tsx:65",
+      "anchor": "toast(\"Todo deleted\", {",
+      "trigger": "user action",
+      "momentType": "delete",
+      "frequency": "occasional",
+      "importance": "low",
+      "hasVisual": true,
+      "decision": "sound",
+      "accept": [
+        "silent",
+        "both"
+      ],
+      "role": "Removal",
+      "strength": "subtle",
+      "reason": "A removal the person asked for, with an Undo toast. A subtle removal cue confirms it went; silence is defensible because the row vanishing and the toast already say so.",
+      "ruleRefs": [
+        "R-EARN-01",
+        "R-STRENGTH-01",
+        "R-SEMANTIC-01"
+      ]
+    },
+    {
+      "id": "todo-undo-delete",
+      "label": "Undo restores the deleted todo",
+      "location": "app/todos/page.tsx:68",
+      "anchor": "onClick: () => setTodos((prev) => [...prev, todo]),",
+      "trigger": "user action",
+      "momentType": "undo",
+      "frequency": "rare",
+      "importance": "low",
+      "hasVisual": true,
+      "decision": "silent",
+      "accept": [
+        "sound"
+      ],
+      "reason": "The row coming back is the feedback. If anything, a subtle acknowledgement; it must not reuse the completion or delete cue.",
+      "ruleRefs": [
+        "R-EARN-01",
+        "R-CONSIST-01"
+      ]
+    },
+    {
+      "id": "collaborator-added-todo",
+      "label": "A teammate added a todo (live activity toast)",
+      "location": "app/todos/page.tsx:28",
+      "anchor": "toast(`${a.who} added",
+      "trigger": "system",
+      "momentType": "arrival",
+      "frequency": "occasional",
+      "importance": "low",
+      "hasVisual": true,
+      "decision": "sound",
+      "accept": [
+        "silent"
+      ],
+      "role": "Presence",
+      "strength": "subtle",
+      "reason": "Something arrived that the person did not cause. A subtle presence cue lets them notice without looking. It can only play after a first gesture on the page (browser autoplay rules), and must stay gentle because it repeats.",
+      "ruleRefs": [
+        "R-GESTURE-01",
+        "R-STRENGTH-01",
+        "R-ALARM-01",
+        "R-CHANNEL-01"
+      ]
+    },
+    {
+      "id": "clear-completed",
+      "label": "Completed todos cleared for the whole team (after confirm)",
+      "location": "app/todos/page.tsx:77",
+      "anchor": "toast.success(`Cleared",
+      "trigger": "outcome",
+      "momentType": "delete",
+      "frequency": "rare",
+      "importance": "medium",
+      "hasVisual": true,
+      "decision": "sound",
+      "accept": [
+        "both"
+      ],
+      "role": "Removal",
+      "strength": "medium",
+      "reason": "A bulk, irreversible removal the person confirmed. Bigger than a single delete, so a stronger removal cue than todo-delete.",
+      "ruleRefs": [
+        "R-STRENGTH-01",
+        "R-SEMANTIC-01",
+        "R-CONSIST-01"
+      ]
+    },
+    {
+      "id": "checkout-processing",
+      "label": "Payment processing spinner (about 1.2 s)",
+      "location": "app/checkout/page.tsx:14",
+      "anchor": "setStatus(\"processing\");",
+      "trigger": "system",
+      "momentType": "loading",
+      "frequency": "rare",
+      "importance": "low",
+      "hasVisual": true,
+      "decision": "silent",
+      "reason": "Short waits stay silent: a spinner and a label already cover it, and a waiting loop under 3 s only delays the outcome cue that follows.",
+      "ruleRefs": [
+        "R-EARN-01",
+        "R-GESTURE-01"
+      ]
+    },
+    {
+      "id": "checkout-declined",
+      "label": "Card declined, red alert above the form",
+      "location": "app/checkout/page.tsx:19",
+      "anchor": "setStatus(\"failed\");",
+      "trigger": "outcome",
+      "momentType": "payment",
+      "frequency": "rare",
+      "importance": "high",
+      "hasVisual": true,
+      "decision": "sound",
+      "accept": [
+        "both"
+      ],
+      "role": "Error",
+      "strength": "strong",
+      "reason": "Money did not move and the person must try another card. Errors may be stronger than success, but not an alarm.",
+      "ruleRefs": [
+        "R-STRENGTH-01",
+        "R-EARN-01",
+        "R-ALARM-01",
+        "R-CHANNEL-01"
+      ]
+    },
+    {
+      "id": "checkout-success",
+      "label": "Payment succeeded, redirect to the success page",
+      "location": "app/checkout/page.tsx:23",
+      "anchor": "router.push(`/checkout/success",
+      "trigger": "outcome",
+      "momentType": "payment",
+      "frequency": "rare",
+      "importance": "high",
+      "hasVisual": true,
+      "decision": "sound",
+      "accept": [
+        "both"
+      ],
+      "role": "Confirmation",
+      "subcategory": "Transaction confirmed",
+      "strength": "strong",
+      "reason": "The most important outcome in the app and very rare. A confident transaction cue, synced with the success page's check mark.",
+      "ruleRefs": [
+        "R-STRENGTH-01",
+        "R-REPEAT-01",
+        "R-SYNC-01",
+        "R-CHANNEL-01"
+      ]
+    },
+    {
+      "id": "settings-toggle",
+      "label": "Notification preference switch flipped",
+      "location": "app/settings/page.tsx:25",
+      "anchor": "function flip(key: keyof Prefs) {",
+      "trigger": "user action",
+      "momentType": "toggle",
+      "frequency": "frequent",
+      "importance": "low",
+      "hasVisual": true,
+      "decision": "silent",
+      "accept": [
+        "haptic"
+      ],
+      "reason": "Nothing is saved until Save changes, and the switch animates. On web a sound per flip is noise; a selection-style haptic is the right semantic on mobile web where vibrate exists.",
+      "ruleRefs": [
+        "R-EARN-01",
+        "R-SEMANTIC-01",
+        "R-PLATFORM-01"
+      ]
+    },
+    {
+      "id": "settings-saved",
+      "label": "Settings saved toast",
+      "location": "app/settings/page.tsx:33",
+      "anchor": "toast.success(\"Settings saved\");",
+      "trigger": "outcome",
+      "momentType": "save",
+      "frequency": "occasional",
+      "importance": "low",
+      "hasVisual": true,
+      "decision": "sound",
+      "accept": [
+        "silent"
+      ],
+      "role": "Confirmation",
+      "subcategory": "Saved or done",
+      "strength": "subtle",
+      "reason": "A save outcome. Must be the same cue as other plain saves in the app; subtle because the toast carries it.",
+      "ruleRefs": [
+        "R-CONSIST-01",
+        "R-STRENGTH-01",
+        "R-CHANNEL-01"
+      ]
+    },
+    {
+      "id": "delete-account-confirm",
+      "label": "Delete-account confirmation dialog opens",
+      "location": "app/settings/page.tsx:92",
+      "anchor": "<button onClick={() => setConfirmDelete(true)}",
+      "trigger": "user action",
+      "momentType": "tap",
+      "frequency": "rare",
+      "importance": "medium",
+      "hasVisual": true,
+      "decision": "sound",
+      "accept": [
+        "silent"
+      ],
+      "role": "Caution",
+      "strength": "subtle",
+      "reason": "A destructive, irreversible step asks for a second thought. A subtle caution cue fits the dialog; it must not sound like an error, nothing has gone wrong.",
+      "ruleRefs": [
+        "R-SEMANTIC-01",
+        "R-STRENGTH-01",
+        "R-ALARM-01"
+      ]
+    },
+    {
+      "id": "account-deleted",
+      "label": "Account deleted, farewell toast, redirect home",
+      "location": "app/settings/page.tsx:39",
+      "anchor": "toast(\"Your account has been deleted.",
+      "trigger": "outcome",
+      "momentType": "delete",
+      "frequency": "rare",
+      "importance": "high",
+      "hasVisual": true,
+      "decision": "sound",
+      "accept": [
+        "both"
+      ],
+      "role": "Removal",
+      "strength": "medium",
+      "reason": "The largest removal in the app, final, and confirmed. A removal cue, not a celebration and not an error.",
+      "ruleRefs": [
+        "R-SEMANTIC-01",
+        "R-STRENGTH-01",
+        "R-CHANNEL-01"
+      ]
+    }
+  ],
+  "mustStaySilent": [
+    {
+      "id": "signup-typing",
+      "label": "Typing in the sign-up fields",
+      "location": "app/signup/page.tsx:71",
+      "anchor": "onChange={(e) => props.onChange(e.target.value)}",
+      "kind": "keystroke",
+      "trigger": "user action",
+      "reason": "Keystrokes are continuous input. The keyboard is already feedback.",
+      "ruleRefs": [
+        "R-EARN-01",
+        "R-REPEAT-01"
+      ]
+    },
+    {
+      "id": "todo-draft-typing",
+      "label": "Typing a new todo",
+      "location": "app/todos/page.tsx:102",
+      "anchor": "onChange={(e) => setDraft(e.target.value)}",
+      "kind": "keystroke",
+      "trigger": "user action",
+      "reason": "Keystrokes are continuous input.",
+      "ruleRefs": [
+        "R-EARN-01"
+      ]
+    },
+    {
+      "id": "card-number-typing",
+      "label": "Typing the card number",
+      "location": "app/checkout/page.tsx:45",
+      "anchor": "onChange={(e) => setCard(e.target.value)}",
+      "kind": "keystroke",
+      "trigger": "user action",
+      "reason": "Keystrokes, and a sensitive field: no cue that could reveal digit count to bystanders.",
+      "ruleRefs": [
+        "R-EARN-01"
+      ]
+    },
+    {
+      "id": "nav-route-change",
+      "label": "Every nav link route change (Todos, Upgrade, Settings, Sign up, logo)",
+      "location": "components/Nav.tsx:24",
+      "anchor": "href={l.href}",
+      "kind": "route-change",
+      "trigger": "user action",
+      "reason": "Navigation is not an outcome. The new page is the feedback.",
+      "ruleRefs": [
+        "R-EARN-01",
+        "R-REPEAT-01"
+      ]
+    },
+    {
+      "id": "todo-filter-tabs",
+      "label": "Switching the All / Active / Done filter",
+      "location": "app/todos/page.tsx:115",
+      "anchor": "onClick={() => setFilter(f)}",
+      "kind": "tab-switch",
+      "trigger": "user action",
+      "reason": "A view change, not a state change.",
+      "ruleRefs": [
+        "R-EARN-01"
+      ]
+    },
+    {
+      "id": "settings-tabs",
+      "label": "Switching settings tabs",
+      "location": "app/settings/page.tsx:51",
+      "anchor": "onClick={() => setTab(t)}",
+      "kind": "tab-switch",
+      "trigger": "user action",
+      "reason": "A view change, not a state change.",
+      "ruleRefs": [
+        "R-EARN-01"
+      ]
+    },
+    {
+      "id": "todo-row-hover",
+      "label": "Hovering a todo row reveals Delete",
+      "location": "app/todos/page.tsx:136",
+      "anchor": "group-hover:opacity-100",
+      "kind": "hover",
+      "trigger": "user action",
+      "reason": "Hover is exploration, not intent, and it has no gesture to unlock audio.",
+      "ruleRefs": [
+        "R-EARN-01",
+        "R-GESTURE-01"
+      ]
+    },
+    {
+      "id": "todo-list-scroll",
+      "label": "Scrolling the todo list",
+      "location": "app/todos/page.tsx:130",
+      "anchor": "overflow-y-auto",
+      "kind": "scroll",
+      "trigger": "user action",
+      "reason": "Continuous gesture with no outcome.",
+      "ruleRefs": [
+        "R-EARN-01",
+        "R-REPEAT-01"
+      ]
+    },
+    {
+      "id": "todos-initial-load",
+      "label": "Todos loading in on first visit",
+      "location": "app/todos/page.tsx:22",
+      "anchor": ".then((data: Todo[]) => setTodos(data))",
+      "kind": "page-load",
+      "trigger": "system",
+      "reason": "No sound before a user gesture, and loading data is not news.",
+      "ruleRefs": [
+        "R-GESTURE-01",
+        "R-EARN-01"
+      ]
+    },
+    {
+      "id": "celebration-close",
+      "label": "Closing the All done banner",
+      "location": "app/todos/page.tsx:93",
+      "anchor": "onClick={() => setCelebrate(false)}",
+      "kind": "dismiss",
+      "trigger": "user action",
+      "reason": "Dismissing something is not an outcome.",
+      "ruleRefs": [
+        "R-EARN-01"
+      ]
+    },
+    {
+      "id": "dialog-cancel",
+      "label": "Cancelling a confirmation dialog",
+      "location": "components/ConfirmDialog.tsx:22",
+      "anchor": "<button onClick={onCancel}",
+      "kind": "dismiss",
+      "trigger": "user action",
+      "reason": "Nothing happened; the absence of a cue is the right answer.",
+      "ruleRefs": [
+        "R-EARN-01"
+      ]
+    }
+  ]
+}

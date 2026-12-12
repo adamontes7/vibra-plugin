@@ -1,0 +1,11 @@
+{
+  "$schema": "../../schema/brand-expected.schema.json",
+  "brand": "Meridian Private (discreet private bank)",
+  "brief": "BRAND.md",
+  "descriptorPool": ["Deep", "Spacious", "Grounded", "Calm", "Soft"],
+  "soundSystem": "deep-dive",
+  "alsoAcceptable": ["zen-master"],
+  "mustNotPick": ["lightweight", "space-man"],
+  "heroCandidates": ["payment-success"],
+  "why": "Weighty, deliberate, spacious, damped motion: Deep and Spacious lead. Zen master (Calm, Soft, Grounded) also fits 'discreet'. Anything playful or bright is ruled out by the brief."
+}

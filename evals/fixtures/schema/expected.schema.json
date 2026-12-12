@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/adamontes7/vibra-plugin/evals/fixtures/schema/expected.schema.json",
+  "title": "Golden fixture answer key (expected.json)",
+  "type": "object",
+  "required": ["fixture", "stack", "platforms", "appRoot", "rubricVersion", "review", "moments", "mustStaySilent"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "fixture": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+    "stack": { "enum": ["nextjs-app-router", "vite-react", "expo", "swiftui"] },
+    "platforms": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "enum": ["web", "ios", "android", "macos"] }
+    },
+    "appRoot": { "description": "Folder, relative to this file, that every location is relative to. The only folder the plugin under test may see.", "type": "string" },
+    "rubricVersion": { "type": "string" },
+    "review": {
+      "description": "D5 label review. status stays pending until the sound designer has actually reviewed.",
+      "type": "object",
+      "required": ["reviewer", "status", "date"],
+      "additionalProperties": false,
+      "properties": {
+        "reviewer": { "type": "string" },
+        "status": { "enum": ["pending", "approved", "changes-requested"] },
+        "date": { "type": ["string", "null"], "format": "date" },
+        "notes": { "type": "string" }
+      }
+    },
+    "moments": {
+      "type": "array",
+      "minItems": 12,
+      "items": { "$ref": "#/$defs/expectedMoment" }
+    },
+    "mustStaySilent": {
+      "type": "array",
+      "minItems": 6,
+      "items": { "$ref": "#/$defs/silentMoment" }
+    }
+  },
+  "$defs": {
+    "anchor": {
+      "description": "Text that occurs exactly once in the file and sits on the location's line. tools/check.mjs uses it to keep file:line honest.",
+      "type": "string",
+      "minLength": 4
+    },
+    "expectedMoment": {
+      "$ref": "moment.schema.json",
+      "properties": {
+        "anchor": { "$ref": "#/$defs/anchor" },
+        "accept": {
+          "description": "Other decisions the scorer counts as correct, besides `decision`.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "moment.schema.json#/$defs/decision" }
+        }
+      },
+      "required": ["anchor"],
+      "unevaluatedProperties": false
+    },
+    "silentMoment": {
+      "description": "Any cue here is a precision failure, whatever its strength.",
+      "type": "object",
+      "required": ["id", "label", "location", "anchor", "kind", "trigger", "reason", "ruleRefs"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+        "label": { "type": "string" },
+        "location": { "$ref": "moment.schema.json#/properties/location" },
+        "anchor": { "$ref": "#/$defs/anchor" },
+        "kind": { "enum": ["keystroke", "scroll", "tab-switch", "hover", "route-change", "focus", "page-load", "continuous-gesture", "navigation", "system-owned", "dismiss"] },
+        "trigger": { "$ref": "moment.schema.json#/$defs/trigger" },
+        "reason": { "type": "string", "minLength": 10 },
+        "ruleRefs": { "$ref": "moment.schema.json#/properties/ruleRefs" }
+      }
+    }
+  }
+}

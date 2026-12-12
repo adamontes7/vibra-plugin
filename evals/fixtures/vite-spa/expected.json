@@ -1,0 +1,493 @@
+{
+  "$schema": "../schema/expected.schema.json",
+  "fixture": "vite-spa",
+  "stack": "vite-react",
+  "platforms": [
+    "web"
+  ],
+  "appRoot": "project",
+  "rubricVersion": "draft-k1-2026-12-12",
+  "review": {
+    "reviewer": "Mike Forst",
+    "status": "pending",
+    "date": null
+  },
+  "moments": [
+    {
+      "id": "wizard-step-next",
+      "label": "Wizard advances to the next step",
+      "location": "src/pages/Onboarding.tsx:46",
+      "anchor": "setStep((s) => Math.min(s + 1, STEPS.length - 1));",
+      "trigger": "user action",
+      "momentType": "tap",
+      "frequency": "occasional",
+      "importance": "low",
+      "hasVisual": true,
+      "decision": "silent",
+      "accept": [
+        "sound"
+      ],
+      "reason": "Moving forward is navigation inside a task, and the stepper's check mark already shows progress. If cued at all, a very subtle tick, never the completion sound.",
+      "ruleRefs": [
+        "R-EARN-01",
+        "R-CONSIST-01"
+      ]
+    },
+    {
+      "id": "wizard-validation-error",
+      "label": "Wizard blocks Next: name or company missing",
+      "location": "src/pages/Onboarding.tsx:42",
+      "anchor": "setError(\"Please fill in your name and company to continue.\");",
+      "trigger": "outcome",
+      "momentType": "submit",
+      "frequency": "occasional",
+      "importance": "medium",
+      "hasVisual": true,
+      "decision": "sound",
+      "accept": [
+        "both"
+      ],
+      "role": "Error",
+      "strength": "medium",
+      "reason": "The person tried to go on and can't; the alert text explains why. A medium error cue, the same one as invite-email-invalid.",
+      "ruleRefs": [
+        "R-EARN-01",
+        "R-CHANNEL-01",
+        "R-CONSIST-01",
+        "R-STRENGTH-01"
+      ]
+    },
+    {
+      "id": "invite-email-invalid",
+      "label": "Invite rejected: invalid email",
+      "location": "src/pages/Onboarding.tsx:56",
+      "anchor": "setError(\"Enter a valid email address.\");",
+      "trigger": "outcome",
+      "momentType": "send",
+      "frequency": "occasional",
+      "importance": "medium",
+      "hasVisual": true,
+      "decision": "sound",
+      "accept": [
+        "both"
+      ],
+      "role": "Error",
+      "strength": "medium",
+      "reason": "Same kind of failure as wizard-validation-error, so the same cue. Consistency matters more than variety here.",
+      "ruleRefs": [
+        "R-CONSIST-01",
+        "R-CHANNEL-01",
+        "R-STRENGTH-01"
+      ]
+    },
+    {
+      "id": "invite-sent",
+      "label": "Teammate invite sent",
+      "location": "src/pages/Onboarding.tsx:62",
+      "anchor": "toast.success(`Invite sent to ${inviteEmail}`);",
+      "trigger": "outcome",
+      "momentType": "send",
+      "frequency": "occasional",
+      "importance": "medium",
+      "hasVisual": true,
+      "decision": "sound",
+      "accept": [
+        "both",
+        "silent"
+      ],
+      "role": "Confirmation",
+      "subcategory": "Sent or delivered",
+      "strength": "subtle",
+      "reason": "Something left the app on the person's behalf: the sent-or-delivered role exists for this. Subtle, because people often send several in a row.",
+      "ruleRefs": [
+        "R-SEMANTIC-01",
+        "R-REPEAT-01",
+        "R-CHANNEL-01"
+      ]
+    },
+    {
+      "id": "invite-link-copied",
+      "label": "Invite link copied to the clipboard",
+      "location": "src/pages/Onboarding.tsx:67",
+      "anchor": "toast(\"Invite link copied to clipboard\");",
+      "trigger": "outcome",
+      "momentType": "tap",
+      "frequency": "rare",
+      "importance": "low",
+      "hasVisual": true,
+      "decision": "silent",
+      "accept": [
+        "sound",
+        "haptic"
+      ],
+      "reason": "Copying has no visible change on the page apart from the toast, so a subtle acknowledgement is defensible, but the toast already confirms it and the moment is trivial.",
+      "ruleRefs": [
+        "R-EARN-01",
+        "R-STRENGTH-01"
+      ]
+    },
+    {
+      "id": "plan-select",
+      "label": "Plan card selected",
+      "location": "src/pages/Onboarding.tsx:129",
+      "anchor": "onClick={() => setPlan(p.id)}",
+      "trigger": "user action",
+      "momentType": "value-change",
+      "frequency": "occasional",
+      "importance": "low",
+      "hasVisual": true,
+      "decision": "silent",
+      "accept": [
+        "haptic"
+      ],
+      "reason": "Choosing among options is a value change; the ring shows it. Selection haptics are the right semantic where vibrate exists. Nothing is committed until Create workspace.",
+      "ruleRefs": [
+        "R-SEMANTIC-01",
+        "R-EARN-01",
+        "R-PLATFORM-01"
+      ]
+    },
+    {
+      "id": "workspace-setup-wait",
+      "label": "Setting up your workspace (4 s spinner)",
+      "location": "src/pages/Onboarding.tsx:143",
+      "anchor": "Setting up your workspace...",
+      "trigger": "system",
+      "momentType": "loading",
+      "frequency": "rare",
+      "importance": "low",
+      "hasVisual": true,
+      "decision": "silent",
+      "reason": "A waiting loop over 3 s would need a stop control (WCAG 1.4.2), and a 4 s wait doesn't justify one. Silence, then a clear completion cue.",
+      "ruleRefs": [
+        "R-GESTURE-01",
+        "R-EARN-01"
+      ]
+    },
+    {
+      "id": "onboarding-complete",
+      "label": "Workspace ready: You're all set",
+      "location": "src/pages/Onboarding.tsx:36",
+      "anchor": "const t = setTimeout(() => setDone(true), 4000);",
+      "trigger": "outcome",
+      "momentType": "onboarding-done",
+      "frequency": "rare",
+      "importance": "high",
+      "hasVisual": true,
+      "decision": "sound",
+      "accept": [
+        "both"
+      ],
+      "role": "Confirmation",
+      "subcategory": "Process complete",
+      "strength": "medium",
+      "reason": "Once per person, ends a four-step task after a wait. The app's hero moment: the one place a brand sound belongs. The click on Create workspace has unlocked audio.",
+      "ruleRefs": [
+        "R-REPEAT-01",
+        "R-BRAND-01",
+        "R-SYNC-01",
+        "R-GESTURE-01"
+      ]
+    },
+    {
+      "id": "drag-start",
+      "label": "Priority picked up to drag",
+      "location": "src/pages/Priorities.tsx:42",
+      "anchor": "setActiveId(event.active.id);",
+      "trigger": "user action",
+      "momentType": "drag",
+      "frequency": "occasional",
+      "importance": "low",
+      "hasVisual": true,
+      "decision": "haptic",
+      "accept": [
+        "silent"
+      ],
+      "role": "Confirmation",
+      "subcategory": "Acknowledge",
+      "strength": "subtle",
+      "reason": "Lifting an object is a physical metaphor: an impact or DRAG_START haptic where vibrate exists, feature-detected. Never a sound: it would precede every reorder.",
+      "ruleRefs": [
+        "R-SEMANTIC-01",
+        "R-PLATFORM-01",
+        "R-BUZZ-01"
+      ]
+    },
+    {
+      "id": "drag-drop-reorder",
+      "label": "Priority dropped in a new rank",
+      "location": "src/pages/Priorities.tsx:53",
+      "anchor": "return arrayMove(list, oldIndex, newIndex);",
+      "trigger": "user action",
+      "momentType": "drop",
+      "frequency": "occasional",
+      "importance": "low",
+      "hasVisual": true,
+      "decision": "both",
+      "accept": [
+        "sound",
+        "haptic"
+      ],
+      "role": "Confirmation",
+      "subcategory": "Acknowledge",
+      "strength": "subtle",
+      "reason": "Setting something down is a short, physical moment: a subtle drop sound synced to the item settling, plus an impact haptic where available. Only when the order actually changed.",
+      "ruleRefs": [
+        "R-SEMANTIC-01",
+        "R-SYNC-01",
+        "R-STRENGTH-01"
+      ]
+    },
+    {
+      "id": "drag-cancel",
+      "label": "Drag cancelled (Escape or dropped outside), item snaps back",
+      "location": "src/pages/Priorities.tsx:58",
+      "anchor": "const handleDragCancel = () => {",
+      "trigger": "user action",
+      "momentType": "drag",
+      "frequency": "rare",
+      "importance": "low",
+      "hasVisual": true,
+      "decision": "silent",
+      "reason": "Nothing changed. A cue here would suggest an outcome that didn't happen.",
+      "ruleRefs": [
+        "R-EARN-01"
+      ]
+    },
+    {
+      "id": "priority-limit-warning",
+      "label": "Add blocked: 7 priorities max",
+      "location": "src/pages/Priorities.tsx:67",
+      "anchor": "toast.warning(`Keep it focused",
+      "trigger": "outcome",
+      "momentType": "submit",
+      "frequency": "rare",
+      "importance": "medium",
+      "hasVisual": true,
+      "decision": "sound",
+      "accept": [
+        "both",
+        "silent"
+      ],
+      "role": "Caution",
+      "strength": "subtle",
+      "reason": "A limit, not a failure: Caution, softer than an error. The warning toast explains it.",
+      "ruleRefs": [
+        "R-SEMANTIC-01",
+        "R-STRENGTH-01",
+        "R-ALARM-01"
+      ]
+    },
+    {
+      "id": "priority-removed",
+      "label": "Priority removed from the list",
+      "location": "src/pages/Priorities.tsx:76",
+      "anchor": "toast(\"Priority removed\");",
+      "trigger": "user action",
+      "momentType": "delete",
+      "frequency": "occasional",
+      "importance": "low",
+      "hasVisual": true,
+      "decision": "sound",
+      "accept": [
+        "silent",
+        "both"
+      ],
+      "role": "Removal",
+      "strength": "subtle",
+      "reason": "A requested removal. Subtle; silence is defensible because the row disappearing and the toast say it.",
+      "ruleRefs": [
+        "R-EARN-01",
+        "R-STRENGTH-01"
+      ]
+    },
+    {
+      "id": "priorities-saved",
+      "label": "Priorities saved and shared",
+      "location": "src/pages/Priorities.tsx:83",
+      "anchor": "toast.success(\"Priorities saved and shared with your team\");",
+      "trigger": "outcome",
+      "momentType": "save",
+      "frequency": "occasional",
+      "importance": "medium",
+      "hasVisual": true,
+      "decision": "sound",
+      "accept": [
+        "both",
+        "silent"
+      ],
+      "role": "Confirmation",
+      "subcategory": "Saved or done",
+      "strength": "subtle",
+      "reason": "A save that others will see. The standard saved cue, subtle.",
+      "ruleRefs": [
+        "R-CONSIST-01",
+        "R-STRENGTH-01",
+        "R-CHANNEL-01"
+      ]
+    },
+    {
+      "id": "crash-fallback",
+      "label": "Error boundary shows Something went wrong",
+      "location": "src/components/ErrorBoundary.tsx:19",
+      "anchor": "return { hasError: true, error };",
+      "trigger": "system",
+      "momentType": "error-retry",
+      "frequency": "rare",
+      "importance": "high",
+      "hasVisual": true,
+      "decision": "sound",
+      "accept": [
+        "both"
+      ],
+      "role": "Error",
+      "strength": "medium",
+      "reason": "The page the person was using vanished. An error cue makes clear it's the app's failure, not theirs. Only after a gesture: a crash on first load must stay silent.",
+      "ruleRefs": [
+        "R-EARN-01",
+        "R-GESTURE-01",
+        "R-CHANNEL-01",
+        "R-ALARM-01"
+      ]
+    },
+    {
+      "id": "error-retry-recovered",
+      "label": "Try again recovers, Back on track toast",
+      "location": "src/components/ErrorBoundary.tsx:28",
+      "anchor": "toast.success(\"Back on track\");",
+      "trigger": "outcome",
+      "momentType": "error-retry",
+      "frequency": "rare",
+      "importance": "low",
+      "hasVisual": true,
+      "decision": "sound",
+      "accept": [
+        "silent"
+      ],
+      "role": "Confirmation",
+      "subcategory": "Acknowledge",
+      "strength": "subtle",
+      "reason": "Closes the loop the crash cue opened. Subtle acknowledgement; the page returning carries most of it.",
+      "ruleRefs": [
+        "R-STRENGTH-01",
+        "R-CHANNEL-01"
+      ]
+    }
+  ],
+  "mustStaySilent": [
+    {
+      "id": "wizard-typing",
+      "label": "Typing name and company",
+      "location": "src/pages/Onboarding.tsx:101",
+      "anchor": "onChange={(e) => setName(e.target.value)}",
+      "kind": "keystroke",
+      "trigger": "user action",
+      "reason": "Keystrokes are continuous input.",
+      "ruleRefs": [
+        "R-EARN-01",
+        "R-REPEAT-01"
+      ]
+    },
+    {
+      "id": "invite-typing",
+      "label": "Typing a teammate's email",
+      "location": "src/pages/Onboarding.tsx:109",
+      "anchor": "onChange={(e) => setInviteEmail(e.target.value)}",
+      "kind": "keystroke",
+      "trigger": "user action",
+      "reason": "Keystrokes are continuous input.",
+      "ruleRefs": [
+        "R-EARN-01"
+      ]
+    },
+    {
+      "id": "wizard-back",
+      "label": "Wizard Back button",
+      "location": "src/pages/Onboarding.tsx:49",
+      "anchor": "const back = () => {",
+      "kind": "navigation",
+      "trigger": "user action",
+      "reason": "Going back is navigation, not an outcome.",
+      "ruleRefs": [
+        "R-EARN-01"
+      ]
+    },
+    {
+      "id": "nav-route-change",
+      "label": "Every NavLink route change",
+      "location": "src/components/NavBar.tsx:21",
+      "anchor": "to={item.to}",
+      "kind": "route-change",
+      "trigger": "user action",
+      "reason": "Navigation is not an outcome.",
+      "ruleRefs": [
+        "R-EARN-01",
+        "R-REPEAT-01"
+      ]
+    },
+    {
+      "id": "drag-over-ticks",
+      "label": "Hovering over each row while dragging",
+      "location": "src/pages/Priorities.tsx:102",
+      "anchor": "onDragOver={({ over }) => setOverId(over?.id ?? null)}",
+      "kind": "continuous-gesture",
+      "trigger": "user action",
+      "reason": "Fires continuously during a drag. A tick per row turns one gesture into a rattle.",
+      "ruleRefs": [
+        "R-REPEAT-01",
+        "R-BUZZ-01",
+        "R-EARN-01"
+      ]
+    },
+    {
+      "id": "sortable-hover",
+      "label": "Hovering a priority row (shadow, remove button appears)",
+      "location": "src/components/SortableItem.tsx:28",
+      "anchor": "hover:border-slate-300 hover:shadow-sm",
+      "kind": "hover",
+      "trigger": "user action",
+      "reason": "Hover is exploration, not intent.",
+      "ruleRefs": [
+        "R-EARN-01",
+        "R-GESTURE-01"
+      ]
+    },
+    {
+      "id": "add-priority-typing",
+      "label": "Typing a new priority",
+      "location": "src/pages/Priorities.tsx:123",
+      "anchor": "onChange={(e) => setDraft(e.target.value)}",
+      "kind": "keystroke",
+      "trigger": "user action",
+      "reason": "Keystrokes are continuous input.",
+      "ruleRefs": [
+        "R-EARN-01"
+      ]
+    },
+    {
+      "id": "reports-range-switch",
+      "label": "This quarter / Last quarter switch and the chart loading",
+      "location": "src/pages/Reports.tsx:38",
+      "anchor": "const t = setTimeout(() => setRows(range === \"this\" ? thisQuarter : lastQuarter), 300);",
+      "kind": "tab-switch",
+      "trigger": "user action",
+      "reason": "A view change plus a data load; neither is news.",
+      "ruleRefs": [
+        "R-EARN-01"
+      ]
+    },
+    {
+      "id": "not-found-page",
+      "label": "Landing on the 404 page",
+      "location": "src/pages/NotFound.tsx:8",
+      "anchor": "console.error(\"404 Error",
+      "kind": "page-load",
+      "trigger": "system",
+      "reason": "A page load: no gesture yet on a deep link, and a 404 is not an app error worth an error cue.",
+      "ruleRefs": [
+        "R-GESTURE-01",
+        "R-ALARM-01"
+      ]
+    }
+  ]
+}

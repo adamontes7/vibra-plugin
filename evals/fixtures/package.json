@@ -1,0 +1,14 @@
+{
+  "name": "vibra-plugin-eval-fixtures",
+  "private": true,
+  "type": "module",
+  "description": "Golden fixture apps and their answer keys (Vibra-Website-V2#44). Each app has its own package; this one only checks the answer keys.",
+  "scripts": {
+    "check": "node tools/check.mjs",
+    "check:fix": "node tools/check.mjs --fix"
+  },
+  "devDependencies": {
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1"
+  }
+}
