@@ -49,7 +49,10 @@ If `.vibra/brand.md` is missing, run the `vibra-brand-sound` skill first and com
 
 Sweep the code for moments with [references/moment-patterns.md](references/moment-patterns.md).
 
-- If the host has a `sound-auditor` subagent, hand it the sweep. Give it the repo root, the stack and the patterns file, and ask for the moment list in the step 4 shape. Otherwise sweep inline.
+- If the host has a `sound-auditor` subagent, hand it the sweep. Otherwise, or if it doesn't return valid JSON, sweep inline.
+  - In Claude Code it is `vibra:sound-auditor`.
+  - In Codex it is the custom agent `sound-auditor`. Codex spawns subagents only when asked, so ask explicitly: "Spawn the sound-auditor agent on <repo root>, stack <stack>, platforms <platforms>, patterns file <path>, and wait for its JSON."
+  - Give it the repo root, the stack and platforms, and the absolute path of [references/moment-patterns.md](references/moment-patterns.md). It returns JSON only: `moments` in the step 4 shape, `leaveSilent` and `existingFeedback`. Use them as your inventory, and open a `location` only to check a classification you doubt.
 - Read every screen, form, list, dialog, payment flow, error boundary and data hook. Grep for each pattern in the stack's table, then open each hit.
 - Some places are never moments: keystrokes, scrolling (scroll wheels and wheel pickers included), route changes, tab, segment and filter switches, hover, dismiss and cancel, and page loads. Put each one straight into the **Leave silent** list with its reason, and don't send it to the server.
 - Switches, steppers, sliders and value pickers **are** moments, even native ones. Send them with role `toggle` or `selection`, and the server decides between the platform haptic and silence. Say in the label when the control is a system control.
