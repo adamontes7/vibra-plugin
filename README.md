@@ -143,3 +143,26 @@ Then run `vibra-sound-implement` to install it. Without the `vibra` server (not 
 **Codex** gets a twin, [`.codex/agents/sound-auditor.toml`](.codex/agents/sound-auditor.toml). Codex spawns a subagent only when asked, so the audit skill asks for `sound-auditor` by name. Packaging it for Codex installs is P2 (Vibra-Website-V2#54); until then, copy the file into your project's `.codex/agents/` or `~/.codex/agents/`. Keep its instructions in step with the Claude Code file.
 
 **MCP prompts** for hosts without skills (VS Code Copilot, MCP Inspector and others): the `vibra` server offers the prompts `audit` (argument `focus`) and `implement` (argument `plan`). Each carries the workflow in short form and names the tools in the order to call them. In Claude Code they also show up as `/mcp__plugin_vibra_vibra__audit` and `/mcp__plugin_vibra_vibra__implement`, but prefer the commands above, which run the full skills. The prompts live in the website repo, under `lib/mcp/prompts/`.
+
+## Install an approved plan (`vibra-sound-implement`)
+
+Once you've approved a plan in `vibra-sound-audit`, start the install yourself. It changes your code, so your agent never starts it on its own:
+
+```
+/vibra:vibra-sound-implement
+```
+
+`/vibra:implement` does the same: it reads the skill file directly, because the skill is set so the agent can't load it by itself.
+
+The skill:
+
+1. **refuses** unless `.vibra/sound-plan.json` says `status: approved` and `validate_sound_plan` still passes on it. A plan edited by hand to break a "must" rule is refused, and the skill doesn't fix it for you: the audit checks it again and asks for your approval;
+2. checks git: on uncommitted changes it asks first, and it offers a `vibra/sound-install` branch;
+3. calls `get_install_guide` and `get_download_links`, then downloads every Event file and checks its sha256 **before writing anything**, so a missing membership or a bad file leaves your project untouched;
+4. writes the playback kit, `vibra.sounds.json` and the license notice, exactly as the server gives them;
+5. adds one call at each approved moment's `file:line`, and touches only the files the plan names. It asks before overwriting a file that exists with different content;
+6. puts the Sound and Haptics switches on your settings screen, or proposes a place if the app has none;
+7. runs your build, lint and tests, fixes what the install broke, and reports what was already broken;
+8. sets the plan to `status: installed`, and lists the files added and changed, how to hear each moment, and how to undo.
+
+Running it again changes nothing. It never commits or pushes unless you ask. The download check is [`scripts/fetch-verified.mjs`](skills/vibra-sound-implement/scripts/fetch-verified.mjs), which writes all the files or none.

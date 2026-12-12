@@ -97,3 +97,12 @@ test("a description that does not start with 'Use when' is a warning, not an err
   assert.deepEqual(errors, []);
   assert.match(warnings.join("\n"), /Use when/);
 });
+
+test("disable-model-invocation is allowed with a warning, and must be a boolean", () => {
+  const skill = (v) => `---\nname: s\ndescription: Use when testing.\ndisable-model-invocation: ${v}\n---\n`;
+  const good = lintSkills(skillsDir({ s: skill("true") }));
+  assert.deepEqual(good.errors, []);
+  assert.match(good.warnings.join("\n"), /disable-model-invocation/);
+  const bad = lintSkills(skillsDir({ s: skill("yes") }));
+  assert.match(bad.errors.join("\n"), /must be true or false/);
+});

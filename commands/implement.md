@@ -3,7 +3,7 @@ description: Install an approved Vibra sound plan (.vibra/sound-plan.json): the 
 argument-hint: "[path to the plan, default .vibra/sound-plan.json]"
 ---
 
-Run the `vibra:vibra-sound-implement` skill on this project and follow it.
+Read `${CLAUDE_PLUGIN_ROOT}/skills/vibra-sound-implement/SKILL.md` and follow it on this project, from its step 1. The person typed this command, so this is the person starting the install, as the skill requires. The Skill tool can't load this skill (it is set so only the person starts it), so read the file instead, and don't search the disk for other copies. The skill's helper script is at `${CLAUDE_PLUGIN_ROOT}/skills/vibra-sound-implement/scripts/fetch-verified.mjs`.
 
 The plan to install: $ARGUMENTS
 

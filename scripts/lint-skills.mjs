@@ -12,6 +12,11 @@ import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const SPEC_FIELDS = new Set(["name", "description", "license", "compatibility", "metadata", "allowed-tools"]);
+// Host fields outside the spec that a skill may still need. Other agents
+// ignore them, so they are allowed with a warning, and their values are checked.
+//   disable-model-invocation: Claude Code; only the person can start the skill
+//   (for skills with side effects, such as vibra-sound-implement).
+const HOST_FIELDS = new Map([["disable-model-invocation", (v) => v === "true" || v === "false"]]);
 const NAME_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const MAX_BODY_LINES = 500;
 
@@ -84,6 +89,11 @@ export function lintSkills(dir) {
 
     const { __bodyLines, ...fields } = fm;
     for (const key of Object.keys(fields)) {
+      if (HOST_FIELDS.has(key)) {
+        if (!HOST_FIELDS.get(key)(fields[key])) errors.push(`${where}: ${key} must be true or false`);
+        else warnings.push(`${where}: "${key}" is a Claude Code field outside the Agent Skills spec; other agents ignore it`);
+        continue;
+      }
       if (!SPEC_FIELDS.has(key)) errors.push(`${where}: unknown field "${key}" (the Agent Skills spec allows ${[...SPEC_FIELDS].join(", ")})`);
     }
 
