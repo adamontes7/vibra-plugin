@@ -312,3 +312,15 @@ The skill:
 8. sets the plan to `status: installed`, and lists the files added and changed, how to hear each moment, and how to undo.
 
 Running it again changes nothing. It never commits or pushes unless you ask. The download check is [`scripts/fetch-verified.mjs`](skills/vibra-sound-implement/scripts/fetch-verified.mjs), which writes all the files or none.
+
+## Evals and the release gate
+
+[`evals/`](evals/) runs the real plugin headless in Claude Code and Codex on every golden fixture app, with both brand briefs, three times each, and scores each run against the hand-labelled answers: moment recall and precision, must-stay-silent respected, "must" rule violations, whether the brand changed the sound system, whether the install wired every approved moment and the app still builds, what the plugin sent the server, and the cost and time of each run. Reports go in [`evals/reports/`](evals/reports/), the security review in [`evals/security/`](evals/security/).
+
+```bash
+node evals/run.mjs --estimate                                    # what the full matrix costs; runs nothing
+node evals/harness/start.mjs --website ../Vibra-Website-V2       # a local server (the website's real MCP route)
+node evals/run.mjs --mcp-url http://localhost:3055/api/mcp --fixtures nextjs-app --brands brand-a --hosts claude --reps 1
+```
+
+On every pull request CI also checks the fixtures' answer keys, tests the scorer, and checks the production server's sign-in contract (and, with a `VIBRA_MCP_TOKEN` secret, lists its tools with MCP Inspector). The eval runs themselves use a model, so they only run when someone starts them by hand. See [evals/README.md](evals/README.md) for the scores, the D9 bar and the release gate.

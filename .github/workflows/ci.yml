@@ -26,3 +26,41 @@ jobs:
         run: node scripts/check-manifests.mjs
       - name: Test the skills lint and the manifests check
         run: node --test scripts/*.test.mjs
+
+  # Vibra-Website-V2#55: schema tests on every pull request.
+  evals-schema:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check the fixtures' answer keys (schema, anchors, rule ids)
+        working-directory: evals/fixtures
+        run: npm ci && npm run check
+      - name: Test the eval scorer
+        run: node --test evals/test/*.test.mjs
+
+  # Vibra-Website-V2#55: the MCP server's contract and MCP Inspector, on every pull request.
+  mcp-contract:
+    runs-on: ubuntu-latest
+    env:
+      VIBRA_MCP_URL: https://www.vibra.dev/api/mcp
+      VIBRA_MCP_TOKEN: ${{ secrets.VIBRA_MCP_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Sign-in contract (401 challenge, RFC 9728 metadata, CIMD, PKCE)
+        run: node evals/contract.mjs
+      - name: MCP Inspector CLI lists the tools and prompts the skills call
+        if: env.VIBRA_MCP_TOKEN != ''
+        run: |
+          npx -y @modelcontextprotocol/inspector@2 --cli "$VIBRA_MCP_URL" --method tools/list --header "Authorization: Bearer $VIBRA_MCP_TOKEN" > tools.json
+          npx -y @modelcontextprotocol/inspector@2 --cli "$VIBRA_MCP_URL" --method prompts/list --header "Authorization: Bearer $VIBRA_MCP_TOKEN" > prompts.json
+          node evals/inspector-check.mjs tools tools.json
+          node evals/inspector-check.mjs prompts prompts.json
+      - name: Inspector skipped
+        if: env.VIBRA_MCP_TOKEN == ''
+        run: echo "::notice::No VIBRA_MCP_TOKEN secret, so MCP Inspector did not list the tools. See evals/README.md."
