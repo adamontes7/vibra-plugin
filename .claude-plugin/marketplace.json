@@ -1,0 +1,15 @@
+{
+  "name": "vibra",
+  "description": "The Vibra plugin for coding agents.",
+  "owner": {
+    "name": "Vibra",
+    "url": "https://vibra.dev"
+  },
+  "plugins": [
+    {
+      "name": "vibra",
+      "source": "./",
+      "description": "Audit your app's UX, get sound and haptic recommendations checked against platform and accessibility standards, approve them, and install Events from the Vibra Repository."
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "vibra": {
+      "type": "http",
+      "url": "${VIBRA_MCP_URL:-https://vibra.dev/api/mcp}"
+    }
+  }
+}
