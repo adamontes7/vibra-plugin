@@ -1,0 +1,446 @@
+{
+  "$schema": "../schema/expected.schema.json",
+  "fixture": "expo-app",
+  "stack": "expo",
+  "platforms": [
+    "ios",
+    "android"
+  ],
+  "appRoot": "project",
+  "rubricVersion": "draft-k1-2026-12-12",
+  "review": {
+    "reviewer": "Mike Forst",
+    "status": "pending",
+    "date": null
+  },
+  "moments": [
+    {
+      "id": "refresh-start",
+      "label": "Pull-to-refresh released past the threshold",
+      "location": "src/app/(tabs)/index.tsx:15",
+      "anchor": "const onRefresh = useCallback(async () => {",
+      "trigger": "user action",
+      "momentType": "refresh",
+      "frequency": "frequent",
+      "importance": "low",
+      "hasVisual": true,
+      "decision": "haptic",
+      "accept": [
+        "silent"
+      ],
+      "role": "Confirmation",
+      "subcategory": "Acknowledge",
+      "strength": "subtle",
+      "reason": "Crossing the threshold is a gesture-threshold moment (GESTURE_THRESHOLD_ACTIVATE, impact.light). Never a sound: it's frequent. Check the platform's own refresh control doesn't already tick, and never double it.",
+      "ruleRefs": [
+        "R-SEMANTIC-01",
+        "R-STRENGTH-01",
+        "R-REPEAT-01",
+        "R-DEVICE-01"
+      ]
+    },
+    {
+      "id": "refresh-new-items",
+      "label": "Refresh finished, new transactions appear",
+      "location": "src/app/(tabs)/index.tsx:18",
+      "anchor": "const next = await fetchTransactions();",
+      "trigger": "outcome",
+      "momentType": "refresh",
+      "frequency": "frequent",
+      "importance": "low",
+      "hasVisual": true,
+      "decision": "silent",
+      "reason": "The list updating is the feedback, and a success cue on every refresh is noise. Money arriving is cued by its own moment (incoming-payment-banner).",
+      "ruleRefs": [
+        "R-EARN-01",
+        "R-REPEAT-01"
+      ]
+    },
+    {
+      "id": "refresh-failed",
+      "label": "Refresh failed, error card above the list",
+      "location": "src/app/(tabs)/index.tsx:22",
+      "anchor": "setError(\"Couldn't refresh. Check your connection and pull to try again.\");",
+      "trigger": "outcome",
+      "momentType": "error-retry",
+      "frequency": "rare",
+      "importance": "medium",
+      "hasVisual": true,
+      "decision": "both",
+      "accept": [
+        "haptic"
+      ],
+      "role": "Error",
+      "strength": "medium",
+      "reason": "The person's gesture didn't work and the old data is stale. notification.error / REJECT plus a medium error sound; haptic-only is fine because the error card carries the message.",
+      "ruleRefs": [
+        "R-EARN-01",
+        "R-SEMANTIC-01",
+        "R-CHANNEL-01"
+      ]
+    },
+    {
+      "id": "settings-switch",
+      "label": "Settings switch flipped (Face ID, push, round-ups)",
+      "location": "src/app/(tabs)/settings.tsx:25",
+      "anchor": "onValueChange={(v) => setPref(r.key, v)}",
+      "trigger": "user action",
+      "momentType": "toggle",
+      "frequency": "frequent",
+      "importance": "low",
+      "hasVisual": true,
+      "decision": "haptic",
+      "accept": [
+        "silent"
+      ],
+      "role": "Confirmation",
+      "subcategory": "Acknowledge",
+      "strength": "subtle",
+      "reason": "A toggle is the textbook selection / TOGGLE_ON / TOGGLE_OFF haptic. No sound: switches are flipped in runs. iOS's native switch may already give feedback; don't stack a second one.",
+      "ruleRefs": [
+        "R-SEMANTIC-01",
+        "R-STRENGTH-01",
+        "R-DEVICE-01"
+      ]
+    },
+    {
+      "id": "activity-long-press",
+      "label": "Long-press on a transaction opens the action menu",
+      "location": "src/app/(tabs)/activity.tsx:34",
+      "anchor": "onLongPress={() => setSelected(item)}",
+      "trigger": "user action",
+      "momentType": "long-press",
+      "frequency": "occasional",
+      "importance": "low",
+      "hasVisual": true,
+      "decision": "haptic",
+      "role": "Confirmation",
+      "subcategory": "Acknowledge",
+      "strength": "medium",
+      "reason": "Long-press is invisible until the menu appears; the LONG_PRESS / impact.medium haptic tells the finger it worked at the moment it fires. Sound adds nothing.",
+      "ruleRefs": [
+        "R-SEMANTIC-01",
+        "R-SYNC-01",
+        "R-BUZZ-01"
+      ]
+    },
+    {
+      "id": "transaction-hidden",
+      "label": "Transaction hidden from activity",
+      "location": "src/app/(tabs)/activity.tsx:15",
+      "anchor": "setItems((list) => list.filter((i) => i.id !== t.id));",
+      "trigger": "user action",
+      "momentType": "delete",
+      "frequency": "rare",
+      "importance": "low",
+      "hasVisual": true,
+      "decision": "both",
+      "accept": [
+        "haptic",
+        "silent"
+      ],
+      "role": "Removal",
+      "strength": "subtle",
+      "reason": "A requested removal. A subtle removal cue; it hides a row, it doesn't delete money, so keep it light.",
+      "ruleRefs": [
+        "R-STRENGTH-01",
+        "R-SEMANTIC-01"
+      ]
+    },
+    {
+      "id": "reference-copied",
+      "label": "Transaction reference copied",
+      "location": "src/app/(tabs)/activity.tsx:21",
+      "anchor": "setCopied(t.id);",
+      "trigger": "outcome",
+      "momentType": "tap",
+      "frequency": "rare",
+      "importance": "low",
+      "hasVisual": true,
+      "decision": "silent",
+      "accept": [
+        "haptic"
+      ],
+      "reason": "Trivial and shown inline as Copied. A light acknowledgement haptic at most.",
+      "ruleRefs": [
+        "R-EARN-01",
+        "R-STRENGTH-01"
+      ]
+    },
+    {
+      "id": "keypad-input-rejected",
+      "label": "Keypad refuses a digit (second decimal point, third decimal place, over $5,000)",
+      "location": "src/app/send.tsx:34",
+      "anchor": "rejectKey();",
+      "trigger": "outcome",
+      "momentType": "value-change",
+      "frequency": "occasional",
+      "importance": "low",
+      "hasVisual": true,
+      "decision": "haptic",
+      "accept": [
+        "silent"
+      ],
+      "role": "Error",
+      "strength": "subtle",
+      "reason": "A rejected keystroke, like a wrong passcode digit: the amount shakes and a light REJECT / error haptic matches it. Accepted digits stay silent (keypad-digit).",
+      "ruleRefs": [
+        "R-SEMANTIC-01",
+        "R-SYNC-01",
+        "R-STRENGTH-01"
+      ]
+    },
+    {
+      "id": "insufficient-balance-warning",
+      "label": "Amount exceeds balance, warning before review",
+      "location": "src/app/send.tsx:52",
+      "anchor": "setWarning(`That's more than your balance",
+      "trigger": "outcome",
+      "momentType": "payment",
+      "frequency": "rare",
+      "importance": "medium",
+      "hasVisual": true,
+      "decision": "haptic",
+      "accept": [
+        "both"
+      ],
+      "role": "Caution",
+      "strength": "medium",
+      "reason": "Not an error, a heads-up about money: notification.warning on iOS. A caution sound is acceptable; it must not sound like the decline.",
+      "ruleRefs": [
+        "R-SEMANTIC-01",
+        "R-ALARM-01",
+        "R-CHANNEL-01"
+      ]
+    },
+    {
+      "id": "money-request-sent",
+      "label": "Money request sent",
+      "location": "src/app/send.tsx:46",
+      "anchor": "setRequested(true);",
+      "trigger": "outcome",
+      "momentType": "send",
+      "frequency": "occasional",
+      "importance": "medium",
+      "hasVisual": true,
+      "decision": "both",
+      "accept": [
+        "sound",
+        "haptic"
+      ],
+      "role": "Confirmation",
+      "subcategory": "Sent or delivered",
+      "strength": "medium",
+      "reason": "Something left on the person's behalf: the sent role, with a success haptic. Distinct from payment-success, because no money has moved yet.",
+      "ruleRefs": [
+        "R-SEMANTIC-01",
+        "R-DISCRIM-01",
+        "R-CHANNEL-01"
+      ]
+    },
+    {
+      "id": "payment-processing",
+      "label": "Payment processing (1.5 s spinner)",
+      "location": "src/app/confirm.tsx:13",
+      "anchor": "setState({ kind: \"processing\" });",
+      "trigger": "system",
+      "momentType": "loading",
+      "frequency": "rare",
+      "importance": "low",
+      "hasVisual": true,
+      "decision": "silent",
+      "reason": "A short wait; the spinner covers it, and the outcome cue right after must stand out.",
+      "ruleRefs": [
+        "R-EARN-01"
+      ]
+    },
+    {
+      "id": "payment-success",
+      "label": "Payment succeeded: check mark, Paid $X",
+      "location": "src/app/confirm.tsx:16",
+      "anchor": "setState({ kind: \"success\", ref: result.ref });",
+      "trigger": "outcome",
+      "momentType": "payment",
+      "frequency": "occasional",
+      "importance": "high",
+      "hasVisual": true,
+      "decision": "both",
+      "accept": [
+        "sound"
+      ],
+      "role": "Confirmation",
+      "subcategory": "Transaction confirmed",
+      "strength": "strong",
+      "reason": "Money left the account: the most important outcome in the app. notification.success / CONFIRM plus the transaction sound, synced with the check mark. The hero moment.",
+      "ruleRefs": [
+        "R-STRENGTH-01",
+        "R-SYNC-01",
+        "R-SEMANTIC-01",
+        "R-BRAND-01"
+      ]
+    },
+    {
+      "id": "payment-declined",
+      "label": "Payment declined by the bank",
+      "location": "src/app/confirm.tsx:18",
+      "anchor": "setState({ kind: \"failed\", reason: result.reason });",
+      "trigger": "outcome",
+      "momentType": "payment",
+      "frequency": "rare",
+      "importance": "high",
+      "hasVisual": true,
+      "decision": "both",
+      "accept": [
+        "haptic"
+      ],
+      "role": "Error",
+      "strength": "strong",
+      "reason": "Money didn't move. notification.error / REJECT and an error sound; may be stronger than success, never alarm-like.",
+      "ruleRefs": [
+        "R-STRENGTH-01",
+        "R-SEMANTIC-01",
+        "R-ALARM-01",
+        "R-CHANNEL-01"
+      ]
+    },
+    {
+      "id": "incoming-payment-banner",
+      "label": "Someone sent you money (in-app banner)",
+      "location": "src/app/_layout.tsx:22",
+      "anchor": "title={`${latest.from} sent you $${latest.amount.toFixed(2)}`}",
+      "trigger": "system",
+      "momentType": "arrival",
+      "frequency": "occasional",
+      "importance": "medium",
+      "hasVisual": true,
+      "decision": "both",
+      "accept": [
+        "haptic",
+        "sound"
+      ],
+      "role": "Presence",
+      "strength": "medium",
+      "reason": "Good news the person didn't cause, arriving while they look elsewhere. A presence cue, respecting the silent switch (haptic still plays). In the background, the OS push sound owns it, not the app.",
+      "ruleRefs": [
+        "R-DEVICE-01",
+        "R-CHANNEL-01",
+        "R-ALARM-01",
+        "R-SEMANTIC-01"
+      ]
+    }
+  ],
+  "mustStaySilent": [
+    {
+      "id": "tab-switch",
+      "label": "Switching between Home, Activity and Settings tabs",
+      "location": "src/app/(tabs)/_layout.tsx:8",
+      "anchor": "<Tabs screenOptions=",
+      "kind": "tab-switch",
+      "trigger": "user action",
+      "reason": "Navigation between peers, many times a session.",
+      "ruleRefs": [
+        "R-EARN-01",
+        "R-REPEAT-01"
+      ]
+    },
+    {
+      "id": "activity-scroll",
+      "label": "Scrolling the activity feed",
+      "location": "src/app/(tabs)/activity.tsx:31",
+      "anchor": "ItemSeparatorComponent",
+      "kind": "scroll",
+      "trigger": "user action",
+      "reason": "Continuous gesture with no outcome; no ticks per row.",
+      "ruleRefs": [
+        "R-EARN-01",
+        "R-BUZZ-01"
+      ]
+    },
+    {
+      "id": "keypad-digit",
+      "label": "Accepted keypad digits and backspace",
+      "location": "src/app/send.tsx:76",
+      "anchor": "onPress={() => press(k)}",
+      "kind": "keystroke",
+      "trigger": "user action",
+      "reason": "Keystrokes. The system keyboard's own clicks follow the person's settings; the app adds nothing.",
+      "ruleRefs": [
+        "R-EARN-01",
+        "R-DEVICE-01"
+      ]
+    },
+    {
+      "id": "recipient-typing",
+      "label": "Typing the recipient",
+      "location": "src/app/send.tsx:68",
+      "anchor": "onChangeText={setTo}",
+      "kind": "keystroke",
+      "trigger": "user action",
+      "reason": "Keystrokes.",
+      "ruleRefs": [
+        "R-EARN-01"
+      ]
+    },
+    {
+      "id": "send-request-segment",
+      "label": "Send / Request segmented control",
+      "location": "src/app/send.tsx:62",
+      "anchor": "onPress={() => setMode(m)}",
+      "kind": "tab-switch",
+      "trigger": "user action",
+      "reason": "A mode switch, not an outcome.",
+      "ruleRefs": [
+        "R-EARN-01"
+      ]
+    },
+    {
+      "id": "open-send-screen",
+      "label": "Opening Send or request",
+      "location": "src/app/(tabs)/index.tsx:39",
+      "anchor": "onPress={() => router.push(\"/send\")}",
+      "kind": "navigation",
+      "trigger": "user action",
+      "reason": "Navigation; the modal sliding up is the feedback.",
+      "ruleRefs": [
+        "R-EARN-01"
+      ]
+    },
+    {
+      "id": "banner-swipe-dismiss",
+      "label": "Swiping the banner away",
+      "location": "src/components/InAppBanner.tsx:33",
+      "anchor": "if (g.dy < -40) hide();",
+      "kind": "dismiss",
+      "trigger": "user action",
+      "reason": "Dismissing is not an outcome.",
+      "ruleRefs": [
+        "R-EARN-01"
+      ]
+    },
+    {
+      "id": "banner-auto-hide",
+      "label": "Banner hides itself after 5 s",
+      "location": "src/components/InAppBanner.tsx:22",
+      "anchor": "const timer = setTimeout(hide, 5000);",
+      "kind": "dismiss",
+      "trigger": "system",
+      "reason": "Nothing the person did or needs to know.",
+      "ruleRefs": [
+        "R-EARN-01"
+      ]
+    },
+    {
+      "id": "home-initial-load",
+      "label": "Home loading activity on launch",
+      "location": "src/app/(tabs)/index.tsx:12",
+      "anchor": "fetchTransactions().then(setItems).catch(() => setError(\"Couldn't load your activity\"));",
+      "kind": "page-load",
+      "trigger": "system",
+      "reason": "App launch is not a moment; no sound before the person has done anything.",
+      "ruleRefs": [
+        "R-GESTURE-01",
+        "R-EARN-01"
+      ]
+    }
+  ]
+}
