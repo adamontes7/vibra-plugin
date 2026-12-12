@@ -51,7 +51,8 @@ Sweep the code for moments with [references/moment-patterns.md](references/momen
 
 - If the host has a `sound-auditor` subagent, hand it the sweep. Give it the repo root, the stack and the patterns file, and ask for the moment list in the step 4 shape. Otherwise sweep inline.
 - Read every screen, form, list, dialog, payment flow, error boundary and data hook. Grep for each pattern in the stack's table, then open each hit.
-- Some places are never moments: keystrokes, scrolling, route changes, tab and filter switches, hover, dismiss and cancel, page loads, and system-owned controls. Put each one straight into the **Leave silent** list with its reason, and don't send it to the server.
+- Some places are never moments: keystrokes, scrolling (scroll wheels and wheel pickers included), route changes, tab, segment and filter switches, hover, dismiss and cancel, and page loads. Put each one straight into the **Leave silent** list with its reason, and don't send it to the server.
+- Switches, steppers, sliders and value pickers **are** moments, even native ones. Send them with role `toggle` or `selection`, and the server decides between the platform haptic and silence. Say in the label when the control is a system control.
 
 ### 4. Classify each moment
 
@@ -61,7 +62,7 @@ Give every real moment these fields. They are the input to `recommend_events`. W
 |---|---|
 | `id` | kebab-case, unique (`checkout-declined`) |
 | `label` | a few plain words ("Card declined") |
-| `location` | repo-relative `file:line` where the outcome is handled |
+| `location` | repo-relative `file:line`. For a `user action`, the line in the view where the gesture is handled (the button action, `onCheckedChange`, `.onDelete`), not the store or model method it calls. For an `outcome`, the branch where the result arrives (`onSuccess`, the `catch`). For `system`, where the app starts it |
 | `role` | a role-map name (table below), or `null` if the moment says nothing |
 | `momentType` | tap, toggle, submit, send, save, delete, undo, payment, purchase, drag, drop, long-press, swipe, refresh, scroll-tick, value-change, notification, message, arrival, onboarding-done, achievement, error-retry, loading, idle |
 | `trigger` | `user action`, `outcome` or `system` |

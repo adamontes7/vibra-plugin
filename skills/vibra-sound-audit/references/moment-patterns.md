@@ -2,7 +2,10 @@
 
 Where to look for moments, per stack. A pattern is a place to **read**, not a moment by itself. Open the code around each hit and ask: what changes for the person here, how often does it happen, and what does the screen already show?
 
-A moment's `location` is the line where the outcome is handled. That's the `onSuccess` body, the `catch`, or the `setState` that shows the result, not the line that starts the request. For a tap that changes state right away, it's the handler's first line.
+A moment's `location` depends on its trigger:
+- **Outcome:** the line where the result is handled: the `onSuccess` body, the `catch`, or the `setState` that shows the result. Not the line that starts the request.
+- **User action:** the line in the view where the gesture is handled: the button action, `onCheckedChange`, `.onDelete`, `onDragEnd`. Not the store or model method it calls.
+- **System:** the line where the app starts it.
 
 ## What counts as a moment
 
@@ -31,8 +34,10 @@ These go straight into the report's **Leave silent** list with the reason. Don't
 | Hover and focus | `onMouseEnter`, `:hover`, `onFocus` | No outcome (R-EARN-05) |
 | Dismiss, cancel and close | dialog Cancel, sheet dismiss, banner close or auto-hide, swipe-to-dismiss | Backing out is not an outcome (R-EARN-05) |
 | Page and data loads | `useEffect` fetch on mount, `loading.tsx`, skeletons, `.task {}` | Every visit (R-EARN-05, R-GESTURE-04) |
-| System-owned controls | native `Switch`/`Toggle`/`Picker`/`DatePicker`/`Stepper` with no custom feedback code, native keyboards and wheels | The platform already plays its own feedback (R-SEMANTIC-07) |
+| Native keyboards and wheels | the system keyboard, `DatePicker(.wheel)`, `UIPickerView` wheels, time pickers | The platform already plays its own ticks (R-SEMANTIC-07, R-EARN-05) |
 | Opening a screen or sheet | a button that only presents a sheet, modal or screen | The new view is the feedback (R-EARN-05) |
+
+**Switches, steppers, sliders and value pickers are moments**, native or custom. Send them with role `toggle` (switches) or `selection` (steppers, sliders, value pickers), and the server decides between the platform haptic and silence (R-SEMANTIC-07). A segmented control that switches views is a tab switch: it stays in Leave silent.
 
 A **running state** (a spinner, a "processing" screen, a sync badge, a setup wait) is a real moment. Send it with `frequency: "continuous"` and `momentType: "loading"` (or `idle`), however rarely the screen appears. The server leaves continuous moments silent and gives the reason. The outcome the wait ends in (the payment going through, setup done) is its own moment.
 
