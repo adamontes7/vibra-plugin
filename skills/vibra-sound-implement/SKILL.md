@@ -46,7 +46,7 @@ Call `validate_sound_plan` with `{ "plan": <the file's JSON, as it is> }`, every
 
 - **`pass: true`:** go on. Keep the `should` findings for the summary.
 - **`pass: false`:** stop, and change nothing. List each `must` finding (rule id, moment, message). Say the plan was edited after approval or no longer meets the standards, and that `vibra-sound-audit` checks it again and asks for approval. **Don't apply the fixes yourself.** A fixed plan is a plan the person hasn't approved.
-- **The tool is missing, or fails to connect or sign in:** stop. Tell the person to connect the `vibra` server (in Claude Code: `/mcp`, then sign in to `vibra`). Never install a plan you couldn't check.
+- **The tool is missing, or fails to connect or sign in:** stop. Tell the person to connect the `vibra` server: in Claude Code, `/mcp`, then sign in to `vibra`; in Codex, `codex mcp login vibra`; in Gemini CLI, `/mcp auth vibra`; in VS Code, Grok Build (formerly Cursor) or Devin Desktop (formerly Windsurf), the sign-in button on `vibra` in the MCP server list. If sign-in fails with a client registration error, this host can't sign in to Vibra yet (the plugin README's host table says which can). Never install a plan you couldn't check.
 
 ### 2. Check git
 

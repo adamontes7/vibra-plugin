@@ -1,0 +1,21 @@
+{
+  "name": "vibra",
+  "interface": {
+    "displayName": "Vibra"
+  },
+  "plugins": [
+    {
+      "name": "vibra",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "description": "Audit your app's UX, get sound and haptic recommendations checked against platform and accessibility standards, approve them, and install Events from the Vibra Repository.",
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_USE"
+      },
+      "category": "Design"
+    }
+  ]
+}

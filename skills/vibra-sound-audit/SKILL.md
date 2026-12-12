@@ -203,7 +203,12 @@ End with: "Next, run `vibra-sound-implement` to install the approved plan." If t
 The `vibra` tools may be missing, or a call may fail with a sign-in or connection error. Then:
 1. Do steps 1 to 4.
 2. Write `.vibra/sound-audit.md` with the inventory only, under the heading "Not checked yet".
-3. Tell the person how to connect. In Claude Code, they run `/mcp` and sign in to `vibra`.
+3. Tell the person how to connect `vibra` in the host they're using:
+   - Claude Code: run `/mcp`, then sign in to `vibra`.
+   - Codex: run `codex mcp login vibra`, or `/mcp login vibra` inside a session.
+   - Gemini CLI: run `/mcp auth vibra`.
+   - VS Code, Grok Build (formerly Cursor) or Devin Desktop (formerly Windsurf): open the MCP server list and use the sign-in button on `vibra`. If `vibra` isn't listed, the plugin isn't installed.
+   If sign-in fails with a client registration error, say this host can't sign in to Vibra yet and point to the host table in the plugin's README.
 
 Write no `.vibra/sound-plan.json`, and recommend no Events and no decisions: without the standards check there is no plan to show. [references/rubric.json](references/rubric.json) is a copy of the rubric, for explaining the rules offline. It can't replace the check.
 

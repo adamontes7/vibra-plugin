@@ -13,8 +13,24 @@ installs to it.
   Codex twin in `.codex/agents/sound-auditor.toml`.
 - Commands `/vibra:audit` and `/vibra:implement`, which run the audit and
   implement skills.
+- Packaging for other hosts from the same `skills/` folder:
+  - Agent Plugins 1.0.0 `plugin.json` and `mcp.json` (Codex, VS Code,
+    Grok Build);
+  - Codex marketplace `.agents/plugins/marketplace.json`;
+  - Grok Build (formerly Cursor) manifest `.cursor-plugin/plugin.json`;
+  - Gemini CLI extension `gemini-extension.json`;
+  - Devin Desktop (formerly Windsurf) installs the Claude Code plugin as it is.
+- README: install steps per host, the host table, which hosts can sign in, and
+  what changed in the hosts' docs.
+- `scripts/check-manifests.mjs`, run in CI: every manifest names `vibra` at
+  one version and points at one production URL.
 
 ### Changed
+- The server URL is `https://www.vibra.dev/api/mcp` everywhere, including the
+  `.mcp.json` fallback. `vibra.dev` 308-redirects to `www`, and the server's
+  OAuth metadata names the `www` URL.
+- `vibra-sound-audit` and `vibra-sound-implement` say how to sign in to
+  `vibra` in each host, not just Claude Code.
 - `vibra-sound-audit` step 3 names the subagent per host and asks Codex for it
   explicitly.
 
