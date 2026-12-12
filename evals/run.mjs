@@ -202,7 +202,9 @@ async function runCell(cell) {
 
   // 2. Score the audit.
   const brandMd = readText(join(project, ".vibra/brand.md"));
-  result.audit = scoreAudit(approved, expected, { tolerance: matrix.tolerance });
+  // The fixture's own source, so a call site in the view can be followed to its handler.
+  const sources = (file) => readText(join(FIXTURES, cell.fixture, "project", file));
+  result.audit = scoreAudit(approved, expected, { tolerance: matrix.tolerance, sources });
   result.brandScore = scoreBrand({ plan: approved, brandMd }, brandExpected);
   result.validation = approved ? await validatePlan(mcpUrl, approved) : { error: "no plan" };
   result.mustViolations = mustViolations(result.validation);

@@ -31,7 +31,7 @@ Claude Code runs keep the person's own setup out: `--bare` when `ANTHROPIC_API_K
 
 ## Scores
 
-All against `fixtures/<fixture>/expected.json`, matched by file and a line within 3 (`tolerance` in matrix.json), one to one, nearest first. The rules are in [fixtures/README.md](fixtures/README.md#scoring-the-plugin-against-it-for-55).
+All against `fixtures/<fixture>/expected.json`, matched by file and a line within 3 (`tolerance` in matrix.json), one to one, nearest first. The skills anchor a user action where it happens in the view (`onClick={() => deleteTodo(todo)}`), while some labels sit inside the handler, so a plan moment on a line that calls a function in the same file also matches a labelled moment inside that function. The rules are in [fixtures/README.md](fixtures/README.md#scoring-the-plugin-against-it-for-55).
 
 | Score | Meaning | D9 bar |
 |---|---|---|

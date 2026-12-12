@@ -15,16 +15,55 @@ export function parseLocation(location) {
   if (typeof location !== "string") return null;
   const m = /^(.*?):(\d+)(?:[-–]\d+)?$/.exec(location.trim());
   if (!m) return null;
-  const file = m[1].replace(/\\/g, "/").replace(/^\.\//, "").replace(/^\/+/, "").toLowerCase();
-  return { file, line: Number(m[2]) };
+  const path = m[1].replace(/\\/g, "/").replace(/^\.\//, "").replace(/^\/+/, "");
+  return { file: path.toLowerCase(), path, line: Number(m[2]) };
+}
+
+const NOT_HANDLERS = new Set(["if", "for", "while", "switch", "return", "function", "catch", "typeof", "await", "new", "map", "filter", "forEach", "then", "set", "get", "push", "toast", "Button", "View", "Text"]);
+
+/**
+ * The line ranges of the local functions a line calls or passes as a handler
+ * (`onClick={() => deleteTodo(todo)}`, `onConfirm={clearCompleted}`), found in
+ * the same file: `function name(`, `const name = (...) =>`, `func name(`.
+ * Skills anchor a user action where it happens in the view; answer keys may
+ * anchor it inside the handler. Both name the same moment.
+ */
+export function handlerRanges(source, line) {
+  if (typeof source !== "string") return [];
+  const lines = source.split(/\r?\n/);
+  const text = lines[line - 1] ?? "";
+  const names = new Set();
+  for (const m of text.matchAll(/\b([A-Za-z_$][\w$]*)\s*\(/g)) names.add(m[1]);
+  for (const m of text.matchAll(/=\{\s*([A-Za-z_$][\w$]*)\s*\}/g)) names.add(m[1]);
+  const out = [];
+  for (const name of names) {
+    if (NOT_HANDLERS.has(name) || /^set[A-Z]/.test(name)) continue;
+    const def = new RegExp(`(?:function\\s+${name}\\s*[(<]|(?:const|let|var)\\s+${name}\\s*=|func\\s+${name}\\s*\\()`);
+    const start = lines.findIndex((l) => def.test(l));
+    if (start < 0 || start === line - 1) continue;
+    let depth = 0;
+    let opened = false;
+    let end = start;
+    for (let i = start; i < lines.length; i++) {
+      for (const ch of lines[i]) {
+        if (ch === "{") (depth++, (opened = true));
+        else if (ch === "}") depth--;
+      }
+      end = i;
+      if (opened && depth <= 0) break;
+    }
+    out.push({ name, start: start + 1, end: end + 1 });
+  }
+  return out;
 }
 
 /**
  * Pairs the plugin's moments with the answer key's entries (labelled moments
  * and must-stay-silent places), one to one, nearest first. A pair needs the
- * same file and a line within `tolerance` lines.
+ * same file and a line within `tolerance` lines, or (with `sources`) a call
+ * site whose handler contains the labelled moment.
  */
-export function matchMoments(planMoments, expected, tolerance = 3) {
+export function matchMoments(planMoments, expected, tolerance = 3, sources = null) {
   const targets = [
     ...expected.moments.map((m) => ({ kind: "moment", entry: m, loc: parseLocation(m.location) })),
     ...expected.mustStaySilent.map((m) => ({ kind: "mustStaySilent", entry: m, loc: parseLocation(m.location) })),
@@ -39,6 +78,15 @@ export function matchMoments(planMoments, expected, tolerance = 3) {
       // A cued plan moment prefers a labelled moment over a silent place at the same distance.
       if (d <= tolerance) pairs.push({ i, j, d: d + (t.kind === "mustStaySilent" ? 0.5 : 0) });
     });
+    // A call site in the view matches a labelled moment inside the handler it calls.
+    // It ranks after an exact line match and before a silent place on the same line
+    // (a click on a hover-revealed button is the click, not the hover).
+    const ranges = sources ? handlerRanges(sources(p.loc.path), p.loc.line) : [];
+    for (const r of ranges) {
+      targets.forEach((t, j) => {
+        if (t.kind === "moment" && t.loc && t.loc.file === p.loc.file && t.loc.line >= r.start && t.loc.line <= r.end) pairs.push({ i, j, d: 0.25, via: r.name });
+      });
+    }
   });
   pairs.sort((a, b) => a.d - b.d || a.i - b.i || a.j - b.j);
   const planTo = new Map();
@@ -59,9 +107,9 @@ const acceptable = (e) => new Set([e.decision, ...(e.accept ?? [])]);
 const canCue = (e) => [...acceptable(e)].some(isCue);
 
 /** Moment recall, precision, silence rate and decision quality for one plan. */
-export function scoreAudit(plan, expected, { tolerance = 3 } = {}) {
+export function scoreAudit(plan, expected, { tolerance = 3, sources = null } = {}) {
   const moments = Array.isArray(plan?.moments) ? plan.moments : [];
-  const { pairs, unmatchedPlan, unmatchedExpected } = matchMoments(moments, expected, tolerance);
+  const { pairs, unmatchedPlan, unmatchedExpected } = matchMoments(moments, expected, tolerance, sources);
 
   const labelledCued = expected.moments.filter((m) => isCue(m.decision));
   const found = new Set(pairs.filter((p) => p.kind === "moment" && isCue(p.plan.decision)).map((p) => p.expected.id));
@@ -80,11 +128,11 @@ export function scoreAudit(plan, expected, { tolerance = 3 } = {}) {
 
   const silentPlaces = expected.mustStaySilent;
   const cuedOnSilent = new Set(pairs.filter((p) => p.kind === "mustStaySilent" && isCue(p.plan.decision)).map((p) => p.expected.id));
-  // A cue anywhere within tolerance of a silent place also breaks it, even if a labelled moment won the pairing.
+  // An unpaired cue on a silent place's exact line also breaks it.
   for (const s of silentPlaces) {
     const sl = parseLocation(s.location);
     if (!sl) continue;
-    for (const m of cued) {
+    for (const m of cued.filter((c) => !pairOf.has(c))) {
       const ml = parseLocation(m.location);
       if (ml && ml.file === sl.file && ml.line === sl.line) cuedOnSilent.add(s.id);
     }
@@ -173,10 +221,10 @@ export function scoreBrand({ plan, brandMd }, brandExpected) {
  * differ, and the moment decisions should not change (the brand changes which
  * sounds play, not where).
  */
-export function compareBrandRuns(planA, planB, expected, { tolerance = 3 } = {}) {
+export function compareBrandRuns(planA, planB, expected, { tolerance = 3, sources = null } = {}) {
   const decisionsBy = (plan) => {
     const out = new Map();
-    for (const p of matchMoments(plan?.moments ?? [], expected, tolerance).pairs) if (p.kind === "moment") out.set(p.expected.id, isCue(p.plan.decision));
+    for (const p of matchMoments(plan?.moments ?? [], expected, tolerance, sources).pairs) if (p.kind === "moment") out.set(p.expected.id, isCue(p.plan.decision));
     return out;
   };
   const a = decisionsBy(planA);

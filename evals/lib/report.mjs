@@ -126,7 +126,7 @@ export function writeReport({ meta, results, expectedDir, reportsDir, matrix }) 
     const expected = readJson(join(expectedDir, c.fixture, "expected.json"));
     const pa = readJson(join(results.find((r) => r.id === c.id)?.__dir ?? "", "audit.sound-plan.json"));
     const pb = readJson(join(results.find((r) => r.id === other.id)?.__dir ?? "", "audit.sound-plan.json"));
-    const cmp = expected && pa && pb ? compareBrandRuns(pa, pb, expected) : { systemsDiffer: c.soundSystem && other.soundSystem ? c.soundSystem !== other.soundSystem : null, cueAgreement: {} };
+    const cmp = expected && pa && pb ? compareBrandRuns(pa, pb, expected, { sources: (f) => (existsSync(join(expectedDir, c.fixture, "project", f)) ? readFileSync(join(expectedDir, c.fixture, "project", f), "utf8") : null) }) : { systemsDiffer: c.soundSystem && other.soundSystem ? c.soundSystem !== other.soundSystem : null, cueAgreement: {} };
     p(`| ${c.fixture} | ${c.host} | ${c.rep} | ${c.soundSystem ?? "–"} (${c.brandScore?.systemVerdict ?? "–"}) | ${other.soundSystem ?? "–"} (${other.brandScore?.systemVerdict ?? "–"}) | ${yes(cmp.systemsDiffer)} | ${pct(cmp.cueAgreement)} |`);
   }
   p();

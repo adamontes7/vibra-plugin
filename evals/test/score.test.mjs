@@ -29,8 +29,8 @@ function perfectPlan(expected) {
 }
 
 test("parseLocation normalises paths and ranges", () => {
-  assert.deepEqual(parseLocation("app/todos/page.tsx:39"), { file: "app/todos/page.tsx", line: 39 });
-  assert.deepEqual(parseLocation(".\\App\\Todos\\page.tsx:39-41"), { file: "app/todos/page.tsx", line: 39 });
+  assert.deepEqual(parseLocation("app/todos/page.tsx:39"), { file: "app/todos/page.tsx", path: "app/todos/page.tsx", line: 39 });
+  assert.deepEqual(parseLocation(".\\App\\Todos\\page.tsx:39-41"), { file: "app/todos/page.tsx", path: "App/Todos/page.tsx", line: 39 });
   assert.equal(parseLocation("no line"), null);
 });
 
@@ -123,6 +123,39 @@ test("matching is one to one and nearest first", () => {
   );
   const by = Object.fromEntries(pairs.map((p) => [p.plan.id, p.expected.id]));
   assert.deepEqual(by, { p1: "b", p2: "a" });
+});
+
+test("a call site in the view matches the labelled moment inside its handler", () => {
+  const src = [
+    "function deleteTodo(todo) {", // 1
+    "  setTodos([]);", // 2
+    '  toast("Todo deleted");', // 3
+    "}", // 4
+    "", "", "", "", "", "", // 5-10
+    '<button onClick={() => deleteTodo(todo)} className="group-hover:opacity-100">', // 11
+    "<Dialog onConfirm={clearAll} />", // 12
+    "const clearAll = () => {", // 13
+    '  toast.success("Cleared");', // 14
+    "};", // 15
+  ].join("\n");
+  const exp = {
+    moments: [
+      { id: "todo-delete", location: "a.tsx:3", decision: "sound" },
+      { id: "clear", location: "a.tsx:14", decision: "sound" },
+    ],
+    mustStaySilent: [{ id: "row-hover", location: "a.tsx:11" }],
+  };
+  const plan = { moments: [
+    { id: "p-delete", location: "a.tsx:11", decision: "sound" },
+    { id: "p-clear", location: "a.tsx:12", decision: "sound" },
+  ] };
+  const without = scoreAudit(plan, exp);
+  assert.equal(without.recall.value, 0.5); // p-clear is 2 lines from line 14; p-delete lands on the hover
+  assert.equal(without.silence.kept, 0);
+  const s = scoreAudit(plan, exp, { sources: (f) => (f === "a.tsx" ? src : null) });
+  assert.equal(s.recall.value, 1);
+  assert.equal(s.precision.value, 1);
+  assert.equal(s.silence.kept, 1);
 });
 
 test("brand descriptors come from the brand profile's Descriptors section", () => {
