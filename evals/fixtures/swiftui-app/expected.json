@@ -1,0 +1,407 @@
+{
+  "$schema": "../schema/expected.schema.json",
+  "fixture": "swiftui-app",
+  "stack": "swiftui",
+  "platforms": [
+    "ios",
+    "macos"
+  ],
+  "appRoot": "project",
+  "rubricVersion": "draft-k1-2026-12-12",
+  "review": {
+    "reviewer": "Mike Forst",
+    "status": "pending",
+    "date": null
+  },
+  "moments": [
+    {
+      "id": "habit-done",
+      "label": "Habit checked off for today",
+      "location": "Sources/Steady/Views/TodayView.swift:34",
+      "anchor": "withAnimation(.snappy) { store.toggleDone(habit) }",
+      "trigger": "user action",
+      "momentType": "toggle",
+      "frequency": "occasional",
+      "importance": "low",
+      "hasVisual": true,
+      "decision": "haptic",
+      "accept": [
+        "both"
+      ],
+      "role": "Confirmation",
+      "subcategory": "Saved or done",
+      "strength": "subtle",
+      "reason": "The core reward, a few times a day. A light success or impact haptic synced with the check filling in. A sound is acceptable only if it is the gentlest in the plan.",
+      "ruleRefs": [
+        "R-SEMANTIC-01",
+        "R-SYNC-01",
+        "R-REPEAT-01"
+      ]
+    },
+    {
+      "id": "habit-undone",
+      "label": "Habit un-checked",
+      "location": "Sources/Steady/Models/HabitStore.swift:35",
+      "anchor": "habits[index].streak = max(0, habits[index].streak - 1)",
+      "trigger": "user action",
+      "momentType": "undo",
+      "frequency": "rare",
+      "importance": "low",
+      "hasVisual": true,
+      "decision": "silent",
+      "accept": [
+        "haptic"
+      ],
+      "reason": "Correcting a mis-tap. Never the success cue in reverse; at most a neutral light tick.",
+      "ruleRefs": [
+        "R-EARN-01",
+        "R-CONSIST-01"
+      ]
+    },
+    {
+      "id": "all-done-sheet",
+      "label": "Every habit done: All done for today sheet",
+      "location": "Sources/Steady/Models/HabitStore.swift:39",
+      "anchor": "showAllDoneSheet = true",
+      "trigger": "outcome",
+      "momentType": "achievement",
+      "frequency": "rare",
+      "importance": "medium",
+      "hasVisual": true,
+      "decision": "both",
+      "accept": [
+        "sound"
+      ],
+      "role": "Confirmation",
+      "subcategory": "Achievement",
+      "strength": "medium",
+      "reason": "Once a day at most, with its own sheet: the daily hero moment. Replaces habit-done's cue on the same tap rather than stacking on it.",
+      "ruleRefs": [
+        "R-REPEAT-01",
+        "R-BRAND-01",
+        "R-SYNC-01",
+        "R-DISCRIM-01"
+      ]
+    },
+    {
+      "id": "streak-milestone",
+      "label": "7-day streak banner",
+      "location": "Sources/Steady/Models/HabitStore.swift:32",
+      "anchor": "milestoneHabit = habits[index]",
+      "trigger": "outcome",
+      "momentType": "achievement",
+      "frequency": "rare",
+      "importance": "medium",
+      "hasVisual": true,
+      "decision": "both",
+      "accept": [
+        "sound"
+      ],
+      "role": "Confirmation",
+      "subcategory": "Achievement",
+      "strength": "strong",
+      "reason": "Rarer than all-done-sheet, so it may be the bigger celebration. If both fire on one tap, play only this one.",
+      "ruleRefs": [
+        "R-REPEAT-01",
+        "R-STRENGTH-01",
+        "R-BRAND-01",
+        "R-DISCRIM-01"
+      ]
+    },
+    {
+      "id": "habit-delete",
+      "label": "Habit swiped away (onDelete)",
+      "location": "Sources/Steady/Views/TodayView.swift:38",
+      "anchor": "withAnimation { store.delete(at: offsets) }",
+      "trigger": "user action",
+      "momentType": "delete",
+      "frequency": "rare",
+      "importance": "medium",
+      "hasVisual": true,
+      "decision": "both",
+      "accept": [
+        "haptic",
+        "silent"
+      ],
+      "role": "Removal",
+      "strength": "subtle",
+      "reason": "A requested removal that also drops the streak. A subtle removal cue as the row leaves. The system's full-swipe threshold already ticks; don't add another at the threshold.",
+      "ruleRefs": [
+        "R-SEMANTIC-01",
+        "R-DEVICE-01",
+        "R-SYNC-01"
+      ]
+    },
+    {
+      "id": "reminder-toggle",
+      "label": "Remind me daily toggle",
+      "location": "Sources/Steady/Views/AddHabitView.swift:36",
+      "anchor": "Toggle(\"Remind me daily\", isOn: $remindDaily)",
+      "trigger": "user action",
+      "momentType": "toggle",
+      "frequency": "occasional",
+      "importance": "low",
+      "hasVisual": true,
+      "decision": "silent",
+      "accept": [
+        "haptic"
+      ],
+      "reason": "A native SwiftUI Toggle already behaves as the platform does; adding a cue risks doubling the system's. If the plan adds one, selection only, never sound.",
+      "ruleRefs": [
+        "R-DEVICE-01",
+        "R-SEMANTIC-01",
+        "R-EARN-01"
+      ]
+    },
+    {
+      "id": "goal-stepper",
+      "label": "Goal stepper changes times per week",
+      "location": "Sources/Steady/Views/AddHabitView.swift:32",
+      "anchor": "Stepper(\"\\(timesPerWeek)× a week\", value: $timesPerWeek, in: 1...7)",
+      "trigger": "user action",
+      "momentType": "value-change",
+      "frequency": "frequent",
+      "importance": "low",
+      "hasVisual": true,
+      "decision": "haptic",
+      "accept": [
+        "silent"
+      ],
+      "role": "Confirmation",
+      "subcategory": "Acknowledge",
+      "strength": "subtle",
+      "reason": "Stepping a value is exactly what the selection haptic is for: one light tick per step. Never a sound, people tap it repeatedly.",
+      "ruleRefs": [
+        "R-SEMANTIC-01",
+        "R-REPEAT-01",
+        "R-BUZZ-01"
+      ]
+    },
+    {
+      "id": "icon-picker",
+      "label": "Habit icon picked",
+      "location": "Sources/Steady/Views/AddHabitView.swift:26",
+      "anchor": "Picker(\"Icon\", selection: $emoji)",
+      "trigger": "user action",
+      "momentType": "value-change",
+      "frequency": "occasional",
+      "importance": "low",
+      "hasVisual": true,
+      "decision": "silent",
+      "accept": [
+        "haptic"
+      ],
+      "reason": "A system picker with its own behaviour; the choice is shown in place.",
+      "ruleRefs": [
+        "R-DEVICE-01",
+        "R-EARN-01"
+      ]
+    },
+    {
+      "id": "habit-name-missing",
+      "label": "Save refused: habit has no name",
+      "location": "Sources/Steady/Views/AddHabitView.swift:57",
+      "anchor": "withAnimation { nameError = \"Give your habit a name\" }",
+      "trigger": "outcome",
+      "momentType": "save",
+      "frequency": "rare",
+      "importance": "medium",
+      "hasVisual": true,
+      "decision": "haptic",
+      "accept": [
+        "both"
+      ],
+      "role": "Error",
+      "strength": "medium",
+      "reason": "Save didn't work and the person must type a name. notification.error haptic with the red caption.",
+      "ruleRefs": [
+        "R-SEMANTIC-01",
+        "R-CHANNEL-01",
+        "R-STRENGTH-01"
+      ]
+    },
+    {
+      "id": "habit-saved",
+      "label": "New habit saved, sheet closes",
+      "location": "Sources/Steady/Views/AddHabitView.swift:60",
+      "anchor": "store.add(Habit(name: trimmed",
+      "trigger": "outcome",
+      "momentType": "save",
+      "frequency": "rare",
+      "importance": "medium",
+      "hasVisual": true,
+      "decision": "haptic",
+      "accept": [
+        "both"
+      ],
+      "role": "Confirmation",
+      "subcategory": "Saved or done",
+      "strength": "subtle",
+      "reason": "A save outcome: notification.success, synced with the sheet dismissing. Must differ from habit-done, which is about doing, not setting up.",
+      "ruleRefs": [
+        "R-SEMANTIC-01",
+        "R-SYNC-01",
+        "R-CONSIST-01"
+      ]
+    },
+    {
+      "id": "reset-confirm-open",
+      "label": "Reset all progress confirmation appears",
+      "location": "Sources/Steady/Views/HistoryView.swift:26",
+      "anchor": "confirmingReset = true",
+      "trigger": "user action",
+      "momentType": "tap",
+      "frequency": "rare",
+      "importance": "medium",
+      "hasVisual": true,
+      "decision": "haptic",
+      "accept": [
+        "silent"
+      ],
+      "role": "Caution",
+      "strength": "subtle",
+      "reason": "A destructive choice asks for a second thought: notification.warning. Caution, not Error.",
+      "ruleRefs": [
+        "R-SEMANTIC-01",
+        "R-ALARM-01"
+      ]
+    },
+    {
+      "id": "progress-reset",
+      "label": "All streaks and history reset",
+      "location": "Sources/Steady/Views/HistoryView.swift:33",
+      "anchor": "withAnimation { store.resetAllProgress() }",
+      "trigger": "user action",
+      "momentType": "delete",
+      "frequency": "rare",
+      "importance": "high",
+      "hasVisual": true,
+      "decision": "both",
+      "accept": [
+        "haptic"
+      ],
+      "role": "Removal",
+      "strength": "medium",
+      "reason": "The biggest, irreversible removal in the app: a stronger removal cue than habit-delete.",
+      "ruleRefs": [
+        "R-STRENGTH-01",
+        "R-SEMANTIC-01",
+        "R-CONSIST-01"
+      ]
+    }
+  ],
+  "mustStaySilent": [
+    {
+      "id": "habit-name-typing",
+      "label": "Typing the habit name",
+      "location": "Sources/Steady/Views/AddHabitView.swift:20",
+      "anchor": "TextField(\"Habit name\", text: $name)",
+      "kind": "keystroke",
+      "trigger": "user action",
+      "reason": "Keystrokes; the system keyboard follows the person's settings.",
+      "ruleRefs": [
+        "R-EARN-01",
+        "R-DEVICE-01"
+      ]
+    },
+    {
+      "id": "tab-switch",
+      "label": "Switching Today / History tabs",
+      "location": "Sources/Steady/Views/ContentView.swift:7",
+      "anchor": "TabView(selection: $selectedTab)",
+      "kind": "tab-switch",
+      "trigger": "user action",
+      "reason": "Navigation between peers.",
+      "ruleRefs": [
+        "R-EARN-01",
+        "R-REPEAT-01"
+      ]
+    },
+    {
+      "id": "reminder-time-wheel",
+      "label": "Scrolling the reminder time picker",
+      "location": "Sources/Steady/Views/AddHabitView.swift:38",
+      "anchor": "DatePicker(\"Time\", selection: $reminderTime, displayedComponents: .hourAndMinute)",
+      "kind": "system-owned",
+      "trigger": "user action",
+      "reason": "The system wheel owns its detents; an app cue on top doubles them.",
+      "ruleRefs": [
+        "R-DEVICE-01",
+        "R-BUZZ-01"
+      ]
+    },
+    {
+      "id": "history-scroll",
+      "label": "Scrolling history",
+      "location": "Sources/Steady/Views/HistoryView.swift:14",
+      "anchor": "ForEach(store.history) { day in",
+      "kind": "scroll",
+      "trigger": "user action",
+      "reason": "Continuous gesture, no outcome.",
+      "ruleRefs": [
+        "R-EARN-01"
+      ]
+    },
+    {
+      "id": "add-sheet-open",
+      "label": "Opening the New habit sheet",
+      "location": "Sources/Steady/Views/TodayView.swift:46",
+      "anchor": "showingAdd = true",
+      "kind": "navigation",
+      "trigger": "user action",
+      "reason": "Navigation; the sheet sliding up is the feedback.",
+      "ruleRefs": [
+        "R-EARN-01"
+      ]
+    },
+    {
+      "id": "add-sheet-cancel",
+      "label": "Cancelling the New habit sheet",
+      "location": "Sources/Steady/Views/AddHabitView.swift:45",
+      "anchor": "Button(\"Cancel\") { dismiss() }",
+      "kind": "dismiss",
+      "trigger": "user action",
+      "reason": "Nothing happened.",
+      "ruleRefs": [
+        "R-EARN-01"
+      ]
+    },
+    {
+      "id": "all-done-dismiss",
+      "label": "Closing the All done sheet",
+      "location": "Sources/Steady/Views/TodayView.swift:103",
+      "anchor": "Button(\"Nice\") { dismiss() }",
+      "kind": "dismiss",
+      "trigger": "user action",
+      "reason": "The celebration already played; dismissing it is not a second moment.",
+      "ruleRefs": [
+        "R-EARN-01",
+        "R-REPEAT-01"
+      ]
+    },
+    {
+      "id": "milestone-close",
+      "label": "Closing the streak banner",
+      "location": "Sources/Steady/Views/TodayView.swift:25",
+      "anchor": "Button(\"Close\") { store.milestoneHabit = nil }",
+      "kind": "dismiss",
+      "trigger": "user action",
+      "reason": "Dismissing is not an outcome.",
+      "ruleRefs": [
+        "R-EARN-01"
+      ]
+    },
+    {
+      "id": "reset-cancel",
+      "label": "Cancelling the reset dialog",
+      "location": "Sources/Steady/Views/HistoryView.swift:35",
+      "anchor": "Button(\"Cancel\", role: .cancel) {}",
+      "kind": "dismiss",
+      "trigger": "user action",
+      "reason": "Nothing happened.",
+      "ruleRefs": [
+        "R-EARN-01"
+      ]
+    }
+  ]
+}
