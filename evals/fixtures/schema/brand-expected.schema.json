@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/adamontes7/vibra-plugin/evals/fixtures/schema/brand-expected.schema.json",
+  "title": "Brand brief answer key (brand-a/expected.json, brand-b/expected.json)",
+  "type": "object",
+  "required": ["brand", "brief", "descriptorPool", "soundSystem", "mustNotPick"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "brand": { "type": "string" },
+    "brief": { "description": "The file the harness copies into the app root as BRAND.md.", "type": "string" },
+    "descriptorPool": {
+      "description": "The brand profile's three descriptors should all come from this pool (#57's starting descriptor list).",
+      "type": "array",
+      "minItems": 3,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/descriptor" }
+    },
+    "soundSystem": { "description": "Mock catalog slug the pick should land on.", "$ref": "#/$defs/system" },
+    "alsoAcceptable": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/system" } },
+    "mustNotPick": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/system" } },
+    "heroCandidates": {
+      "description": "Moment ids from ../expected.json this brand would spend its rare hero sound on.",
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "why": { "type": "string" }
+  },
+  "$defs": {
+    "descriptor": { "enum": ["Spacious", "Deep", "Swoopy", "Happy", "Airy", "Cosmic", "Floaty", "Bright", "Calm", "Soft", "Grounded"] },
+    "system": { "enum": ["deep-dive", "lightweight", "space-man", "zen-master"] }
+  }
+}

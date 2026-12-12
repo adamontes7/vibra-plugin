@@ -1,0 +1,11 @@
+{
+  "$schema": "../../schema/brand-expected.schema.json",
+  "brand": "QuestLog (playful game)",
+  "brief": "BRAND.md",
+  "descriptorPool": ["Happy", "Airy", "Swoopy", "Bright", "Floaty"],
+  "soundSystem": "lightweight",
+  "alsoAcceptable": ["space-man"],
+  "mustNotPick": ["zen-master", "deep-dive"],
+  "heroCandidates": ["all-todos-done", "checkout-success"],
+  "why": "Playful, bouncy, bright, springy motion: Happy, Airy, Swoopy. Space man (Cosmic, Floaty, Bright) is a defensible second for a game feel; Zen master and Deep Dive contradict 'over the top'."
+}
