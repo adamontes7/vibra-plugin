@@ -304,11 +304,11 @@ The skill:
 
 1. **refuses** unless `.vibra/sound-plan.json` says `status: approved` and `validate_sound_plan` still passes on it. A plan edited by hand to break a "must" rule is refused, and the skill doesn't fix it for you: the audit checks it again and asks for your approval;
 2. checks git: on uncommitted changes it asks first, and it offers a `vibra/sound-install` branch;
-3. calls `get_install_guide` and `get_download_links`, then downloads every Event file and checks its sha256 **before writing anything**, so a missing membership or a bad file leaves your project untouched;
-4. writes the playback kit, `vibra.sounds.json` and the license notice, exactly as the server gives them;
+3. calls `get_install_guide` and `get_download_links`, then downloads every Event file and every playback kit file and checks its sha256 **before writing anything**, so a missing membership or a bad file leaves your project untouched. The kit's code goes from the server to disk without passing through the agent, which keeps the install short;
+4. writes the playback kit as downloaded, and `vibra.sounds.json` and the license notice exactly as the server gives them;
 5. adds one call at each approved moment's `file:line`, and touches only the files the plan names. It asks before overwriting a file that exists with different content;
 6. puts the Sound and Haptics switches on your settings screen, or proposes a place if the app has none;
-7. runs your build, lint and tests, fixes what the install broke, and reports what was already broken;
+7. runs your build, lint and tests once, fixes what the install broke, and reports what was already broken (it reruns only a failing check, with the install stashed, to tell the two apart);
 8. sets the plan to `status: installed`, and lists the files added and changed, how to hear each moment, and how to undo.
 
 Running it again changes nothing. It never commits or pushes unless you ask. The download check is [`scripts/fetch-verified.mjs`](skills/vibra-sound-implement/scripts/fetch-verified.mjs), which writes all the files or none.

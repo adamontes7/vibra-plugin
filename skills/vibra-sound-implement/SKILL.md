@@ -61,31 +61,34 @@ Ask the step 2 question in the same message as any overwrite question from step 
 
 ### 3. Get the guide and the files, before writing anything
 
-1. Call `get_install_guide` with the plan's `stack`, `platforms`, `soundSystem` and `moments`. Pass the moment objects as they are; the guide skips the silent ones.
+1. Call `get_install_guide` with the plan's `stack`, `platforms`, `soundSystem` and `moments`, and `"kitFiles": "download"`. Pass the moment objects as they are; the guide skips the silent ones. The kit's files then come as `url` and `sha256` with `kit.index`, and the script below writes them: their code never needs to pass through you. No `kit.index` (an older server): the kit files come with `content`; skip the kit command below and write them in step 4 like the other files.
    - An error such as "There is no Vibra playback kit for <stack>": stop and tell the person. Nothing is written.
    - Every approved moment that isn't silent must be in `wiring`. If one is in `skipped`, the plan and the catalog disagree: stop, list it with the reason, and send the person back to `vibra-sound-audit`. Don't install part of a plan.
-2. Run the project's checks once **before** changing anything (step 8 says which). Note what already fails.
-3. Call `get_download_links` with the plan's `platforms`, its `stack`, and the unique non-null `eventId`s of the approved moments (at most 20 per call; split a bigger plan).
+2. Call `get_download_links` with the plan's `platforms`, its `stack`, and the unique non-null `eventId`s of the approved moments (at most 20 per call; split a bigger plan).
    - **No membership, or a sign-in or permission error:** stop. Show the server's message as it is: it names the membership, the price and where to join (https://vibra.dev/membership). Nothing has been written, so nothing is half-installed. Say that running this again after joining picks up from here.
    - Anything in `unavailable` or `unknownEventIds`: stop and list it. A moment without its file can't play.
    - Every path in the guide's `downloads` must have a file in the answer.
-4. Save the answer's structured content to a temporary file **outside the project** (the links are signed and never go in the repo). Then fetch and check every file with the script in this skill's folder:
+3. Save the answer's structured content to a temporary file **outside the project** (the links are signed and never go in the repo). Then fetch and check every file, the Event files and the kit, with the script in this skill's folder:
 
 ```bash
-node <this skill's folder>/scripts/fetch-verified.mjs <tmp>/links.json <project root>           # check only
-node <this skill's folder>/scripts/fetch-verified.mjs <tmp>/links.json <project root> --write   # write
+node <this skill's folder>/scripts/fetch-verified.mjs <tmp>/links.json <project root>            # Event files: check only
+node <this skill's folder>/scripts/fetch-verified.mjs --index <kit.index> <project root>          # kit files: check only
 ```
 
-   The script downloads every file, checks its sha256 and size, and writes nothing if any file fails. It reports `written`, `unchanged` and `conflicts`: a conflict is an existing file with different bytes, which it leaves alone. Run the check first, ask about conflicts (with the step 4 questions), then run with `--write`, adding `--overwrite=<path>,<path>` for the files the person agreed to replace.
+   Run both checks before writing anything. Step 4 runs the same two commands with `--write`.
+
+   The script downloads every file, checks its sha256 and size, and writes nothing if any file fails. It reports `written`, `unchanged` and `conflicts`: a conflict is an existing file with different bytes, which it leaves alone. Ask about conflicts with the step 2 question, then run with `--write`, adding `--overwrite=<path>,<path>` for the files the person agreed to replace.
    - **A `failed` entry:** stop and show it. A sha256 or size mismatch means the file isn't the one Vibra published. A **path collision** means two different Events would be saved under one name, so one moment would play the other's sound: that is a Vibra bug to report, not something to work around.
    - Links last 5 minutes. If they expired, call `get_download_links` again.
-   - If you can't run the script, do the same by hand: download every file to a temporary folder, compute each SHA-256, compare it with `sha256`, and copy into the project only when every file matches.
+   - If you can't run the script, do the same by hand: download every file to a temporary folder, compute each SHA-256, compare it with `sha256`, and copy into the project only when every file matches. For the kit, call `get_install_guide` again without `kitFiles`: it then gives each kit file's code in `content`.
    - A file whose `sha256` is null is installed but listed as unverified in the summary.
    - Delete the temporary links file when you're done.
 
 ### 4. Write the kit, the manifest and the license notice
 
-For each entry in the guide's `files`, in order:
+Write the Event files and the kit with the two script commands from step 3, now with `--write` (and `--overwrite=` for the files the person agreed to replace). The script handles the kit files, the entries in `files` that have a `url` and no `content`: don't write those by hand.
+
+For every other entry in the guide's `files` (the manifest, the setup file, the settings and the license notice), in order:
 
 - **Missing:** write `content` exactly as given.
 - **Exists with the same content:** leave it. That's what a re-run looks like.
@@ -120,14 +123,16 @@ The guide's `settings.render` (for example `<VibraSoundSettings />`) goes on the
 
 ### 8. Run the project's checks
 
-Run what the project already has, in this order, for whichever exist:
+Run what the project already has, once, in this order, for whichever exist:
 - the `build` script (`npm run build`). An Expo app usually has none: use its `typecheck` script instead;
 - `lint` and `typecheck` scripts, or `npx tsc --noEmit` for a TypeScript project with neither;
 - the `test` script.
 
-Compare with the run from step 3:
-- **A failure the install caused** (in a file you wrote or changed, a missing import, type or asset): fix it, inside the allowed files, and run again.
-- **A failure that was there before:** leave it, and report it as already broken.
+Read only the end of each output or its error lines (`npm run build 2>&1 | tail -40`), not the whole log.
+
+All pass: go on. A check fails:
+- **The failure names a file you wrote or changed, or a missing import, type or asset of the kit:** the install caused it. Fix it, inside the allowed files, and run that check again.
+- **Any other failure:** find out whether it was there before. Run `git stash push --include-untracked`, run only the failing check, then `git stash pop` (always pop, whatever the check did). It failed before too: leave it, and report it as already broken. It passed before: the install caused it, so fix it as above. Not a git repository: report it as a failure you couldn't trace.
 
 Then call `validate_sound_plan` once more on the plan.
 
@@ -168,6 +173,8 @@ A headless run, or a person who said "don't ask me anything", still gets a clean
 | Applying the check's fixes to a refused plan, then installing | A changed plan needs the person's approval again. Stop |
 | Writing your own hook, Web Audio tones or placeholder audio when a tool fails or the membership is missing | Stop and say what failed. Every file comes from the guide and the downloads |
 | Writing the kit, then hitting the membership wall | Get the links and check every file before writing anything |
+| Copying the kit's code out of the guide into files | Ask for `"kitFiles": "download"` and let the script write the kit from `kit.index` |
+| Running the build before installing "to have a baseline" | Run the checks once, after. Check the baseline only for a failure the install didn't obviously cause |
 | Downloading straight into the project, then checking hashes | The script checks every file before it writes one |
 | Installing past a path collision ("both are Thud 3, close enough") | Stop and report it: a moment would play the wrong Event |
 | Saving signed links into the project | Keep the links file outside the project, and delete it after |

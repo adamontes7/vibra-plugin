@@ -1,12 +1,16 @@
 #!/usr/bin/env node
-// Downloads the Event files from a get_download_links answer, checks each one
-// against its sha256, and only then writes them into the project. All or
-// nothing: if any file fails to download or doesn't match, nothing is written.
+// Downloads files, checks each one against its sha256, and only then writes
+// them into the project. All or nothing: if any file fails to download or
+// doesn't match, nothing is written.
 //
 //   node fetch-verified.mjs <links.json> <project-root> [--write] [--overwrite=<path>,<path>]
+//   node fetch-verified.mjs --index <kit index URL> <project-root> [--write] [--overwrite=...]
 //
 // links.json is get_download_links' structured answer ({ "files": [...] }),
 // saved OUTSIDE the project (the links are signed: they never go in the repo).
+// --index takes get_install_guide's kit.index (kitFiles "download"): the
+// playback kit's files, fetched from the same server, so their code never
+// passes through the conversation.
 // Without --write it only checks, and reports what writing would do.
 // A file that exists with different bytes is a conflict: it is left alone
 // unless its path is listed in --overwrite.
@@ -19,7 +23,9 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join, normalize, resolve, sep } from "node:path";
 
 const args = process.argv.slice(2);
-const positional = args.filter((a) => !a.startsWith("--"));
+const indexAt = args.indexOf("--index");
+const indexUrl = indexAt >= 0 ? args[indexAt + 1] : null;
+const positional = args.filter((a, i) => !a.startsWith("--") && !(indexAt >= 0 && i === indexAt + 1));
 const write = args.includes("--write");
 const overwrite = new Set(
   (args.find((a) => a.startsWith("--overwrite="))?.slice("--overwrite=".length) ?? "")
@@ -28,23 +34,56 @@ const overwrite = new Set(
     .filter(Boolean),
 );
 
-if (positional.length !== 2) {
+if (positional.length !== (indexUrl ? 1 : 2) || (indexAt >= 0 && !indexUrl)) {
   console.error("usage: node fetch-verified.mjs <links.json> <project-root> [--write] [--overwrite=<path>,...]");
+  console.error("       node fetch-verified.mjs --index <kit index URL> <project-root> [--write] [--overwrite=<path>,...]");
   process.exit(2);
 }
 
-const [linksFile, rootArg] = positional;
-const root = resolve(rootArg);
+/** https anywhere; plain http only on this machine (a local dev server). */
+function allowedUrl(u) {
+  try {
+    const url = new URL(u);
+    return url.protocol === "https:" || (url.protocol === "http:" && ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname));
+  } catch {
+    return false;
+  }
+}
+
+const linksFile = indexUrl ? null : positional[0];
+const root = resolve(indexUrl ? positional[0] : positional[1]);
 let answer;
-try {
-  answer = JSON.parse(readFileSync(linksFile, "utf8"));
-} catch (e) {
-  console.error(`cannot read ${linksFile}: ${e.message}`);
-  process.exit(2);
+if (indexUrl) {
+  if (!allowedUrl(indexUrl)) {
+    console.error(`refusing ${indexUrl}: use the https kit.index from get_install_guide`);
+    process.exit(2);
+  }
+  try {
+    const res = await fetch(indexUrl);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    answer = await res.json();
+  } catch (e) {
+    console.error(`cannot read the kit index ${indexUrl}: ${e.message}`);
+    process.exit(2);
+  }
+  // Kit files come from the server that published the index, nowhere else.
+  const origin = new URL(indexUrl).origin;
+  const foreign = (answer?.files ?? []).find((f) => { try { return new URL(f.url).origin !== origin; } catch { return true; } });
+  if (foreign) {
+    console.error(`refusing the kit index: ${foreign.url} is not on ${origin}`);
+    process.exit(2);
+  }
+} else {
+  try {
+    answer = JSON.parse(readFileSync(linksFile, "utf8"));
+  } catch (e) {
+    console.error(`cannot read ${linksFile}: ${e.message}`);
+    process.exit(2);
+  }
 }
 const files = Array.isArray(answer) ? answer : (answer.structuredContent ?? answer).files;
 if (!Array.isArray(files) || files.length === 0) {
-  console.error("no files in the links answer: pass get_download_links' structured answer, with its files array");
+  console.error(indexUrl ? "no files in the kit index" : "no files in the links answer: pass get_download_links' structured answer, with its files array");
   process.exit(2);
 }
 
@@ -77,6 +116,10 @@ for (const f of files) {
   }
   seen.set(path, f);
   let bytes;
+  if (!allowedUrl(f.url)) {
+    report.failed.push({ path, eventId: f.eventId, reason: `refusing to download from ${f.url}: not https` });
+    continue;
+  }
   try {
     const res = await fetch(f.url);
     if (!res.ok) throw new Error(`HTTP ${res.status}${res.status === 403 || res.status === 410 ? " (the link may have expired: call get_download_links again)" : ""}`);
