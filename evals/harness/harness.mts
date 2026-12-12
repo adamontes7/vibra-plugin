@@ -20,6 +20,10 @@
  *     haptic) with real sha256 values, and served from /files/<key>.
  *   - TAMPER=<eventId> serves that Event's files with bytes that don't match.
  *
+ * It also serves the playback kit's public downloads (/mcp/kits/..., #68)
+ * when the website has them, and start.mjs sets VIBRA_KIT_ORIGIN so
+ * get_install_guide points kit links here.
+ *
  * Never point this at a real database or bucket: it has no sign-in.
  */
 import { createServer } from "node:http";
@@ -102,6 +106,9 @@ const downloads: DownloadServices = {
   },
 };
 
+// The kit downloads route exists from Vibra-Website-V2#68 on; older checkouts don't have it.
+const kitDownloads = await import("@/lib/mcp/kits/kitDownloads").catch(() => null);
+
 const route = createVibraMcpRoute({
   catalog: () => catalog,
   enabled: () => true,
@@ -119,6 +126,13 @@ createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", ORIGIN);
     if (url.pathname === "/health") {
       res.writeHead(200, { "content-type": "text/plain" }).end("ok");
+      return;
+    }
+    const kit = /^\/mcp\/kits\/([^/]+)\/([^/]+)\/([^/]+)$/.exec(url.pathname);
+    if (kit && kitDownloads) {
+      const r = kitDownloads.kitDownloadResponse(kit[1], kit[2], decodeURIComponent(kit[3]), ORIGIN);
+      log(`GET kit ${kit[1]}/${kit[2]}/${kit[3]} ${r.status}`);
+      res.writeHead(r.status, Object.fromEntries(r.headers)).end(Buffer.from(await r.arrayBuffer()));
       return;
     }
     if (url.pathname.startsWith("/files/")) {

@@ -7,6 +7,17 @@ installs to it.
 
 ## [Unreleased]
 
+### Changed
+- Leaner install (Vibra-Website-V2#68): `vibra-sound-implement` asks the guide
+  for the playback kit as checksummed downloads (`"kitFiles": "download"`) and
+  writes them with `fetch-verified.mjs --index`, so about 10k characters of
+  kit code no longer pass through the agent. The download checks run once,
+  not twice, and the build, lint and tests run once, with only a failing
+  check rerun against a stash. `fetch-verified.mjs` now refuses plain-http
+  links except on localhost, and kit files from another origin than their
+  index. Older servers without download mode still work: the skill falls back
+  to the inline guide.
+
 ### Added
 - Evals and the release gate (`evals/`, Vibra-Website-V2#55): a runner that
   plays the plugin headless in Claude Code and Codex on every golden fixture,

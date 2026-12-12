@@ -39,7 +39,7 @@ writeFileSync(join(dir, ".gitignore"), "*\n");
 const log = resolve(values.log ?? join(dir, "harness.log"));
 const child = spawn("npx", ["tsx", ".vibra-eval/harness.mts"], {
   cwd: website,
-  env: { ...process.env, PORT: values.port, MEMBER: values.member, HARNESS_LOG: log },
+  env: { ...process.env, PORT: values.port, MEMBER: values.member, HARNESS_LOG: log, VIBRA_KIT_ORIGIN: `http://localhost:${values.port}` },
   stdio: "inherit",
   shell: process.platform === "win32",
 });
