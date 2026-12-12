@@ -128,3 +128,24 @@ Ask your agent to add sound or haptics to your app, or to audit its UX feedback.
 6. asks you to approve all, approve some, or change picks (swaps stay inside the one sound system), checks again after every change, and saves `.vibra/sound-plan.json` with `status: approved`.
 
 Then run `vibra-sound-implement` to install it. Without the `vibra` server (not connected, or not signed in) the skill stops after the inventory and says how to connect: no plan is shown unchecked. A copy of the standards rubric (Vibra-Website-V2#41) sits in the skill's `references/` for reading offline; the server stays the authority.
+
+## Install an approved plan (`vibra-sound-implement`)
+
+Once you've approved a plan in `vibra-sound-audit`, start the install yourself. It changes your code, so your agent never starts it on its own:
+
+```
+/vibra:vibra-sound-implement
+```
+
+The skill:
+
+1. **refuses** unless `.vibra/sound-plan.json` says `status: approved` and `validate_sound_plan` still passes on it. A plan edited by hand to break a "must" rule is refused, and the skill doesn't fix it for you: the audit checks it again and asks for your approval;
+2. checks git: on uncommitted changes it asks first, and it offers a `vibra/sound-install` branch;
+3. calls `get_install_guide` and `get_download_links`, then downloads every Event file and checks its sha256 **before writing anything**, so a missing membership or a bad file leaves your project untouched;
+4. writes the playback kit, `vibra.sounds.json` and the license notice, exactly as the server gives them;
+5. adds one call at each approved moment's `file:line`, and touches only the files the plan names. It asks before overwriting a file that exists with different content;
+6. puts the Sound and Haptics switches on your settings screen, or proposes a place if the app has none;
+7. runs your build, lint and tests, fixes what the install broke, and reports what was already broken;
+8. sets the plan to `status: installed`, and lists the files added and changed, how to hear each moment, and how to undo.
+
+Running it again changes nothing. It never commits or pushes unless you ask. The download check is [`scripts/fetch-verified.mjs`](skills/vibra-sound-implement/scripts/fetch-verified.mjs), which writes all the files or none.
