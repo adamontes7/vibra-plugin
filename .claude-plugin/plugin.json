@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "vibra",
+  "displayName": "Vibra",
+  "version": "0.1.0",
+  "description": "Add good sound and haptics to the app you are building. Audits your app's UX, recommends where sound or haptics help and where the app should stay silent, checks every pick against Apple, Google and WCAG guidance, then installs approved Events from the Vibra Repository.",
+  "author": {
+    "name": "Vibra",
+    "url": "https://vibra.dev"
+  },
+  "homepage": "https://vibra.dev",
+  "documentationUrl": "https://github.com/adamontes7/vibra-plugin#readme",
+  "supportUrl": "https://github.com/adamontes7/vibra-plugin/issues",
+  "privacyPolicyUrl": "https://vibra.dev/privacy",
+  "termsOfServiceUrl": "https://vibra.dev/terms",
+  "repository": "https://github.com/adamontes7/vibra-plugin",
+  "license": "MIT",
+  "keywords": [
+    "sound",
+    "haptics",
+    "ux",
+    "audio",
+    "accessibility",
+    "design-tokens",
+    "mcp"
+  ],
+  "icon": "./assets/icon.png"
+}
