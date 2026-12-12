@@ -115,3 +115,16 @@ Ask your agent what your app should sound like, or to match its sounds to your b
 3. writes `.vibra/brand.md`: three descriptors in the sound-system vocabulary (such as **Calm · Soft · Grounded**), the closest Repository sound system, a brand → sound map, hero-moment candidates, and do's and don'ts.
 
 With no brand material in the repo it still finishes, on defaults, and says so. Running it again updates the file in place and shows the diff. The method and its sources (Kantar, Material Design 2's sound hierarchy, *The Sonic Boom*) are in [`skills/vibra-brand-sound/references/brand-to-sound.md`](skills/vibra-brand-sound/references/brand-to-sound.md). The profile's format is the brand template from the standards rubric (Vibra-Website-V2#41), copied into the skill's `assets/`.
+
+## UX sound audit (`vibra-sound-audit`)
+
+Ask your agent to add sound or haptics to your app, or to audit its UX feedback. The skill **reads your code and writes a plan; it never edits your app**:
+
+1. detects the stack and platforms, and runs `vibra-brand-sound` first if `.vibra/brand.md` is missing;
+2. sweeps the code for moments (submits, errors, saves, deletes, payments, arrivals, drags, onboarding done) with [`references/moment-patterns.md`](skills/vibra-sound-audit/references/moment-patterns.md), and lists the places that should never make a sound (keystrokes, scrolling, route changes, dismissals);
+3. classifies each moment (role, trigger, frequency, importance, whether the screen already shows it) and asks the server's `recommend_events` for one sound system and a decision per moment: sound, haptic, both or silent;
+4. runs `validate_sound_plan` and applies its fixes until the plan passes. You never see a plan that fails a "must" rule;
+5. writes `.vibra/sound-audit.md`: the sound system and why it fits your brand, a table of moments with `file:line`, the Event and its audition link, a **Leave silent** list, platform caveats, and notes on the rules only a person can judge;
+6. asks you to approve all, approve some, or change picks (swaps stay inside the one sound system), checks again after every change, and saves `.vibra/sound-plan.json` with `status: approved`.
+
+Then run `vibra-sound-implement` to install it. Without the `vibra` server (not connected, or not signed in) the skill stops after the inventory and says how to connect: no plan is shown unchecked. A copy of the standards rubric (Vibra-Website-V2#41) sits in the skill's `references/` for reading offline; the server stays the authority.

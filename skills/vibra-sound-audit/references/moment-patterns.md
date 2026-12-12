@@ -1,0 +1,126 @@
+# Moment patterns
+
+Where to look for moments, per stack. A pattern is a place to **read**, not a moment by itself. Open the code around each hit and ask: what changes for the person here, how often does it happen, and what does the screen already show?
+
+A moment's `location` depends on its trigger:
+- **Outcome:** the line where the result is handled: the `onSuccess` body, the `catch`, or the `setState` that shows the result. Not the line that starts the request.
+- **User action:** the line in the view where the gesture is handled: the button action, `onCheckedChange`, `.onDelete`, `onDragEnd`. Not the store or model method it calls.
+- **System:** the line where the app starts it.
+
+## What counts as a moment
+
+Moments are **outcomes, state changes and things that need attention** (R-EARN-05):
+- a submit that succeeded or failed;
+- a save, a send, a delete, an undo;
+- a payment that went through or was declined;
+- a validation error that blocks the person;
+- a crash fallback, and recovery from it;
+- something arriving that the person didn't start (a message, a payment, a teammate's edit);
+- a drag picked up and dropped;
+- a long-press that opens something;
+- pull-to-refresh starting, and failing;
+- onboarding finished, a streak or milestone, the list cleared.
+
+## Never moments: list these under "Leave silent"
+
+These go straight into the report's **Leave silent** list with the reason. Don't send them to `recommend_events`.
+
+| Place | Typical code | Reason |
+|---|---|---|
+| Keystrokes in text fields | `onChange` on `<input>`, `TextInput onChangeText`, `TextField` bindings | The system keyboard already gives feedback (R-EARN-05) |
+| Scrolling and list motion | `onScroll`, `ScrollView`, `FlatList`, `List`, `LazyColumn` | Constant motion with nothing to announce (R-EARN-05) |
+| Route changes and nav links | `<Link>`, `NavLink`, `router.push` for plain navigation, tab bars, `TabView` | The new screen is the feedback (R-EARN-05) |
+| Tab, segment and filter switches | `Tabs`, `SegmentedControl`, filter pills, `Picker(.segmented)` | Frequent, reversible view changes (R-EARN-05) |
+| Hover and focus | `onMouseEnter`, `:hover`, `onFocus` | No outcome (R-EARN-05) |
+| Dismiss, cancel and close | dialog Cancel, sheet dismiss, banner close or auto-hide, swipe-to-dismiss | Backing out is not an outcome (R-EARN-05) |
+| Page and data loads | `useEffect` fetch on mount, `loading.tsx`, skeletons, `.task {}` | Every visit (R-EARN-05, R-GESTURE-04) |
+| Native keyboards and wheels | the system keyboard, `DatePicker(.wheel)`, `UIPickerView` wheels, time pickers | The platform already plays its own ticks (R-SEMANTIC-07, R-EARN-05) |
+| Opening a screen or sheet | a button that only presents a sheet, modal or screen | The new view is the feedback (R-EARN-05) |
+
+**Switches, steppers, sliders and value pickers are moments**, native or custom. Send them with role `toggle` (switches) or `selection` (steppers, sliders, value pickers), and the server decides between the platform haptic and silence (R-SEMANTIC-07). A segmented control that switches views is a tab switch: it stays in Leave silent.
+
+A **running state** (a spinner, a "processing" screen, a sync badge, a setup wait) is a real moment. Send it with `frequency: "continuous"` and `momentType: "loading"` (or `idle`), however rarely the screen appears. The server leaves continuous moments silent and gives the reason. The outcome the wait ends in (the payment going through, setup done) is its own moment.
+
+## React, Next.js, Vite (web)
+
+| Look for | Moment it usually marks |
+|---|---|
+| `onSubmit`, `handleSubmit(`, `<form action=`, server actions (`"use server"`, `useActionState`, `useFormState`) | submit: then find the success and error branches |
+| `useMutation({ onSuccess, onError })`, `mutate(`, `.then(` / `catch` after `fetch(` with POST/PUT/DELETE | save, send, delete outcomes, and their failures |
+| `toast(`, `toast.success(`, `toast.error(`, `sonner`, `react-hot-toast`, `useToast()` | the outcome the toast announces. The toast is the visual, so `hasVisual: true` |
+| Inline errors: `setError(`, `formState.errors`, `zod` `safeParse` failing, `aria-invalid`, `role="alert"` | validation error. The inline message is the visual |
+| `ErrorBoundary`, `componentDidCatch`, `error.tsx`, `global-error.tsx`, `resetErrorBoundary`, `reset()` | crash fallback (`error-retry`, system), and recovery after Retry |
+| `Switch`, `Checkbox`, `onCheckedChange`, `<input type="checkbox">` | toggle: a checkbox that completes an item is `toggle` with the item's outcome role |
+| `AlertDialog`, `confirm(`, "Are you sure", destructive buttons | delete confirm: the confirmed delete is the moment, the dialog opening is a `tap` |
+| Undo: `toast(..., { action: { label: "Undo" } })`, `restore`, `undo` | undo |
+| Stripe and payments: `stripe.confirmPayment`, `redirectToCheckout`, `/success` pages, `payment_intent.status`, `declined` | payment: success, declined, processing (`loading`) |
+| `navigator.clipboard.writeText` | copy: usually a plain `tap` with a "Copied" label |
+| `@dnd-kit` `onDragStart` / `onDragEnd` / `onDragCancel`, `react-beautiful-dnd`, HTML5 `draggable` | drag start, drop, cancel. `onDragOver` ticks are never moments |
+| WebSocket / SSE / polling / `useSWR` refresh / Supabase `on('postgres_changes')` / Pusher / Liveblocks | arrival: something the person didn't start |
+| `Notification(`, in-app banners | notification, arrival |
+| Wizard last step, `onboarding` state set to done, `router.push("/dashboard")` after setup | `onboarding-done` |
+| "All done", empty-after-completion states, confetti, streaks, badges | achievement, which is hero tier and rare |
+
+**Existing feedback:** `new Audio(`, `AudioContext`, `howler`, `use-sound`, `navigator.vibrate(`. Report it in the summary, and note where it breaks a rule.
+
+## Expo and React Native
+
+| Look for | Moment it usually marks |
+|---|---|
+| `RefreshControl onRefresh`, `refreshing` | refresh start (`user action`), new items, failure |
+| `onLongPress`, `delayLongPress` | long-press |
+| `Switch onValueChange` | toggle. A native `Switch` already plays its own feedback |
+| `Alert.alert(` with a destructive button | delete or reset confirm |
+| `Swipeable`, `react-native-gesture-handler` swipe actions | swipe delete or hide |
+| `expo-notifications` listeners, `addNotificationReceivedListener`, in-app banner components | arrival or notification |
+| Payment flows: `confirmPayment`, "processing" screens, result screens | payment |
+| Keypads and steppers: a digit rejected, a limit hit | `value-change` outcome. Accepted digits are never moments |
+| `router.back()` / `router.replace()` after a send or confirm | the send or confirm outcome on the line before |
+
+**Existing feedback:** `expo-haptics` (`Haptics.impactAsync`, `notificationAsync`, `selectionAsync`), `Vibration.vibrate`, `expo-av` / `expo-audio`, `react-native-sound`.
+
+## SwiftUI and UIKit
+
+| Look for | Moment it usually marks |
+|---|---|
+| `Button(action:)` bodies that mutate a store | the outcome the mutation causes |
+| `.onDelete`, `.swipeActions`, `role: .destructive` | delete |
+| `Toggle`, `Stepper`, `Picker`, `DatePicker` | toggle and `value-change`. System controls play their own feedback |
+| `.alert(`, `.confirmationDialog(` | confirm open (`tap`) and the confirmed action |
+| `.sheet(isPresented:)` driven by a success flag, `withAnimation` on a completion | achievement, process complete |
+| `.refreshable` | refresh |
+| `.onMove`, `.draggable`, `.dropDestination` | drag and drop |
+| `UNUserNotificationCenter`, in-app banners | arrival |
+| Validation guards (`guard !name.isEmpty else { showError = true }`) | validation error |
+
+**Existing feedback:** `.sensoryFeedback(`, `UIImpactFeedbackGenerator`, `UINotificationFeedbackGenerator`, `UISelectionFeedbackGenerator`, `CHHapticEngine`, `AVAudioPlayer`, `AudioServicesPlaySystemSound`.
+
+**Platforms:** a SwiftUI app with a macOS target still plans for `ios` only. The plan's platforms are `ios`, `android` and `web`. Name the Mac in the caveats: no haptics outside a Force Touch trackpad.
+
+## Jetpack Compose and Android Views
+
+| Look for | Moment it usually marks |
+|---|---|
+| `Switch(onCheckedChange =`, `Checkbox(onCheckedChange =` | toggle |
+| `SnackbarHostState.showSnackbar(`, `Toast.makeText(` | the outcome the message announces |
+| `pullRefresh`, `PullToRefreshBox`, `SwipeRefreshLayout` | refresh |
+| `combinedClickable(onLongClick =`, `setOnLongClickListener` | long-press |
+| `AlertDialog(` with a confirm button | delete or reset confirm |
+| `LaunchedEffect(uiState)` reacting to `Success` / `Error` states, `Result.onSuccess` / `onFailure` | outcomes |
+| `SwipeToDismissBox`, `ItemTouchHelper` | swipe delete, drag reorder |
+| FCM `onMessageReceived`, in-app banners | arrival |
+
+**Existing feedback:** `performHapticFeedback(`, `HapticFeedbackConstants`, `LocalHapticFeedback`, `Vibrator`, `VibrationEffect`, `SoundPool`, `MediaPlayer`.
+
+## Classifying a moment
+
+| Field | How to decide |
+|---|---|
+| `trigger` | `user action`: the person's own gesture, felt at the moment of the gesture. `outcome`: a result that comes back (success, failure, declined). `system`: the app starts it (arrivals, crash fallback, background work) |
+| `frequency` | `continuous`: runs rather than fires (spinner, loop). `frequent`: many times a session (checking items, keypad, refresh). `occasional`: a few times a session (send, save settings, invite). `rare`: once a session or less (payment, onboarding done, account deleted, streak) |
+| `importance` | `high`: money, data loss, a blocking error, or something the person must notice now. `medium`: an outcome the person should notice. `low`: a cosmetic or reversible change |
+| `hasVisual` | `true` only when the code at or near the line changes the screen for this moment (toast, inline error, state change, new screen). `false` if nothing visible happens. The server then leaves it silent (R-CHANNEL-01), and the report says to add a visual first |
+| `momentType` | one of: tap, toggle, submit, send, save, delete, undo, payment, purchase, drag, drop, long-press, swipe, refresh, scroll-tick, value-change, notification, message, arrival, onboarding-done, achievement, error-retry, loading, idle |
+| `role` | one role-map name: attention, caution, confirmation, acknowledge, sent-or-delivered, saved-or-done, transaction-confirmed, process-complete, achievement, error, idle, presence, removal, waiting, selection, toggle. Use `null` when the moment says nothing |
+
+Two moments that are the same interaction (the same `momentType` and `role`) will share one Event (R-CONSISTENT-08). Give them the same classification unless they really differ.

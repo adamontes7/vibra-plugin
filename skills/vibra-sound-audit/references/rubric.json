@@ -1,0 +1,930 @@
+{
+  "$schema": "./rubric.schema.json",
+  "version": "0.1.0",
+  "updated": "2026-12-12",
+  "signoff": {
+    "decision": "D5",
+    "reviewer": "Mike Forst",
+    "role": "Sound designer",
+    "status": "pending",
+    "date": null,
+    "covers": ["rules", "roleMap"],
+    "note": "A plan may be built against this rubric before sign-off. #49 (audit skill) does not ship until status is approved."
+  },
+  "verificationKey": {
+    "verified": "The page was read on the checked date and the quote is copied from it verbatim.",
+    "record-only": "The work's existence and bibliographic details were confirmed (publisher or library record). Its text was not read, so no claim is quoted from it.",
+    "unverified": "The source could not be reached or located. It is kept so the gap stays visible; no rule rests on it alone."
+  },
+  "viaKey": {
+    "browser": "Rendered in Chrome (Playwright, channel chrome) and read from the page text. Used for the script-rendered Material 2 and Apple pages.",
+    "fetch": "Fetched as HTML and read.",
+    "pdf": "The paper's PDF, converted to text and read.",
+    "catalog": "A library catalog record (Open Library)."
+  },
+  "rules": [
+    {
+      "id": "R-CHANNEL-01",
+      "title": "Never the only channel",
+      "rule": "Every cue has a visual or text equivalent. Sound and haptics reinforce what the screen already says; they never carry information alone.",
+      "severity": "must",
+      "check": "machine",
+      "planFields": ["moments[].decision", "moments[].hasVisual"],
+      "appliesTo": { "modalities": ["sound", "haptic"], "platforms": ["ios", "android", "web"] },
+      "sources": [
+        {
+          "title": "Apple Human Interface Guidelines: Feedback",
+          "url": "https://developer.apple.com/design/human-interface-guidelines/feedback",
+          "verification": "verified",
+          "via": "browser",
+          "checked": "2026-12-12",
+          "quote": "Make sure all feedback is accessible. When you use multiple ways to provide feedback, you reach more people"
+        },
+        {
+          "title": "Understanding WCAG 2.2 Success Criterion 1.3.3: Sensory Characteristics",
+          "url": "https://www.w3.org/WAI/WCAG22/Understanding/sensory-characteristics.html",
+          "verification": "verified",
+          "via": "fetch",
+          "checked": "2026-12-12",
+          "quote": "such as shape, color, size, visual location, orientation, or sound."
+        },
+        {
+          "title": "Apple Human Interface Guidelines: Playing audio (visionOS)",
+          "url": "https://developer.apple.com/design/human-interface-guidelines/playing-audio",
+          "verification": "verified",
+          "via": "browser",
+          "checked": "2026-12-12",
+          "quote": "In visionOS, as in every platform, avoid communicating important information using only sound."
+        }
+      ]
+    },
+    {
+      "id": "R-DEVICE-02",
+      "title": "Respect the device",
+      "rule": "Obey the silent switch, the system volume, and the system haptics and vibration settings. Non-essential sound uses an audio category that obeys silent (iOS ambient or soloAmbient). Never bypass the user's touch-feedback setting.",
+      "severity": "must",
+      "check": "review",
+      "appliesTo": { "modalities": ["sound", "haptic"], "platforms": ["ios", "android", "web"] },
+      "sources": [
+        {
+          "title": "Apple Human Interface Guidelines: Playing audio",
+          "url": "https://developer.apple.com/design/human-interface-guidelines/playing-audio",
+          "verification": "verified",
+          "via": "browser",
+          "checked": "2026-12-12",
+          "quote": "they also want to silence nonessential sounds, such as keyboard clicks, sound effects, game soundtracks, and other audible feedback."
+        },
+        {
+          "title": "Apple Human Interface Guidelines: Playing audio (audio categories)",
+          "url": "https://developer.apple.com/design/human-interface-guidelines/playing-audio",
+          "verification": "verified",
+          "via": "browser",
+          "checked": "2026-12-12",
+          "quote": "Choose an audio category that fits the way your app or game uses sound.",
+          "note": "The page's category table marks the two non-essential categories 'Responds to the silence switch.'"
+        },
+        {
+          "title": "Android API reference: HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING",
+          "url": "https://developer.android.com/reference/android/view/HapticFeedbackConstants#FLAG_IGNORE_GLOBAL_SETTING",
+          "verification": "verified",
+          "via": "fetch",
+          "checked": "2026-12-12",
+          "quote": "Starting from Build.VERSION_CODES.TIRAMISU only privileged apps can ignore user settings for touch feedback."
+        },
+        {
+          "title": "Apple Developer Documentation: AVAudioSession.Category.ambient",
+          "url": "https://developer.apple.com/documentation/avfaudio/avaudiosession/category-swift.struct/ambient",
+          "verification": "unverified",
+          "via": "browser",
+          "checked": "2026-12-12",
+          "note": "The page rendered only its navigation; the body text did not load, so its wording is not quoted. The HIG table above carries the claim."
+        }
+      ]
+    },
+    {
+      "id": "R-TOGGLE-03",
+      "title": "Own sound and haptics toggles",
+      "rule": "The app has its own sound toggle and its own haptics toggle, and every flow works with both off.",
+      "severity": "must",
+      "check": "machine",
+      "planFields": ["controls.soundToggle", "controls.hapticToggle"],
+      "appliesTo": { "modalities": ["sound", "haptic"], "platforms": ["ios", "android", "web"] },
+      "sources": [
+        {
+          "title": "Apple Human Interface Guidelines: Playing haptics",
+          "url": "https://developer.apple.com/design/human-interface-guidelines/playing-haptics",
+          "verification": "verified",
+          "via": "browser",
+          "checked": "2026-12-12",
+          "quote": "Make haptics optional. Let people turn off or mute haptics, and make sure people can still enjoy your app or game without them."
+        },
+        {
+          "title": "Understanding WCAG 2.2 Success Criterion 1.4.2: Audio Control",
+          "url": "https://www.w3.org/WAI/WCAG22/Understanding/audio-control.html",
+          "verification": "verified",
+          "via": "fetch",
+          "checked": "2026-12-12",
+          "quote": "a mechanism is available to control audio volume independently from the overall system volume level."
+        },
+        {
+          "title": "Material Design 2: Applying sound to UI (Notifications)",
+          "url": "https://m2.material.io/design/sound/applying-sound-to-ui.html",
+          "verification": "verified",
+          "via": "browser",
+          "checked": "2026-12-12",
+          "quote": "It’s recommended to provide options that allow users to personalize notifications"
+        }
+      ]
+    },
+    {
+      "id": "R-GESTURE-04",
+      "title": "No sound before a gesture",
+      "rule": "No sound plays before the person's first gesture. Anything that plays automatically for more than 3 seconds gets a pause or stop control or its own volume control.",
+      "severity": "must",
+      "check": "review",
+      "appliesTo": { "modalities": ["sound"], "platforms": ["ios", "android", "web"] },
+      "sources": [
+        {
+          "title": "Understanding WCAG 2.2 Success Criterion 1.4.2: Audio Control",
+          "url": "https://www.w3.org/WAI/WCAG22/Understanding/audio-control.html",
+          "verification": "verified",
+          "via": "fetch",
+          "checked": "2026-12-12",
+          "quote": "plays automatically for more than 3 seconds,"
+        },
+        {
+          "title": "Chrome for Developers: Autoplay policy in Chrome",
+          "url": "https://developer.chrome.com/blog/autoplay",
+          "verification": "verified",
+          "via": "fetch",
+          "checked": "2026-12-12",
+          "quote": "you will need to call resume() after the user gesture.",
+          "note": "The page also allows sound when the Media Engagement Index is high; the rule ignores that exception because a new visitor never has it."
+        },
+        {
+          "title": "MDN: Autoplay guide for media and Web Audio APIs",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Autoplay",
+          "verification": "verified",
+          "via": "fetch",
+          "checked": "2026-12-12",
+          "quote": "Doing so outside the context of handling a user input event is subject to autoplay rules."
+        }
+      ]
+    },
+    {
+      "id": "R-EARN-05",
+      "title": "Earn the moment",
+      "rule": "Cue outcomes, state changes and things that need attention. Never every tap. Silence is the default: a frequent or continuous moment is silent or a subtle haptic, and a plain tap or scroll tick gets no sound.",
+      "severity": "must",
+      "check": "machine",
+      "planFields": ["moments[].frequency", "moments[].momentType", "moments[].decision", "moments[].role"],
+      "appliesTo": { "modalities": ["sound", "haptic"], "platforms": ["ios", "android", "web"] },
+      "sources": [
+        {
+          "title": "Android Developers: Haptics design principles",
+          "url": "https://developer.android.com/develop/ui/views/haptics/haptics-principles",
+          "verification": "verified",
+          "via": "fetch",
+          "checked": "2026-12-12",
+          "quote": "When it comes to haptic feedback on mobile devices, less is more."
+        },
+        {
+          "title": "Material Design 2: Applying sound to UI (When not to use sound)",
+          "url": "https://m2.material.io/design/sound/applying-sound-to-ui.html",
+          "verification": "verified",
+          "via": "browser",
+          "checked": "2026-12-12",
+          "quote": "Building silence into a UI design is just as important as knowing when to apply sound.",
+          "note": "The same section lists 'Actions that are performed frequently' as unsuitable for sound."
+        },
+        {
+          "title": "Calm Technology: Principles",
+          "url": "https://calmtech.com/",
+          "verification": "verified",
+          "via": "browser",
+          "checked": "2026-12-12",
+          "quote": "Technology should require the smallest possible amount of attention"
+        },
+        {
+          "title": "Apple Human Interface Guidelines: Playing haptics",
+          "url": "https://developer.apple.com/design/human-interface-guidelines/playing-haptics",
+          "verification": "verified",
+          "via": "browser",
+          "checked": "2026-12-12",
+          "quote": "Avoid overusing haptics. Sometimes a haptic can feel just right when it happens occasionally, but become tiresome when it plays frequently."
+        },
+        {
+          "title": "Apple Human Interface Guidelines: Feedback",
+          "url": "https://developer.apple.com/design/human-interface-guidelines/feedback",
+          "verification": "verified",
+          "via": "browser",
+          "checked": "2026-12-12",
+          "quote": "It’s generally best to reserve this type of confirmation for activities that are sufficiently important"
+        }
+      ]
+    },
+    {
+      "id": "R-STRENGTH-06",
+      "title": "Strength follows importance",
+      "rule": "Frequent cues are near-imperceptible (subtle). A low-importance moment is never strong. Errors may be stronger than successes.",
+      "severity": "must",
+      "check": "machine",
+      "planFields": ["moments[].frequency", "moments[].importance", "moments[].strength"],
+      "appliesTo": { "modalities": ["sound", "haptic"], "platforms": ["ios", "android", "web"] },
+      "sources": [
+        {
+          "title": "Android Developers: Haptics design principles",
+          "url": "https://developer.android.com/develop/ui/views/haptics/haptics-principles",
+          "verification": "verified",
+          "via": "fetch",
+          "checked": "2026-12-12",
+          "quote": "Haptic effects applied to very frequent events, like scrolling or moving a text handle, should be very subtle"
+        },
+        {
+          "title": "Android Developers: Haptics design principles",
+          "url": "https://developer.android.com/develop/ui/views/haptics/haptics-principles",
+          "verification": "verified",
+          "via": "fetch",
+          "checked": "2026-12-12",
+          "quote": "More important events, like refreshing a page or submitting a form, should be stronger than changing a toggle"
+        },
+        {
+          "title": "Apple Human Interface Guidelines: Feedback",
+          "url": "https://developer.apple.com/design/human-interface-guidelines/feedback",
+          "verification": "verified",
+          "via": "browser",
+          "checked": "2026-12-12",
+          "quote": "The most effective feedback tends to match the significance of the information to the way it’s delivered."
+        },
+        {
+          "title": "Material Design 2: Sound attributes (Timbre)",
+          "url": "https://m2.material.io/design/sound/sound-attributes.html",
+          "verification": "verified",
+          "via": "browser",
+          "checked": "2026-12-12",
+          "quote": "Use softer, quieter timbres for low-priority sounds."
+        },
+        {
+          "title": "Android Open Source Project: Haptics UX design",
+          "url": "https://source.android.com/docs/core/interaction/haptics/haptics-ux-design",
+          "verification": "verified",
+          "via": "fetch",
+          "checked": "2026-12-12",
+          "quote": "Input events with longer and deeper engagement are associated with",
+          "note": "AOSP ties strength to engagement and energy, not to importance in those words. It supports the direction of the rule, not its exact wording."
+        }
+      ]
+    },
+    {
+      "id": "R-SEMANTIC-07",
+      "title": "Semantic mapping",
+      "rule": "Use each platform pattern for its documented meaning: notification types for outcomes, selection for changing values, impact for physical metaphors. On Android use the action-named HapticFeedbackConstants. A moment's role comes from the role map, and the role fixes the fallback haptic.",
+      "severity": "must",
+      "check": "machine",
+      "planFields": ["moments[].role", "moments[].decision"],
+      "appliesTo": { "modalities": ["haptic"], "platforms": ["ios", "android"] },
+      "sources": [
+        {
+          "title": "Apple Human Interface Guidelines: Playing haptics",
+          "url": "https://developer.apple.com/design/human-interface-guidelines/playing-haptics",
+          "verification": "verified",
+          "via": "browser",
+          "checked": "2026-12-12",
+          "quote": "Use system-provided haptic patterns according to their documented meanings."
+        },
+        {
+          "title": "Apple Human Interface Guidelines: Playing haptics (feedback generator patterns)",
+          "url": "https://developer.apple.com/design/human-interface-guidelines/playing-haptics",
+          "verification": "verified",
+          "via": "browser",
+          "checked": "2026-12-12",
+          "quote": "Notification haptics provide feedback about the outcome of a task or action",
+          "note": "Same section: 'Impact haptics provide a physical metaphor' and 'Selection haptics provide feedback while the values of a UI element are changing.'"
+        },
+        {
+          "title": "Android API reference: HapticFeedbackConstants",
+          "url": "https://developer.android.com/reference/android/view/HapticFeedbackConstants",
+          "verification": "verified",
+          "via": "fetch",
+          "checked": "2026-12-12",
+          "quote": "A haptic effect to signal the confirmation or successful completion of a user interaction.",
+          "note": "CONFIRM's description. REJECT: 'A haptic effect to signal the rejection or failure of a user interaction.' All twelve #57 constants appear in the page's constants summary."
+        },
+        {
+          "title": "Android Developers: Add haptic feedback to events",
+          "url": "https://developer.android.com/develop/ui/views/haptics/haptic-feedback",
+          "verification": "verified",
+          "via": "fetch",
+          "checked": "2026-12-12",
+          "quote": "The haptic constants defined by the HapticFeedbackConstants are focused on their functionality in an application, not the type of haptic effect performed."
+        }
+      ]
+    },
+    {
+      "id": "R-CONSISTENT-08",
+      "title": "Consistency",
+      "rule": "The same interaction always gets the same cue: moments that share a moment type and a role use the same Event.",
+      "severity": "must",
+      "check": "machine",
+      "planFields": ["moments[].momentType", "moments[].role", "moments[].eventId"],
+      "appliesTo": { "modalities": ["sound", "haptic"], "platforms": ["ios", "android", "web"] },
+      "sources": [
+        {
+          "title": "Apple Human Interface Guidelines: Playing haptics",
+          "url": "https://developer.apple.com/design/human-interface-guidelines/playing-haptics",
+          "verification": "verified",
+          "via": "browser",
+          "checked": "2026-12-12",
+          "quote": "Use haptics consistently throughout your app or game."
+        },
+        {
+          "title": "Android Developers: Haptics design principles",
+          "url": "https://developer.android.com/develop/ui/views/haptics/haptics-principles",
+          "verification": "verified",
+          "via": "fetch",
+          "checked": "2026-12-12",
+          "quote": "Be consistent within your app with the application of haptics."
+        }
+      ]
+    },
+    {
+      "id": "R-SYNC-09",
+      "title": "Sync with visuals",
+      "rule": "Sound and haptics are time-locked to the visual change they accompany, and match its weight and sharpness.",
+      "severity": "should",
+      "check": "review",
+      "appliesTo": { "modalities": ["sound", "haptic"], "platforms": ["ios", "android", "web"] },
+      "sources": [
+        {
+          "title": "Apple Human Interface Guidelines: Playing haptics",
+          "url": "https://developer.apple.com/design/human-interface-guidelines/playing-haptics",
+          "verification": "verified",
+          "via": "browser",
+          "checked": "2026-12-12",
+          "quote": "you generally want to match the intensity and sharpness of a haptic with the intensity and sharpness of the animation it accompanies."
+        },
+        {
+          "title": "Android Developers: Haptics design principles",
+          "url": "https://developer.android.com/develop/ui/views/haptics/haptics-principles",
+          "verification": "verified",
+          "via": "fetch",
+          "checked": "2026-12-12",
+          "quote": "a haptic feedback that is played out of sync or that feels inconsistent with visual and audio effects can be a bit unsettling to the user."
+        },
+        {
+          "title": "Karen Collins, Playing with Sound: A Theory of Interacting with Sound and Music in Video Games (MIT Press, 2013)",
+          "url": "https://openlibrary.org/works/OL17832771W",
+          "verification": "record-only",
+          "via": "catalog",
+          "checked": "2026-12-12",
+          "note": "Cited for kinesonic synchresis. The MIT Press page refuses automated browsers; the text was not read."
+        },
+        {
+          "title": "Michel Chion, Audio-Vision: Sound on Screen (synchresis)",
+          "url": null,
+          "verification": "unverified",
+          "checked": "2026-12-12",
+          "note": "Not located in the library catalog searched. Kept as the origin of 'synchresis'; the rule does not rest on it."
+        }
+      ]
+    },
+    {
+      "id": "R-CLEAR-10",
+      "title": "Clear, not buzzy",
+      "rule": "Haptics for touch are short transients. No long one-shot vibrations for touch. No haptic beats a buzzy one.",
+      "severity": "must",
+      "check": "review",
+      "appliesTo": { "modalities": ["haptic"], "platforms": ["ios", "android", "web"] },
+      "sources": [
+        {
+          "title": "Android Developers: Haptics design principles",
+          "url": "https://developer.android.com/develop/ui/views/haptics/haptics-principles",
+          "verification": "verified",
+          "via": "fetch",
+          "checked": "2026-12-12",
+          "quote": "Favor rich and clear haptics over buzzy haptics."
+        },
+        {
+          "title": "Android Developers: Haptics design principles",
+          "url": "https://developer.android.com/develop/ui/views/haptics/haptics-principles",
+          "verification": "verified",
+          "via": "fetch",
+          "checked": "2026-12-12",
+          "quote": "Given the choice of buzzy haptics or no haptics for touch feedback, choose no haptics."
+        },
+        {
+          "title": "Android Open Source Project: Haptics UX foundation",
+          "url": "https://source.android.com/docs/core/interaction/haptics/haptics-ux-foundation",
+          "verification": "verified",
+          "via": "fetch",
+          "checked": "2026-12-12",
+          "quote": "a sudden long vibration can startle users in a quiet environment, and often produces audible buzzing noises."
+        },
+        {
+          "title": "Apple Human Interface Guidelines: Playing haptics",
+          "url": "https://developer.apple.com/design/human-interface-guidelines/playing-haptics",
+          "verification": "verified",
+          "via": "browser",
+          "checked": "2026-12-12",
+          "quote": "In most apps, prefer playing short haptics that complement discrete events."
+        }
+      ]
+    },
+    {
+      "id": "R-DISCRIM-11",
+      "title": "Discriminable sound",
+      "rule": "Sounds are short and tell apart by rhythm and timbre, never by loudness alone. Keep energy roughly between 125-150 Hz and 5 kHz, and leave about 0.1 s between cues played in sequence.",
+      "severity": "should",
+      "check": "review",
+      "appliesTo": { "modalities": ["sound"], "platforms": ["ios", "android", "web"] },
+      "sources": [
+        {
+          "title": "Brewster, Wright and Edwards (1995), Experimentally Derived Guidelines for the Creation of Earcons",
+          "url": "https://www.dcs.gla.ac.uk/~stephen/papers/HCI95.pdf",
+          "verification": "verified",
+          "via": "pdf",
+          "checked": "2026-12-12",
+          "quote": "The maximum pitch used should be no higher than 5kHz (four octaves above C3) and no lower than 125Hz- 150Hz",
+          "note": "The PDF line-wraps after '125Hz-'; the quote joins the two lines."
+        },
+        {
+          "title": "Brewster, Wright and Edwards (1995), Experimentally Derived Guidelines for the Creation of Earcons",
+          "url": "https://www.dcs.gla.ac.uk/~stephen/papers/HCI95.pdf",
+          "verification": "verified",
+          "via": "pdf",
+          "checked": "2026-12-12",
+          "quote": "intensity should not be used on its own for differentiating earcons."
+        },
+        {
+          "title": "Brewster, Wright and Edwards (1995), Experimentally Derived Guidelines for the Creation of Earcons",
+          "url": "https://www.dcs.gla.ac.uk/~stephen/papers/HCI95.pdf",
+          "verification": "verified",
+          "via": "pdf",
+          "checked": "2026-12-12",
+          "quote": "use a 0.1 second gap between them so that users can tell where one finishes and the other starts"
+        },
+        {
+          "title": "Brewster, Wright and Edwards (1995), Experimentally Derived Guidelines for the Creation of Earcons",
+          "url": "https://www.dcs.gla.ac.uk/~stephen/papers/HCI95.pdf",
+          "verification": "verified",
+          "via": "pdf",
+          "checked": "2026-12-12",
+          "quote": "Make rhythms as different as possible."
+        }
+      ]
+    },
+    {
+      "id": "R-REPEAT-12",
+      "title": "Repetition-proof",
+      "rule": "The more often a sound plays, the shorter and gentler it is. Hero and celebration sounds are rare.",
+      "severity": "must",
+      "check": "machine",
+      "planFields": ["moments[].frequency", "moments[].role", "moments[].decision"],
+      "appliesTo": { "modalities": ["sound"], "platforms": ["ios", "android", "web"] },
+      "sources": [
+        {
+          "title": "Material Design 2: Applying sound to UI (Hero sounds)",
+          "url": "https://m2.material.io/design/sound/applying-sound-to-ui.html",
+          "verification": "verified",
+          "via": "browser",
+          "checked": "2026-12-12",
+          "quote": "Hero sounds occur infrequently, and because of their prominence, they should be applied in consistent ways."
+        },
+        {
+          "title": "Material Design 2: Applying sound to UI (Notifications)",
+          "url": "https://m2.material.io/design/sound/applying-sound-to-ui.html",
+          "verification": "verified",
+          "via": "browser",
+          "checked": "2026-12-12",
+          "quote": "they should generally be shorter than hero sounds and crafted in a way that is suitable for being played multiple times."
+        },
+        {
+          "title": "Material Design 2: Applying sound to UI (System sounds)",
+          "url": "https://m2.material.io/design/sound/applying-sound-to-ui.html",
+          "verification": "verified",
+          "via": "browser",
+          "checked": "2026-12-12",
+          "quote": "they should be suitable for being played often (without feeling annoying or redundant)."
+        },
+        {
+          "title": "Material Design 2: Applying sound to UI (Sound as decoration)",
+          "url": "https://m2.material.io/design/sound/applying-sound-to-ui.html",
+          "verification": "verified",
+          "via": "browser",
+          "checked": "2026-12-12",
+          "quote": "Limit the frequency of decorative sound to reduce user fatigue of the sound."
+        }
+      ]
+    },
+    {
+      "id": "R-ALARM-13",
+      "title": "No alarm fatigue",
+      "rule": "Keep few priority levels, and use urgent cues only for real urgency: an Attention cue needs a high-importance moment, and a low-importance moment never gets an Attention, Caution or Error cue.",
+      "severity": "must",
+      "check": "machine",
+      "planFields": ["moments[].importance", "moments[].role", "moments[].decision"],
+      "appliesTo": { "modalities": ["sound", "haptic"], "platforms": ["ios", "android", "web"] },
+      "sources": [
+        {
+          "title": "IEC 60601-1-8:2006+AMD1:2012 CSV, alarm systems in medical electrical equipment",
+          "url": "https://webstore.iec.ch/en/publication/2599",
+          "verification": "verified",
+          "via": "fetch",
+          "checked": "2026-12-12",
+          "quote": "defining alarm categories (priorities) by degree of urgency",
+          "note": "Read from the IEC webstore abstract only; the standard's text is paywalled."
+        },
+        {
+          "title": "Apple Human Interface Guidelines: Feedback",
+          "url": "https://developer.apple.com/design/human-interface-guidelines/feedback",
+          "verification": "verified",
+          "via": "browser",
+          "checked": "2026-12-12",
+          "quote": "Alerts can lose their impact if you use them too often or to deliver unimportant information."
+        },
+        {
+          "title": "Material Design 2: About sound (Principles)",
+          "url": "https://m2.material.io/design/sound/about-sound.html",
+          "verification": "verified",
+          "via": "browser",
+          "checked": "2026-12-12",
+          "quote": "Sound should create a sense of comfort and security – only calling for action when needed."
+        },
+        {
+          "title": "ISO 7731:2003, Ergonomics: Danger signals for public and work areas, Auditory danger signals",
+          "url": "https://www.iso.org/standard/33590.html",
+          "verification": "unverified",
+          "via": "browser",
+          "checked": "2026-12-12",
+          "note": "iso.org answers automated browsers with a bot challenge, so the page was not read."
+        }
+      ]
+    },
+    {
+      "id": "R-PLATFORM-14",
+      "title": "Platform capability",
+      "rule": "Feature-detect before playing: navigator.vibrate is absent on iOS Safari, and Core Haptics support varies by device. Fall back to the role map's system pattern, or to nothing.",
+      "severity": "must",
+      "check": "review",
+      "appliesTo": { "modalities": ["haptic"], "platforms": ["ios", "android", "web"] },
+      "sources": [
+        {
+          "title": "MDN: Navigator.vibrate()",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/API/Navigator/vibrate",
+          "verification": "verified",
+          "via": "fetch",
+          "checked": "2026-12-12",
+          "quote": "If the device doesn't support vibration, this method has no effect."
+        },
+        {
+          "title": "Can I use: Vibration API",
+          "url": "https://caniuse.com/vibration",
+          "verification": "verified",
+          "via": "fetch",
+          "checked": "2026-12-12",
+          "quote": "3.2 - 27.1: Not supported",
+          "note": "Safari on iOS row. 27.2 is also 'Not supported'."
+        },
+        {
+          "title": "Apple Developer Documentation: CHHapticEngine.capabilitiesForHardware()",
+          "url": "https://developer.apple.com/documentation/corehaptics/chhapticengine/capabilitiesforhardware%28%29",
+          "verification": "verified",
+          "via": "browser",
+          "checked": "2026-12-12",
+          "quote": "Returns a device capability object that describes the device’s haptic support and limitations."
+        },
+        {
+          "title": "Android Developers: Add haptic feedback to events",
+          "url": "https://developer.android.com/develop/ui/views/haptics/haptic-feedback",
+          "verification": "verified",
+          "via": "fetch",
+          "checked": "2026-12-12",
+          "quote": "If an effect isn't available, consider falling back to nothing rather than a discordant alternative."
+        }
+      ]
+    },
+    {
+      "id": "R-BRAND-15",
+      "title": "Brand-aligned",
+      "rule": "One theme across the app: a single sound system, chosen from the brand profile, supplies every Event. Brand and hero sounds stay rare.",
+      "severity": "must",
+      "check": "machine",
+      "planFields": ["soundSystem", "brand.descriptors", "moments[].eventId"],
+      "appliesTo": { "modalities": ["sound", "haptic"], "platforms": ["ios", "android", "web"] },
+      "sources": [
+        {
+          "title": "Material Design 2: Sound choreography (Hierarchy)",
+          "url": "https://m2.material.io/design/sound/sound-choreography.html",
+          "verification": "verified",
+          "via": "browser",
+          "checked": "2026-12-12",
+          "quote": "Sounds that are higher in the hierarchy are important representations of a brand or product.",
+          "note": "The page's priority table runs 1 Brand sounds, 2 Hero sounds, 3 Alerts and notifications, 4 Primary UX sounds, 5 Secondary UX sounds."
+        },
+        {
+          "title": "Material Design 2: Sound choreography (Key signature)",
+          "url": "https://m2.material.io/design/sound/sound-choreography.html",
+          "verification": "verified",
+          "via": "browser",
+          "checked": "2026-12-12",
+          "quote": "Don’t create earcons with unrelated key signatures, as it doesn’t express a unified product sound experience."
+        },
+        {
+          "title": "Material Design 2: About sound (Principles)",
+          "url": "https://m2.material.io/design/sound/about-sound.html",
+          "verification": "verified",
+          "via": "browser",
+          "checked": "2026-12-12",
+          "quote": "Sound should be an authentic representation of the product’s brand identity and aesthetic."
+        },
+        {
+          "title": "Joel Beckerman, The Sonic Boom: How Sound Transforms the Way We Think, Feel, and Buy (2014)",
+          "url": "https://openlibrary.org/works/OL19988221W",
+          "verification": "record-only",
+          "via": "catalog",
+          "checked": "2026-12-12",
+          "note": "The publisher page refuses automated fetches; the text was not read."
+        },
+        {
+          "title": "Kantar, sonic branding research",
+          "url": null,
+          "verification": "unverified",
+          "checked": "2026-12-12",
+          "note": "No working Kantar page on sonic branding was found (the guessed URLs return 404)."
+        }
+      ]
+    },
+    {
+      "id": "R-PAIRS-16",
+      "title": "Opposite states sound related",
+      "rule": "Paired states (on and off, open and close, add and remove) use related cues that move in opposite directions, so the pair reads as one control.",
+      "severity": "should",
+      "check": "review",
+      "appliesTo": { "modalities": ["sound", "haptic"], "platforms": ["ios", "android", "web"] },
+      "sources": [
+        {
+          "title": "Material Design 2: Sound choreography (Expressing sound relationships)",
+          "url": "https://m2.material.io/design/sound/sound-choreography.html",
+          "verification": "verified",
+          "via": "browser",
+          "checked": "2026-12-12",
+          "quote": "Don’t express opposite states with notes that have an ambiguous relationship."
+        },
+        {
+          "title": "Android API reference: HapticFeedbackConstants",
+          "url": "https://developer.android.com/reference/android/view/HapticFeedbackConstants",
+          "verification": "verified",
+          "via": "fetch",
+          "checked": "2026-12-12",
+          "quote": "The user has toggled a switch or button into the on position.",
+          "note": "TOGGLE_ON's description; TOGGLE_OFF reads the same with 'off'. The platform ships the pair rather than one toggle constant."
+        }
+      ]
+    },
+    {
+      "id": "R-VARY-17",
+      "title": "Frequent sounds vary slightly",
+      "rule": "A sound that repeats often (typing, swiping, scrolling) varies a little in pitch, volume or timbre each time, so it does not grate.",
+      "severity": "should",
+      "check": "review",
+      "appliesTo": { "modalities": ["sound"], "platforms": ["ios", "android", "web"] },
+      "sources": [
+        {
+          "title": "Material Design 2: Sound choreography (Repeated sounds)",
+          "url": "https://m2.material.io/design/sound/sound-choreography.html",
+          "verification": "verified",
+          "via": "browser",
+          "checked": "2026-12-12",
+          "quote": "These interactions should include minor variations in sound timbre, to mimic the variance of sounds in real-world experiences."
+        },
+        {
+          "title": "Apple Human Interface Guidelines: Playing audio (visionOS)",
+          "url": "https://developer.apple.com/design/human-interface-guidelines/playing-audio",
+          "verification": "verified",
+          "via": "browser",
+          "checked": "2026-12-12",
+          "quote": "Consider varying sounds that people could perceive as repetitive over time."
+        }
+      ]
+    }
+  ],
+  "roleMap": [
+    {
+      "role": "attention",
+      "label": "Attention",
+      "category": "attention",
+      "subcategory": null,
+      "catalog": true,
+      "valence": "neutral",
+      "tier": "notification",
+      "apple": null,
+      "android": ["NO_HAPTICS"],
+      "defaultStrength": "strong",
+      "loops": false,
+      "note": "Neither platform documents an in-app attention pattern, so the fallback is nothing (R-SEMANTIC-07, R-PLATFORM-14). The Event's own haptic plays where it can."
+    },
+    {
+      "role": "caution",
+      "label": "Caution",
+      "category": "caution",
+      "subcategory": null,
+      "catalog": true,
+      "valence": "negative",
+      "tier": "notification",
+      "apple": "notification.warning",
+      "android": ["NO_HAPTICS"],
+      "defaultStrength": "medium",
+      "loops": false,
+      "note": "Android has no warning constant; REJECT means failure, so the fallback is nothing."
+    },
+    {
+      "role": "confirmation",
+      "label": "Confirmation",
+      "category": "confirmation",
+      "subcategory": null,
+      "catalog": true,
+      "valence": "positive",
+      "tier": "everyday",
+      "apple": "notification.success",
+      "android": ["CONFIRM"],
+      "defaultStrength": "medium",
+      "loops": false
+    },
+    {
+      "role": "acknowledge",
+      "label": "Acknowledge",
+      "category": "confirmation",
+      "subcategory": "acknowledge",
+      "catalog": true,
+      "valence": "positive",
+      "tier": "everyday",
+      "apple": "impact.light",
+      "android": ["CONFIRM"],
+      "defaultStrength": "subtle",
+      "loops": false
+    },
+    {
+      "role": "sent-or-delivered",
+      "label": "Sent or delivered",
+      "category": "confirmation",
+      "subcategory": "sent-or-delivered",
+      "catalog": true,
+      "valence": "positive",
+      "tier": "everyday",
+      "apple": "notification.success",
+      "android": ["CONFIRM"],
+      "defaultStrength": "subtle",
+      "loops": false
+    },
+    {
+      "role": "saved-or-done",
+      "label": "Saved or done",
+      "category": "confirmation",
+      "subcategory": "saved-or-done",
+      "catalog": true,
+      "valence": "positive",
+      "tier": "everyday",
+      "apple": "notification.success",
+      "android": ["CONFIRM"],
+      "defaultStrength": "subtle",
+      "loops": false
+    },
+    {
+      "role": "transaction-confirmed",
+      "label": "Transaction confirmed",
+      "category": "confirmation",
+      "subcategory": "transaction-confirmed",
+      "catalog": true,
+      "valence": "positive",
+      "tier": "everyday",
+      "apple": "notification.success",
+      "android": ["CONFIRM"],
+      "defaultStrength": "strong",
+      "loops": false,
+      "note": "Apple's Feedback page names a successful Apple Pay transaction as feedback people appreciate."
+    },
+    {
+      "role": "process-complete",
+      "label": "Process complete",
+      "category": "confirmation",
+      "subcategory": "process-complete",
+      "catalog": true,
+      "valence": "positive",
+      "tier": "everyday",
+      "apple": "notification.success",
+      "android": ["CONFIRM"],
+      "defaultStrength": "medium",
+      "loops": false
+    },
+    {
+      "role": "achievement",
+      "label": "Achievement",
+      "category": "confirmation",
+      "subcategory": "achievement",
+      "catalog": true,
+      "valence": "positive",
+      "tier": "hero",
+      "apple": "notification.success",
+      "android": ["CONFIRM"],
+      "defaultStrength": "strong",
+      "loops": false,
+      "note": "Hero tier: rare moments only (R-REPEAT-12)."
+    },
+    {
+      "role": "error",
+      "label": "Error",
+      "category": "error",
+      "subcategory": null,
+      "catalog": true,
+      "valence": "negative",
+      "tier": "everyday",
+      "apple": "notification.error",
+      "android": ["REJECT"],
+      "defaultStrength": "strong",
+      "loops": false
+    },
+    {
+      "role": "idle",
+      "label": "Idle",
+      "category": "idle",
+      "subcategory": null,
+      "catalog": true,
+      "valence": "neutral",
+      "tier": "everyday",
+      "apple": null,
+      "android": ["NO_HAPTICS"],
+      "defaultStrength": "subtle",
+      "loops": true,
+      "note": "Sound only. Looping is allowed here and in Waiting; over 3 s needs a stop control (R-GESTURE-04)."
+    },
+    {
+      "role": "presence",
+      "label": "Presence",
+      "category": "presence",
+      "subcategory": null,
+      "catalog": true,
+      "valence": "neutral",
+      "tier": "notification",
+      "apple": "impact.soft",
+      "android": ["NO_HAPTICS"],
+      "defaultStrength": "subtle",
+      "loops": false
+    },
+    {
+      "role": "removal",
+      "label": "Removal",
+      "category": "removal",
+      "subcategory": null,
+      "catalog": true,
+      "valence": "neutral",
+      "tier": "everyday",
+      "apple": "impact.medium",
+      "android": ["NO_HAPTICS"],
+      "defaultStrength": "medium",
+      "loops": false,
+      "note": "Android has no delete constant. Apple impact is the physical metaphor of an item leaving."
+    },
+    {
+      "role": "waiting",
+      "label": "Waiting",
+      "category": "waiting",
+      "subcategory": null,
+      "catalog": true,
+      "valence": "neutral",
+      "tier": "everyday",
+      "apple": null,
+      "android": ["NO_HAPTICS"],
+      "defaultStrength": "subtle",
+      "loops": true,
+      "note": "Sound only. A continuous haptic would dilute meaning (Apple Playing haptics)."
+    },
+    {
+      "role": "selection",
+      "label": "Selection",
+      "category": null,
+      "subcategory": null,
+      "catalog": false,
+      "valence": "neutral",
+      "tier": "everyday",
+      "apple": "selection",
+      "android": ["SEGMENT_FREQUENT_TICK", "SEGMENT_TICK"],
+      "defaultStrength": "subtle",
+      "loops": false,
+      "note": "Not a Repository category: a changing value (picker, slider) gets the platform's selection haptic only, never an Event or a sound."
+    },
+    {
+      "role": "toggle",
+      "label": "Toggle",
+      "category": null,
+      "subcategory": null,
+      "catalog": false,
+      "valence": "neutral",
+      "tier": "everyday",
+      "apple": "impact.light",
+      "android": ["TOGGLE_ON", "TOGGLE_OFF"],
+      "defaultStrength": "subtle",
+      "loops": false,
+      "note": "Not a Repository category: a switch gets the platform toggle haptic only. System switches already play it, so custom code adds it only to custom switches."
+    }
+  ]
+}

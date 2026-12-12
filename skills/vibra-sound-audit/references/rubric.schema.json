@@ -1,0 +1,201 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vibra.dev/schemas/mcp/rubric.schema.json",
+  "title": "Vibra sound and haptics standards rubric",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "updated", "signoff", "rules", "roleMap"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "version": { "$ref": "#/$defs/semver" },
+    "updated": { "type": "string", "format": "date" },
+    "signoff": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["decision", "reviewer", "role", "status", "date", "covers"],
+      "properties": {
+        "decision": { "const": "D5" },
+        "reviewer": { "type": ["string", "null"], "minLength": 1 },
+        "role": { "type": "string" },
+        "status": { "enum": ["pending", "approved", "changes-requested"] },
+        "date": { "type": ["string", "null"], "format": "date" },
+        "covers": {
+          "type": "array",
+          "items": { "enum": ["rules", "roleMap"] },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "note": { "type": "string" }
+      },
+      "if": { "properties": { "status": { "const": "approved" } } },
+      "then": {
+        "properties": { "reviewer": { "type": "string" }, "date": { "type": "string" } }
+      }
+    },
+    "verificationKey": {
+      "type": "object",
+      "additionalProperties": { "type": "string" }
+    },
+    "viaKey": {
+      "type": "object",
+      "additionalProperties": { "type": "string" }
+    },
+    "rules": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/rule" }
+    },
+    "roleMap": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/role" }
+    }
+  },
+  "$defs": {
+    "semver": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "platform": { "enum": ["ios", "android", "web"] },
+    "modality": { "enum": ["sound", "haptic"] },
+    "rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "rule", "severity", "check", "appliesTo", "sources"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^R-[A-Z]+-\\d{2}$" },
+        "title": { "type": "string", "minLength": 1 },
+        "rule": { "type": "string", "minLength": 1 },
+        "severity": { "enum": ["must", "should"] },
+        "check": {
+          "description": "machine: the server tests it on a plan. review: the audit skill judges it.",
+          "enum": ["machine", "review"]
+        },
+        "planFields": {
+          "description": "The sound-plan fields a machine check reads, so the checker (#46) knows its inputs.",
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "minItems": 1
+        },
+        "appliesTo": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["modalities", "platforms"],
+          "properties": {
+            "modalities": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/modality" },
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "platforms": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/platform" },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          }
+        },
+        "sources": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/source" },
+          "contains": {
+            "type": "object",
+            "required": ["url"],
+            "properties": { "url": { "type": "string" } }
+          }
+        }
+      },
+      "if": { "properties": { "check": { "const": "machine" } } },
+      "then": { "required": ["planFields"] }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "url", "verification", "checked"],
+      "properties": {
+        "title": { "type": "string", "minLength": 1 },
+        "url": { "type": ["string", "null"], "format": "uri" },
+        "verification": { "enum": ["verified", "record-only", "unverified"] },
+        "via": { "enum": ["browser", "fetch", "pdf", "catalog"] },
+        "checked": { "type": "string", "format": "date" },
+        "quote": { "type": "string", "minLength": 1 },
+        "note": { "type": "string" }
+      },
+      "if": { "properties": { "verification": { "const": "verified" } } },
+      "then": {
+        "required": ["quote", "via"],
+        "properties": { "url": { "type": "string" } }
+      }
+    },
+    "role": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "role",
+        "label",
+        "category",
+        "subcategory",
+        "catalog",
+        "valence",
+        "tier",
+        "apple",
+        "android",
+        "defaultStrength",
+        "loops"
+      ],
+      "properties": {
+        "role": { "type": "string", "pattern": "^[a-z]+(-[a-z]+)*$" },
+        "label": { "type": "string", "minLength": 1 },
+        "category": { "type": ["string", "null"] },
+        "subcategory": { "type": ["string", "null"] },
+        "catalog": {
+          "description": "true when the role is a Repository category or subcategory with Events; false for a platform-haptic-only role.",
+          "type": "boolean"
+        },
+        "valence": { "enum": ["positive", "neutral", "negative"] },
+        "tier": { "enum": ["everyday", "notification", "hero"] },
+        "apple": {
+          "description": "The UIFeedbackGenerator fallback, or null for none.",
+          "enum": [
+            null,
+            "notification.success",
+            "notification.warning",
+            "notification.error",
+            "impact.light",
+            "impact.medium",
+            "impact.heavy",
+            "impact.rigid",
+            "impact.soft",
+            "selection"
+          ]
+        },
+        "android": {
+          "description": "HapticFeedbackConstants fallback(s); NO_HAPTICS for none. Two entries for a pair (TOGGLE_ON/TOGGLE_OFF) or a frequency choice.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 2,
+          "items": {
+            "enum": [
+              "CONFIRM",
+              "REJECT",
+              "TOGGLE_ON",
+              "TOGGLE_OFF",
+              "CLOCK_TICK",
+              "SEGMENT_TICK",
+              "SEGMENT_FREQUENT_TICK",
+              "LONG_PRESS",
+              "DRAG_START",
+              "GESTURE_THRESHOLD_ACTIVATE",
+              "KEYBOARD_TAP",
+              "NO_HAPTICS"
+            ]
+          }
+        },
+        "defaultStrength": { "enum": ["subtle", "medium", "strong"] },
+        "loops": { "type": "boolean" },
+        "note": { "type": "string" }
+      },
+      "if": { "properties": { "catalog": { "const": true } } },
+      "then": { "properties": { "category": { "type": "string" } } }
+    }
+  }
+}
