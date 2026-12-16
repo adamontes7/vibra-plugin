@@ -7,7 +7,7 @@
     "macos"
   ],
   "appRoot": "project",
-  "rubricVersion": "draft-k1-2026-12-12",
+  "rubricVersion": "1.0.0",
   "review": {
     "reviewer": "Mike Forst",
     "status": "pending",
@@ -28,8 +28,8 @@
       "accept": [
         "both"
       ],
-      "role": "Confirmation",
-      "subcategory": "Saved or done",
+      "role": "Brand Sounds",
+      "subcategory": "Success",
       "strength": "subtle",
       "reason": "The core reward, a few times a day. A light success or impact haptic synced with the check filling in. A sound is acceptable only if it is the gentlest in the plan.",
       "ruleRefs": [
@@ -72,8 +72,8 @@
       "accept": [
         "sound"
       ],
-      "role": "Confirmation",
-      "subcategory": "Achievement",
+      "role": "Brand Sounds",
+      "subcategory": "Celebration",
       "strength": "medium",
       "reason": "Once a day at most, with its own sheet: the daily hero moment. Replaces habit-done's cue on the same tap rather than stacking on it.",
       "ruleRefs": [
@@ -97,8 +97,8 @@
       "accept": [
         "sound"
       ],
-      "role": "Confirmation",
-      "subcategory": "Achievement",
+      "role": "Brand Sounds",
+      "subcategory": "Celebration",
       "strength": "strong",
       "reason": "Rarer than all-done-sheet, so it may be the bigger celebration. If both fire on one tap, play only this one.",
       "ruleRefs": [
@@ -123,7 +123,8 @@
         "haptic",
         "silent"
       ],
-      "role": "Removal",
+      "role": "Interface Sounds",
+      "subcategory": "Dismiss",
       "strength": "subtle",
       "reason": "A requested removal that also drops the streak. A subtle removal cue as the row leaves. The system's full-swipe threshold already ticks; don't add another at the threshold.",
       "ruleRefs": [
@@ -167,8 +168,8 @@
       "accept": [
         "silent"
       ],
-      "role": "Confirmation",
-      "subcategory": "Acknowledge",
+      "role": "Interface Sounds",
+      "subcategory": "Tick",
       "strength": "subtle",
       "reason": "Stepping a value is exactly what the selection haptic is for: one light tick per step. Never a sound, people tap it repeatedly.",
       "ruleRefs": [
@@ -211,7 +212,8 @@
       "accept": [
         "both"
       ],
-      "role": "Error",
+      "role": "Key Moments",
+      "subcategory": "Error",
       "strength": "medium",
       "reason": "Save didn't work and the person must type a name. notification.error haptic with the red caption.",
       "ruleRefs": [
@@ -234,8 +236,8 @@
       "accept": [
         "both"
       ],
-      "role": "Confirmation",
-      "subcategory": "Saved or done",
+      "role": "Brand Sounds",
+      "subcategory": "Success",
       "strength": "subtle",
       "reason": "A save outcome: notification.success, synced with the sheet dismissing. Must differ from habit-done, which is about doing, not setting up.",
       "ruleRefs": [
@@ -258,7 +260,8 @@
       "accept": [
         "silent"
       ],
-      "role": "Caution",
+      "role": "Key Moments",
+      "subcategory": "Warning",
       "strength": "subtle",
       "reason": "A destructive choice asks for a second thought: notification.warning. Caution, not Error.",
       "ruleRefs": [
@@ -280,7 +283,8 @@
       "accept": [
         "haptic"
       ],
-      "role": "Removal",
+      "role": "Interface Sounds",
+      "subcategory": "Dismiss",
       "strength": "medium",
       "reason": "The biggest, irreversible removal in the app: a stronger removal cue than habit-delete.",
       "ruleRefs": [

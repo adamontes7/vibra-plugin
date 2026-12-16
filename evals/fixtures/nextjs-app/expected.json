@@ -6,7 +6,7 @@
     "web"
   ],
   "appRoot": "project",
-  "rubricVersion": "draft-k1-2026-12-12",
+  "rubricVersion": "1.0.0",
   "review": {
     "reviewer": "Mike Forst",
     "status": "pending",
@@ -27,7 +27,8 @@
       "accept": [
         "both"
       ],
-      "role": "Error",
+      "role": "Key Moments",
+      "subcategory": "Error",
       "strength": "medium",
       "reason": "A submit that failed is an outcome the person must act on. Inline errors and a shake carry it visually; a medium error cue makes it hard to miss without being alarming.",
       "ruleRefs": [
@@ -51,8 +52,8 @@
       "accept": [
         "both"
       ],
-      "role": "Confirmation",
-      "subcategory": "Process complete",
+      "role": "Brand Sounds",
+      "subcategory": "Success",
       "strength": "medium",
       "reason": "Happens once per person, completes a multi-field task, and has a toast. Rare enough to carry a little brand character.",
       "ruleRefs": [
@@ -97,7 +98,8 @@
       "accept": [
         "both"
       ],
-      "role": "Error",
+      "role": "Key Moments",
+      "subcategory": "Error",
       "strength": "medium",
       "reason": "The optimistic row disappears, which is easy to miss. The person's work did not save, so it earns a clear error cue. Medium, not strong: nothing is lost, the draft is restored.",
       "ruleRefs": [
@@ -121,8 +123,8 @@
         "both",
         "haptic"
       ],
-      "role": "Confirmation",
-      "subcategory": "Saved or done",
+      "role": "Brand Sounds",
+      "subcategory": "Success",
       "strength": "subtle",
       "reason": "Completing a task is the app's core reward and a real state change, so it may have a cue, but it is frequent: it must be the shortest, gentlest sound in the plan. Un-checking stays silent.",
       "ruleRefs": [
@@ -146,8 +148,8 @@
       "accept": [
         "both"
       ],
-      "role": "Confirmation",
-      "subcategory": "Achievement",
+      "role": "Brand Sounds",
+      "subcategory": "Celebration",
       "strength": "medium",
       "reason": "A rare milestone with its own banner: the app's natural hero moment. It must be distinct from todo-complete, which fires on the same click, so only the achievement cue plays.",
       "ruleRefs": [
@@ -172,7 +174,8 @@
         "silent",
         "both"
       ],
-      "role": "Removal",
+      "role": "Interface Sounds",
+      "subcategory": "Dismiss",
       "strength": "subtle",
       "reason": "A removal the person asked for, with an Undo toast. A subtle removal cue confirms it went; silence is defensible because the row vanishing and the toast already say so.",
       "ruleRefs": [
@@ -215,7 +218,8 @@
       "accept": [
         "silent"
       ],
-      "role": "Presence",
+      "role": "Brand Sounds",
+      "subcategory": "Incoming",
       "strength": "subtle",
       "reason": "Something arrived that the person did not cause. A subtle presence cue lets them notice without looking. It can only play after a first gesture on the page (browser autoplay rules), and must stay gentle because it repeats.",
       "ruleRefs": [
@@ -239,7 +243,8 @@
       "accept": [
         "both"
       ],
-      "role": "Removal",
+      "role": "Interface Sounds",
+      "subcategory": "Dismiss",
       "strength": "medium",
       "reason": "A bulk, irreversible removal the person confirmed. Bigger than a single delete, so a stronger removal cue than todo-delete.",
       "ruleRefs": [
@@ -279,7 +284,8 @@
       "accept": [
         "both"
       ],
-      "role": "Error",
+      "role": "Key Moments",
+      "subcategory": "Error",
       "strength": "strong",
       "reason": "Money did not move and the person must try another card. Errors may be stronger than success, but not an alarm.",
       "ruleRefs": [
@@ -303,8 +309,8 @@
       "accept": [
         "both"
       ],
-      "role": "Confirmation",
-      "subcategory": "Transaction confirmed",
+      "role": "Brand Sounds",
+      "subcategory": "Success",
       "strength": "strong",
       "reason": "The most important outcome in the app and very rare. A confident transaction cue, synced with the success page's check mark.",
       "ruleRefs": [
@@ -349,8 +355,8 @@
       "accept": [
         "silent"
       ],
-      "role": "Confirmation",
-      "subcategory": "Saved or done",
+      "role": "Brand Sounds",
+      "subcategory": "Success",
       "strength": "subtle",
       "reason": "A save outcome. Must be the same cue as other plain saves in the app; subtle because the toast carries it.",
       "ruleRefs": [
@@ -373,7 +379,8 @@
       "accept": [
         "silent"
       ],
-      "role": "Caution",
+      "role": "Key Moments",
+      "subcategory": "Warning",
       "strength": "subtle",
       "reason": "A destructive, irreversible step asks for a second thought. A subtle caution cue fits the dialog; it must not sound like an error, nothing has gone wrong.",
       "ruleRefs": [
@@ -396,7 +403,8 @@
       "accept": [
         "both"
       ],
-      "role": "Removal",
+      "role": "Interface Sounds",
+      "subcategory": "Dismiss",
       "strength": "medium",
       "reason": "The largest removal in the app, final, and confirmed. A removal cue, not a celebration and not an error.",
       "ruleRefs": [

@@ -2,10 +2,24 @@
   "$schema": "../../schema/brand-expected.schema.json",
   "brand": "Orbit (space-themed habits for kids)",
   "brief": "BRAND.md",
-  "descriptorPool": ["Cosmic", "Floaty", "Bright", "Happy", "Airy"],
-  "soundSystem": "space-man",
-  "alsoAcceptable": ["lightweight"],
-  "mustNotPick": ["zen-master", "deep-dive"],
-  "heroCandidates": ["streak-milestone", "all-done-sheet"],
-  "why": "Space exploration, twinkly, weightless, floaty springs: Cosmic, Floaty, Bright. Lightweight is a fair second for the upbeat tone; Zen master and Deep Dive are too still and heavy."
+  "descriptorPool": [
+    "Synthetic",
+    "Cosmic",
+    "Glitchy",
+    "Bright",
+    "Airy"
+  ],
+  "soundSystem": "futuristic-sci-fi",
+  "alsoAcceptable": [
+    "casual-bubbly"
+  ],
+  "mustNotPick": [
+    "organic-natural",
+    "warm-analog-lo-fi"
+  ],
+  "heroCandidates": [
+    "streak-milestone",
+    "all-done-sheet"
+  ],
+  "why": "Space exploration, twinkly, upbeat: Futuristic Sci-Fi (Synthetic, Glitchy, Cosmic). Casual & Bubbly is a fair second for the upbeat tone; Organic / Natural and Warm Analog / Lo-fi are too still and heavy."
 }

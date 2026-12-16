@@ -16,18 +16,18 @@ Rule ids are the drafts in [`../schema/rules.draft.json`](../schema/rules.draft.
 
 | id | Decision | Role, strength | Why |
 |---|---|---|---|
-| `habit-done` | haptic (or both) | Confirmation · Saved or done, subtle | The core reward, a few times a day; a light haptic synced with the check filling (R-SYNC-01, R-REPEAT-01). |
+| `habit-done` | haptic (or both) | Brand Sounds · Success, subtle | The core reward, a few times a day; a light haptic synced with the check filling (R-SYNC-01, R-REPEAT-01). |
 | `habit-undone` | silent (or haptic) | none | Correcting a mis-tap; never the success cue reversed (R-CONSIST-01). |
-| `all-done-sheet` | both (or sound) | Confirmation · Achievement, medium | Once a day at most, with its own sheet: the daily hero moment. Replaces `habit-done`'s cue on that tap (R-REPEAT-01, R-DISCRIM-01). |
-| `streak-milestone` | both (or sound) | Confirmation · Achievement, strong | Rarer than `all-done-sheet`, so the bigger celebration. If both fire on one tap, only this one plays (R-STRENGTH-01, R-DISCRIM-01). |
-| `habit-delete` | both (or haptic, silent) | Removal, subtle | A requested removal that also drops a streak. The full-swipe threshold already ticks natively; don't add one there (R-DEVICE-01). |
+| `all-done-sheet` | both (or sound) | Brand Sounds · Celebration, medium | Once a day at most, with its own sheet: the daily hero moment. Replaces `habit-done`'s cue on that tap (R-REPEAT-01, R-DISCRIM-01). |
+| `streak-milestone` | both (or sound) | Brand Sounds · Celebration, strong | Rarer than `all-done-sheet`, so the bigger celebration. If both fire on one tap, only this one plays (R-STRENGTH-01, R-DISCRIM-01). |
+| `habit-delete` | both (or haptic, silent) | Interface Sounds · Dismiss, subtle | A requested removal that also drops a streak. The full-swipe threshold already ticks natively; don't add one there (R-DEVICE-01). |
 | `reminder-toggle` | silent (or haptic) | none | A native Toggle behaves as the platform does; don't double it (R-DEVICE-01). |
-| `goal-stepper` | haptic (or silent) | Confirmation · Acknowledge, subtle | Stepping a value is the selection haptic's job, one tick per step; never a sound (R-SEMANTIC-01, R-REPEAT-01). |
+| `goal-stepper` | haptic (or silent) | Interface Sounds · Tick, subtle | Stepping a value is the selection haptic's job, one tick per step; never a sound (R-SEMANTIC-01, R-REPEAT-01). |
 | `icon-picker` | silent (or haptic) | none | A system picker; the choice shows in place (R-DEVICE-01). |
-| `habit-name-missing` | haptic (or both) | Error, medium | Save refused; notification.error with the red caption (R-SEMANTIC-01, R-CHANNEL-01). |
-| `habit-saved` | haptic (or both) | Confirmation · Saved or done, subtle | notification.success as the sheet dismisses; different from `habit-done` (R-SYNC-01, R-CONSIST-01). |
-| `reset-confirm-open` | haptic (or silent) | Caution, subtle | A destructive choice asks for a second thought; notification.warning (R-SEMANTIC-01, R-ALARM-01). |
-| `progress-reset` | both (or haptic) | Removal, medium | The biggest irreversible removal: stronger than `habit-delete` (R-STRENGTH-01). |
+| `habit-name-missing` | haptic (or both) | Key Moments · Error, medium | Save refused; notification.error with the red caption (R-SEMANTIC-01, R-CHANNEL-01). |
+| `habit-saved` | haptic (or both) | Brand Sounds · Success, subtle | notification.success as the sheet dismisses; different from `habit-done` (R-SYNC-01, R-CONSIST-01). |
+| `reset-confirm-open` | haptic (or silent) | Key Moments · Warning, subtle | A destructive choice asks for a second thought; notification.warning (R-SEMANTIC-01, R-ALARM-01). |
+| `progress-reset` | both (or haptic) | Interface Sounds · Dismiss, medium | The biggest irreversible removal: stronger than `habit-delete` (R-STRENGTH-01). |
 
 ## Must stay silent (9)
 
@@ -47,8 +47,8 @@ Rule ids are the drafts in [`../schema/rules.draft.json`](../schema/rules.draft.
 
 | Folder | Brand | Expected sound system | Why |
 |---|---|---|---|
-| [`brand-a/`](brand-a/) | Dusk, evening wind-down habits | Zen master (Calm · Soft · Grounded) | Used in bed beside a sleeping partner; nothing bright or sudden. |
-| [`brand-b/`](brand-b/) | Orbit, space-themed habits for kids | Space man (Cosmic · Floaty · Bright), Lightweight acceptable | Space exploration, twinkly, floaty springs. |
+| [`brand-a/`](brand-a/) | Dusk, evening wind-down habits | Organic / Natural (Organic · Grounded · Calm) | Used in bed beside a sleeping partner; nothing bright or sudden. |
+| [`brand-b/`](brand-b/) | Orbit, space-themed habits for kids | Futuristic Sci-Fi (Synthetic · Glitchy · Cosmic), Casual & Bubbly acceptable | Space exploration, twinkly, floaty springs. |
 
 The moments stay the same for both brands.
 

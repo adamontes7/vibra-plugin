@@ -2,10 +2,24 @@
   "$schema": "../../schema/brand-expected.schema.json",
   "brand": "Splitz (playful Gen-Z money app)",
   "brief": "BRAND.md",
-  "descriptorPool": ["Happy", "Airy", "Swoopy", "Bright", "Floaty"],
-  "soundSystem": "lightweight",
-  "alsoAcceptable": ["space-man"],
-  "mustNotPick": ["deep-dive", "zen-master"],
-  "heroCandidates": ["payment-success", "incoming-payment-banner"],
-  "why": "Upbeat, light, high-five, swoopy transitions, confetti: Happy, Airy, Swoopy. 'Don't sound like a bank' rules out Deep Dive; Zen master is too still."
+  "descriptorPool": [
+    "Bouncy",
+    "Playful",
+    "Bright",
+    "Happy",
+    "Airy"
+  ],
+  "soundSystem": "casual-bubbly",
+  "alsoAcceptable": [
+    "retro-chiptune"
+  ],
+  "mustNotPick": [
+    "warm-analog-lo-fi",
+    "organic-natural"
+  ],
+  "heroCandidates": [
+    "payment-success",
+    "incoming-payment-banner"
+  ],
+  "why": "Upbeat, light, high-five, confetti: Casual & Bubbly (Playful, Bouncy, Bright). Retro Chiptune is a fair second; 'don't sound like a bank' rules out Warm Analog / Lo-fi, and Organic / Natural is too still."
 }

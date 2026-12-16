@@ -2,6 +2,8 @@
 // Pure functions: no file system, no network. The rules are the ones in
 // evals/fixtures/README.md ("Scoring the plugin against it").
 
+import rubric from "../../skills/vibra-sound-audit/references/rubric.json" with { type: "json" };
+
 export const STRENGTHS = ["subtle", "medium", "strong"];
 
 /** D9 strawman (epic #39): recall ≥ 0.8, precision ≥ 0.8, zero "must" violations, ≥ 0.9 of must-stay-silent left silent. */
@@ -141,7 +143,7 @@ export function scoreAudit(plan, expected, { tolerance = 3, sources = null } = {
   const labelledPairs = pairs.filter((p) => p.kind === "moment");
   const decisionOk = labelledPairs.filter((p) => acceptable(p.expected).has(p.plan.decision));
   const bothCued = labelledPairs.filter((p) => isCue(p.plan.decision) && isCue(p.expected.decision));
-  const roleOk = bothCued.filter((p) => String(p.plan.role ?? "").toLowerCase() === String(p.expected.role ?? "").toLowerCase());
+  const roleOk = bothCued.filter((p) => roleWord(p.plan.role) === expectedRole(p.expected));
   const strengthSteps = bothCued
     .filter((p) => STRENGTHS.includes(p.plan.strength) && STRENGTHS.includes(p.expected.strength))
     .map((p) => Math.abs(STRENGTHS.indexOf(p.plan.strength) - STRENGTHS.indexOf(p.expected.strength)));
@@ -189,7 +191,19 @@ const slug = (s) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
 
-/** True when a plan's soundSystem (id or slug, e.g. "ss-zen-master" or "Zen master") names the expected slug. */
+/** Every rubric role word and alias, to its rubric 1.0 role (saved-or-done -> success). */
+const ROLE_OF = new Map(rubric.roleMap.flatMap((r) => [[r.role, r.role], ...r.aliases.map((a) => [a, r.role])]));
+
+/** A role as its rubric 1.0 word: labels slug ("Toggle On" -> toggle-on) and older aliases resolve. */
+export function roleWord(role) {
+  const k = slug(role);
+  return ROLE_OF.get(k) ?? k;
+}
+
+/** The answer key's role word: its subcategory (the rubric role's label), else its role. */
+export const expectedRole = (m) => roleWord(m.subcategory ?? m.role);
+
+/** True when a plan's soundSystem (id or slug, e.g. "sys-organic-natural" or "Organic / Natural") names the expected slug. */
 export function sameSystem(planSystem, expectedSlug) {
   const a = slug(planSystem);
   const b = slug(expectedSlug);

@@ -6,7 +6,7 @@
     "web"
   ],
   "appRoot": "project",
-  "rubricVersion": "draft-k1-2026-12-12",
+  "rubricVersion": "1.0.0",
   "review": {
     "reviewer": "Mike Forst",
     "status": "pending",
@@ -47,7 +47,8 @@
       "accept": [
         "both"
       ],
-      "role": "Error",
+      "role": "Key Moments",
+      "subcategory": "Error",
       "strength": "medium",
       "reason": "The person tried to go on and can't; the alert text explains why. A medium error cue, the same one as invite-email-invalid.",
       "ruleRefs": [
@@ -71,7 +72,8 @@
       "accept": [
         "both"
       ],
-      "role": "Error",
+      "role": "Key Moments",
+      "subcategory": "Error",
       "strength": "medium",
       "reason": "Same kind of failure as wizard-validation-error, so the same cue. Consistency matters more than variety here.",
       "ruleRefs": [
@@ -95,8 +97,8 @@
         "both",
         "silent"
       ],
-      "role": "Confirmation",
-      "subcategory": "Sent or delivered",
+      "role": "Key Moments",
+      "subcategory": "Send",
       "strength": "subtle",
       "reason": "Something left the app on the person's behalf: the sent-or-delivered role exists for this. Subtle, because people often send several in a row.",
       "ruleRefs": [
@@ -178,8 +180,8 @@
       "accept": [
         "both"
       ],
-      "role": "Confirmation",
-      "subcategory": "Process complete",
+      "role": "Brand Sounds",
+      "subcategory": "Success",
       "strength": "medium",
       "reason": "Once per person, ends a four-step task after a wait. The app's hero moment: the one place a brand sound belongs. The click on Create workspace has unlocked audio.",
       "ruleRefs": [
@@ -203,8 +205,8 @@
       "accept": [
         "silent"
       ],
-      "role": "Confirmation",
-      "subcategory": "Acknowledge",
+      "role": "Interface Sounds",
+      "subcategory": "Grab",
       "strength": "subtle",
       "reason": "Lifting an object is a physical metaphor: an impact or DRAG_START haptic where vibrate exists, feature-detected. Never a sound: it would precede every reorder.",
       "ruleRefs": [
@@ -228,8 +230,8 @@
         "sound",
         "haptic"
       ],
-      "role": "Confirmation",
-      "subcategory": "Acknowledge",
+      "role": "Interface Sounds",
+      "subcategory": "Drop",
       "strength": "subtle",
       "reason": "Setting something down is a short, physical moment: a subtle drop sound synced to the item settling, plus an impact haptic where available. Only when the order actually changed.",
       "ruleRefs": [
@@ -269,7 +271,8 @@
         "both",
         "silent"
       ],
-      "role": "Caution",
+      "role": "Key Moments",
+      "subcategory": "Warning",
       "strength": "subtle",
       "reason": "A limit, not a failure: Caution, softer than an error. The warning toast explains it.",
       "ruleRefs": [
@@ -293,7 +296,8 @@
         "silent",
         "both"
       ],
-      "role": "Removal",
+      "role": "Interface Sounds",
+      "subcategory": "Dismiss",
       "strength": "subtle",
       "reason": "A requested removal. Subtle; silence is defensible because the row disappearing and the toast say it.",
       "ruleRefs": [
@@ -316,8 +320,8 @@
         "both",
         "silent"
       ],
-      "role": "Confirmation",
-      "subcategory": "Saved or done",
+      "role": "Brand Sounds",
+      "subcategory": "Success",
       "strength": "subtle",
       "reason": "A save that others will see. The standard saved cue, subtle.",
       "ruleRefs": [
@@ -340,7 +344,8 @@
       "accept": [
         "both"
       ],
-      "role": "Error",
+      "role": "Key Moments",
+      "subcategory": "Error",
       "strength": "medium",
       "reason": "The page the person was using vanished. An error cue makes clear it's the app's failure, not theirs. Only after a gesture: a crash on first load must stay silent.",
       "ruleRefs": [
@@ -364,8 +369,8 @@
       "accept": [
         "silent"
       ],
-      "role": "Confirmation",
-      "subcategory": "Acknowledge",
+      "role": "Brand Sounds",
+      "subcategory": "Success",
       "strength": "subtle",
       "reason": "Closes the loop the crash cue opened. Subtle acknowledgement; the page returning carries most of it.",
       "ruleRefs": [

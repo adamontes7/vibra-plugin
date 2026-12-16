@@ -51,7 +51,7 @@ Built before K1 (#41) and E1 (#57) landed, so three things are drafts:
 
 1. [`schema/moment.schema.json`](schema/moment.schema.json) is drafted from #41's field list; word lists (trigger, frequency, moment type) are copied from #57 exactly. When K1's `sound-plan.schema.json` lands, import its moment definition and fix any field names.
 2. [`schema/rules.draft.json`](schema/rules.draft.json) gives #41's 15 starting rules draft ids (`R-CHANNEL-01` ...). Every `ruleRefs` and every README cites these. When K1's `rubric.json` lands, swap in its ids; `npm run check` flags any ref that no longer exists.
-3. `role` uses the Repository's top-level categories and `subcategory` uses Confirmation's subcategories, from the mock catalog. Expected sound systems name the mock's four systems.
+3. Since rubric 1.0.0 (2026-12-16), `role` is the UX Sound Set brief's asset list (Brand Sounds, Key Moments, Interface Sounds) and `subcategory` the rubric role by its label: an asset, or one side of a pair (Toggle On). Slugged, `subcategory` is the plan's role word. Expected sound systems name the Repository's ten: Minimal plus the brief's style directions. Vibra-Website-V2 vendors these keys in `lib/mcp/__tests__/fixtures/q1-expected.json`; change both together.
 
 ## Review (D5)
 

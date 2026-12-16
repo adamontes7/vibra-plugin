@@ -1,6 +1,6 @@
 ---
 name: sound-auditor
-description: Read-only sweep of an app's codebase for sound and haptic moments, used by the vibra-sound-audit skill's inventory step. Give it the repo root, the stack and platforms, and the moment-patterns file; it returns only the moment list as JSON (moments, never-a-moment places, existing feedback), never file contents. Use it for the audit's inventory on any repo bigger than a few screens.
+description: Read-only sweep of an app's codebase for sound and haptic moments, used by the vibra-sound-audit skill's inventory step. Give it the repo root, the stack and platforms, whether interface sounds are on, and the moment-patterns file; it returns only the moment list as JSON (moments, never-a-moment places, existing feedback), never file contents. Use it for the audit's inventory on any repo bigger than a few screens.
 tools: Read, Grep, Glob
 model: inherit
 color: purple
@@ -31,8 +31,9 @@ For each real moment fill every field below, using the patterns file's classific
 - `location` is a repo-relative `file:line`. For a `user action`, the line in the view where the gesture is handled; for an `outcome`, the branch where the result arrives; for `system`, where the app starts it. Check the line number by reading the file.
 - Classify honestly. Don't raise `importance` or lower `frequency`.
 - A running state (spinner, "Processing…", sync badge, setup wait) is a moment with `frequency: "continuous"` and `momentType: "loading"` (or `"idle"`).
-- Switches, steppers, sliders and value pickers are moments (role `toggle` or `selection`), even native ones. Say "system control" in the label when it is one.
-- Every never-a-moment place you find (keystrokes, scrolling, route changes, tab and filter switches, hover, dismiss and cancel, page loads, native keyboards and wheels, opening a sheet) goes in `leaveSilent`, not in `moments`.
+- Switches, steppers, sliders and value pickers are moments (role `toggle-on`, `toggle-off` or `tick`), even native ones. Say "system control" in the label when it is one.
+- Every never-a-moment place you find (keystrokes, scrolling, hover, cancel, page loads, native keyboards and wheels) goes in `leaveSilent`, not in `moments`.
+- Navigation and layers follow the patterns file's interface-moments table. If your hand-off says interface sounds are **on**, they are moments (`forward`, `back`, `open`, `close`). If it says **off**, or says nothing, route changes, tab and filter switches, and a sheet, modal or menu opening or closing go in `leaveSilent` with the reason "Interface sounds are off".
 
 ## 4. Return the JSON, and nothing else
 
@@ -70,7 +71,7 @@ Your whole final message is one JSON object in a ```json fence, in this shape:
 ```
 
 - `stack` and `platforms` echo your hand-off.
-- `moments[]` items have exactly these nine fields. `id` is kebab-case and unique. `role` is one role-map name from the patterns file (`error`, `caution`, `attention`, `confirmation`, `saved-or-done`, `sent-or-delivered`, `transaction-confirmed`, `process-complete`, `achievement`, `acknowledge`, `removal`, `presence`, `waiting`, `idle`, `selection`, `toggle`) or `null`. `momentType`, `trigger`, `frequency` and `importance` use only the words in the patterns file.
+- `moments[]` items have exactly these nine fields. `id` is kebab-case and unique. `role` is one of the brief's roles from the patterns file (`identity`, `celebration`, `incoming`, `success`, `positive-reaction`, `send`, `error`, `urgent-loop`, `soft-notification`, `warning`, `engage`, `disengage`, `processing-loop`, `dismiss`, `open`, `close`, `forward`, `back`, `toggle-on`, `toggle-off`, `grab`, `drop`, `blocked`, `tap`, `tick`) or `null`. `momentType`, `trigger`, `frequency` and `importance` use only the words in the patterns file.
 - `leaveSilent[]` items cite the rule ids the never-a-moment table gives.
 - `existingFeedback[]` is empty when the app has no sound or haptic code.
 

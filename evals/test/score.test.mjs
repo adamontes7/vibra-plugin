@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import {
+  expectedRole,
   compareBrandRuns,
   matchMoments,
   meetsBar,
@@ -22,9 +23,9 @@ const next = load("nextjs-app/expected.json");
 /** A plan that copies the answer key exactly: what a perfect audit would write. */
 function perfectPlan(expected) {
   return {
-    soundSystem: "zen-master",
+    soundSystem: "organic-natural",
     brand: { descriptors: ["Calm", "Soft", "Grounded"], profile: ".vibra/brand.md" },
-    moments: expected.moments.map((m) => ({ id: m.id, location: m.location, decision: m.decision, role: m.role ?? null, strength: m.strength ?? null })),
+    moments: expected.moments.map((m) => ({ id: m.id, location: m.location, decision: m.decision, role: m.role ? expectedRole(m) : null, strength: m.strength ?? null })),
   };
 }
 
@@ -165,25 +166,25 @@ test("brand descriptors come from the brand profile's Descriptors section", () =
 });
 
 test("sound system names match by id or slug", () => {
-  assert.ok(sameSystem("zen-master", "zen-master"));
-  assert.ok(sameSystem("Zen master", "zen-master"));
-  assert.ok(sameSystem("ss-zen-master", "zen-master"));
-  assert.ok(!sameSystem("space-man", "zen-master"));
-  assert.ok(!sameSystem(null, "zen-master"));
+  assert.ok(sameSystem("organic-natural", "organic-natural"));
+  assert.ok(sameSystem("Organic / Natural", "organic-natural"));
+  assert.ok(sameSystem("sys-organic-natural", "organic-natural"));
+  assert.ok(!sameSystem("futuristic-sci-fi", "organic-natural"));
+  assert.ok(!sameSystem(null, "organic-natural"));
 });
 
 test("brand scoring: expected, acceptable and must-not-pick systems", () => {
   const a = load("nextjs-app/brand-a/expected.json");
   const b = load("nextjs-app/brand-b/expected.json");
   const md = "## Descriptors\n\n**Calm · Soft · Grounded**";
-  assert.equal(scoreBrand({ plan: { soundSystem: "zen-master" }, brandMd: md }, a).ok, true);
-  assert.equal(scoreBrand({ plan: { soundSystem: "lightweight" }, brandMd: md }, a).systemVerdict, "must-not-pick");
+  assert.equal(scoreBrand({ plan: { soundSystem: "organic-natural" }, brandMd: md }, a).ok, true);
+  assert.equal(scoreBrand({ plan: { soundSystem: "casual-bubbly" }, brandMd: md }, a).systemVerdict, "must-not-pick");
   for (const s of b.alsoAcceptable ?? []) assert.equal(scoreBrand({ plan: { soundSystem: s }, brandMd: md }, b).systemVerdict, "acceptable");
 });
 
 test("the two brand runs must pick different systems and keep the same cues", () => {
   const pa = perfectPlan(next);
-  const pb = { ...perfectPlan(next), soundSystem: "lightweight" };
+  const pb = { ...perfectPlan(next), soundSystem: "casual-bubbly" };
   const c = compareBrandRuns(pa, pb, next);
   assert.equal(c.systemsDiffer, true);
   assert.equal(c.cueAgreement.value, 1);

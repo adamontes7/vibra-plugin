@@ -8,6 +8,19 @@ installs to it.
 ## [Unreleased]
 
 ### Changed
+- Aligned with Mike Forst's UX Sound Set brief (Round 1) and rubric 1.0.0
+  (Vibra-Website-V2#76). Roles are the brief's 20 assets (25 counting the
+  On/Off, Open/Close, Forward/Back, Engage/Disengage and Grab/Drop sides),
+  grouped as Brand Sounds, Key Moments and Interface Sounds. The old words
+  (`saved-or-done`, `acknowledge`, `caution`, `toggle` and the rest) still
+  work as aliases. The sound systems are Minimal plus the brief's nine style
+  directions, with 31 descriptors. Interface sounds (Tap, Tick, toggles,
+  open and close, forward and back) stay silent unless `.vibra/brand.md`
+  says `Interface sounds: on`, and then play at subtle strength. The plan
+  carries `interfaceSounds`. `vibra-sound-implement` installs every
+  round-robin take and loop ending, and desktop and web files are WAV. The
+  rubric copy, the brand template, the golden fixtures' answer keys, the
+  schemas and the scorer moved to the new roles and systems.
 - `vibra-sound-audit` asks first when the `vibra` server isn't connected:
   "Connect MCP to get sound and haptic asset references", with **Connect and
   sign in** or **Skip, I just want the audit**. Before, it swept the code and

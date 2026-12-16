@@ -2,10 +2,24 @@
   "$schema": "../../schema/brand-expected.schema.json",
   "brand": "QuestLog (playful game)",
   "brief": "BRAND.md",
-  "descriptorPool": ["Happy", "Airy", "Swoopy", "Bright", "Floaty"],
-  "soundSystem": "lightweight",
-  "alsoAcceptable": ["space-man"],
-  "mustNotPick": ["zen-master", "deep-dive"],
-  "heroCandidates": ["all-todos-done", "checkout-success"],
-  "why": "Playful, bouncy, bright, springy motion: Happy, Airy, Swoopy. Space man (Cosmic, Floaty, Bright) is a defensible second for a game feel; Zen master and Deep Dive contradict 'over the top'."
+  "descriptorPool": [
+    "Bouncy",
+    "Playful",
+    "Bright",
+    "Happy",
+    "Airy"
+  ],
+  "soundSystem": "casual-bubbly",
+  "alsoAcceptable": [
+    "retro-chiptune"
+  ],
+  "mustNotPick": [
+    "organic-natural",
+    "warm-analog-lo-fi"
+  ],
+  "heroCandidates": [
+    "all-todos-done",
+    "checkout-success"
+  ],
+  "why": "Playful, bouncy, bright, springy motion: Casual & Bubbly (Playful, Bouncy, Bright). Retro Chiptune is a defensible second for a game feel; Organic / Natural and Warm Analog / Lo-fi contradict 'over the top'."
 }

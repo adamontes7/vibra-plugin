@@ -27,7 +27,7 @@
     "why": { "type": "string" }
   },
   "$defs": {
-    "descriptor": { "enum": ["Spacious", "Deep", "Swoopy", "Happy", "Airy", "Cosmic", "Floaty", "Bright", "Calm", "Soft", "Grounded"] },
-    "system": { "enum": ["deep-dive", "lightweight", "space-man", "zen-master"] }
+    "descriptor": { "enum": ["Spacious", "Deep", "Swoopy", "Happy", "Airy", "Cosmic", "Floaty", "Bright", "Calm", "Soft", "Grounded", "Pure", "Sleek", "Playful", "Bouncy", "Synthetic", "Glitchy", "Retro", "Punchy", "Organic", "Melodic", "Warm", "Crystalline", "Shimmering", "Tactile", "Crisp", "Precise", "Vintage", "Mellow", "Magical", "Sparkly"] },
+    "system": { "description": "The Repository's sound systems: Minimal plus the UX Sound Set brief's style directions.", "enum": ["minimal", "casual-bubbly", "futuristic-sci-fi", "retro-chiptune", "organic-natural", "musical-instrumental", "glass-crystal", "mechanical-tactile", "warm-analog-lo-fi", "fantasy-magical"] }
   }
 }

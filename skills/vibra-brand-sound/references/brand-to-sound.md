@@ -65,21 +65,47 @@ The words sound systems use, and the only words allowed in the profile's **Descr
 | **Calm** | slow tempo, soft attack, sparse | "unhurried", "soothing", "never shouts", slow fades |
 | **Soft** | soft attack, muted, quiet | "gentle", "kind", "discreet", rounded type, low contrast |
 | **Grounded** | low to mid, woody or organic, short decay | "earthy", "natural", "rooted", materials like wood, linen, clay |
+| **Pure** | sine-like, clean, no grit or overtones | "clean", "simple", minimal UI, lots of white space, system fonts |
+| **Sleek** | smooth, polished, short and exact | "premium", "polished", "modern", glassy surfaces, tight motion |
+| **Playful** | bouncy rhythm, cartoon-light, cheerful | "fun", "silly", mascots, rounded type, emoji in copy |
+| **Bouncy** | springy pitch, plucky, rubbery | springy motion, overshoot animations, "pop", "boing" |
+| **Synthetic** | electronic tones, clean synth, digital | "tech", "AI", "future", gradients and neon, sci-fi themes |
+| **Glitchy** | digital artifacts, bit-crush, stutter | "hacker", "cyber", glitch effects, dark terminal palettes |
+| **Retro** | 8-bit and 16-bit, square waves, arcade | pixel art, arcade or game nostalgia, "level up" copy |
+| **Punchy** | short, tight, hard attack | "snappy", "energetic", bold type, fast motion |
+| **Organic** | wood, water, breath, natural textures | wellness, nature, outdoor, earthy palettes, plants |
+| **Melodic** | pitched notes, small chords and intervals | music apps, learning, "harmony", a brand with a jingle |
+| **Warm** | rounded, full low mids, felt or tape | "cozy", "human", warm colours, handwritten type |
+| **Crystalline** | glassy, bell-like, clear high partials | "clarity", "precision", glass and light, finance and health that want calm trust |
+| **Shimmering** | airy high shimmer, chimes, sparkle tails | "delight", "light", luxury or beauty, iridescent surfaces |
+| **Tactile** | switches, latches, detents, clicks | pro tools, hardware, cameras, cars, "physical" metaphors |
+| **Crisp** | clean transients, sharp and dry | productivity, file managers, keyboards, sharp corners |
+| **Precise** | exact, controlled, tight timing | "accurate", engineering, data, measurement |
+| **Vintage** | vinyl air, tape saturation, old gear | nostalgia, film grain, analog photo, serif type |
+| **Mellow** | gentle, low-key, unhurried, soft wobble | "chill", "relaxed", lo-fi aesthetics, late-night use |
+| **Magical** | harp glissandi, chimes, celesta | fantasy, kids, storytelling, wonder, wands and stars |
+| **Sparkly** | twinkles, glitter, bright high sparkle | celebration, kids, "magic", confetti, glitter |
 
 Read the brand's **don'ts** against this table before choosing: "nothing bright", "don't be dark or heavy", "no high-pitched anything" each remove a descriptor outright.
 
 ## The sound systems
 
-From the Repository's catalog (mock data until real Events land). Prefer the live `list_sound_systems` answer when it is available.
+The Repository's sound systems are Minimal plus the style directions of Mike Forst's UX Sound Set brief (Round 1). Every one of them holds every asset in the brief, so the choice is about character, never coverage. The palette, fits and watch-outs are the brief's. Prefer the live `list_sound_systems` answer when it is available: it returns the same `palette`, `fitsApps` and `watchOut` fields.
 
-| Sound system | Slug | Descriptors | Fits brands that are |
-|---|---|---|---|
-| Deep Dive | `deep-dive` | Spacious · Deep · Swoopy | immersive, weighty, low-key, premium, professional |
-| Lightweight | `lightweight` | Happy · Airy · Swoopy | playful, upbeat, quick, celebratory |
-| Space man | `space-man` | Cosmic · Floaty · Bright | wondrous, twinkly, space-themed, young |
-| Zen master | `zen-master` | Calm · Soft · Grounded | calm, gentle, natural, used in quiet places |
+| Sound system | Slug | Descriptors | Sound palette | Fits apps like | Watch out for |
+|---|---|---|---|---|---|
+| Minimal | `minimal` | Pure · Sleek · Soft | Sine-based tones: sleek, pure and non-invasive | Any app: the Round 1 default, re-skinned at the top tier to match a brand | Glass & Crystal sits close by; keep a clear point of difference |
+| Casual & Bubbly | `casual-bubbly` | Playful · Bouncy · Bright | Pops, plucks, boings, bright toy-like synths, quick pitch bends | Casual games, kids' apps, social, dating | Gets annoying fast at high repetition; can feel cheap in finance |
+| Futuristic Sci-Fi | `futuristic-sci-fi` | Synthetic · Glitchy · Cosmic | Synthetic bleeps, data chirps, granular shimmer, glitch, filtered sweeps | Tech tools, crypto, AI products, gaming HUDs | Easily turns clichÃ© or cold; harsh highs on phone speakers |
+| Retro Chiptune | `retro-chiptune` | Retro · Punchy · Playful | 8/16-bit square and pulse waves, arpeggios, noise channel hits | Indie games, nostalgia brands, playful productivity | Strong genre stamp, so it's hard to re-skin toward serious |
+| Organic / Natural | `organic-natural` | Organic · Grounded · Calm | Wood knocks, water drops, stone clicks, breath, paper | Wellness, meditation, journaling, home, travel | Real recordings can sound thin on phones; needs careful EQ |
+| Musical / Instrumental | `musical-instrumental` | Melodic · Warm · Happy | Mallets, marimba, kalimba, celeste, plucked strings, key-based motifs | Learning, family, booking, lifestyle | Can drift into jingle territory; key choice gets locked in |
+| Glass & Crystal | `glass-crystal` | Crystalline · Shimmering · Airy | Struck glass, bowls, bell partials, airy shimmer over a soft tone | Premium lifestyle, fashion, fintech, beauty | Very close to the Round 1 sine direction; needs a clear point of difference |
+| Mechanical / Tactile | `mechanical-tactile` | Tactile · Crisp · Precise | Switches, latches, detents, keyboard clicks, analog relays | Pro tools, cameras, cars, productivity, file managers | Literal objects conflict with the "abstract over literal" rule |
+| Warm Analog / Lo-fi | `warm-analog-lo-fi` | Warm · Vintage · Mellow | Felt piano, tape saturation, vintage synth, soft wobble, vinyl air | Music apps, creator tools, cozy games, notes apps | Noise and wobble disappear on phones; can sound muddy |
+| Fantasy & Magical | `fantasy-magical` | Magical · Sparkly · Floaty | Sparkles, chimes, harp glisses, metal and parchment, enchanted swells | RPGs, kids' storytelling, reward-heavy apps | Very genre-bound; Celebration can get over the top |
 
-Pick the system that shares the most descriptors with the profile. On a tie, pick the one none of whose descriptors the brand's don'ts rule out. Two contrasting brands must not land on the same descriptors.
+Pick the system that shares the most descriptors with the profile. On a tie, read the brand against "Fits apps like", then drop any system whose "Watch out for" the brand's don'ts make worse. Minimal is the Round 1 default and suits any app; prefer a style direction when the brand clearly has one. Two contrasting brands must not land on the same descriptors.
 
 ## From descriptors and answers to the Brand to sound table
 
@@ -87,19 +113,27 @@ Write each row as a direction in words, never a number spec. Combine the descrip
 
 | Row | Driven by |
 |---|---|
-| **Pitch range** | Deep, Grounded → low to mid. Airy, Bright, Cosmic → mid to high. Calm, Soft → mid. Audience: a quiet room or someone asleep nearby → nothing high or piercing. |
-| **Timbre** | Bright, Cosmic → bright, shimmering. Deep, Soft → muted. Grounded → woody, organic. Material: softer, quieter timbres for low-priority sounds. |
-| **Envelope** | Calm, Soft, Floaty → soft attack. Bright, Happy → crisp attack. Spacious, Floaty → longer decay. Grounded → short decay. Brand motion is the best evidence: "slow fades, no bounces" or "snappy springs". |
-| **Tempo** | Calm, Floaty, Spacious → unhurried. Happy, Bright → brisk. Otherwise steady. Match the brand's motion durations. |
+| **Pitch range** | Deep, Grounded, Warm, Mellow → low to mid. Airy, Bright, Cosmic, Crystalline, Shimmering, Sparkly → mid to high. Calm, Soft, Pure → mid. Audience: a quiet room or someone asleep nearby → nothing high or piercing. Phones give little below 300-500 Hz, so the brand's character has to live in 1-4 kHz (the brief). |
+| **Timbre** | Bright, Cosmic, Shimmering → bright, shimmering. Deep, Soft, Mellow → muted. Grounded, Organic → woody, organic. Pure, Sleek → sine-like, clean. Synthetic, Glitchy, Retro → electronic. Warm, Vintage → saturated, analog. Tactile, Crisp → mechanical clicks. Material: softer, quieter timbres for low-priority sounds. |
+| **Envelope** | Calm, Soft, Floaty, Mellow → soft attack. Bright, Happy, Punchy, Crisp → crisp attack. Spacious, Floaty, Magical → longer decay. Grounded, Precise → short decay. Brand motion is the best evidence: "slow fades, no bounces" or "snappy springs". Short tails either way: the brief keeps reverb tails short so a sound clears the next action. |
+| **Tempo** | Calm, Floaty, Spacious, Mellow → unhurried. Happy, Bright, Bouncy, Punchy → brisk. Otherwise steady. Match the brand's motion durations. |
 | **Density** | The presence answer: *barely there* → sparse, *noticeable* → moderate, *expressive* → rich. Even rich keeps silence the default (rubric R-EARN-05): density is how many moments earn a cue, not permission to cue everything. |
+
+## Interface sounds: on or off
+
+The brief's Tier 3 interface sounds (Tap, Tick, Toggle On and Off, Open and Close, Forward and Back) are the quietest, most neutral sounds in a set, heard "hundreds of times in a session". The profile's `Interface sounds:` line decides whether the app plays them.
+
+- **Off** is the default, and right for most apps: those moments stay silent or take the platform haptic alone.
+- **On** only when the brand wants an audible, tactile interface, and says so: a game, a creative or music tool, a playful consumer app, or a person who answers *expressive* to the presence question and confirms. Then they play at subtle strength, from the same sound system.
+- A quiet-room audience, "never shouts", or any don't about noise keeps them off.
 
 ## When the repo has no brand material
 
 Finish anyway, with these defaults, and say plainly that they are defaults:
 
-- Descriptors: **Calm · Soft · Airy** (quiet, gentle, unobtrusive: the Calm Technology default that suits most apps).
-- Closest sound system: Zen master (shares Calm and Soft).
-- Presence: barely there. Density: sparse.
+- Descriptors: **Pure · Sleek · Soft** (clean, quiet, unobtrusive: the brief's Round 1 direction, which suits any app).
+- Closest sound system: Minimal (its own three words).
+- Presence: barely there. Density: sparse. Interface sounds: off.
 - Hero-moment candidates: the app's single biggest completion, if one is obvious from its routes (for example "checkout succeeded"); otherwise "none yet".
 - Every row's "How" is *default*, and the report tells the person to re-run the skill once the brand is decided.
 
