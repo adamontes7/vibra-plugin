@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "vibra",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Add good sound and haptics to the app you are building. Audits your app's UX, recommends where sound or haptics help and where the app should stay silent, checks every pick against Apple, Google and WCAG guidance, then installs approved Events from the Vibra Repository.",
   "author": {
     "name": "Vibra",

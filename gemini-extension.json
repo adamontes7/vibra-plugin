@@ -1,6 +1,6 @@
 {
   "name": "vibra",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Add good sound and haptics to the app you are building: audit the UX, get recommendations checked against Apple, Google and WCAG guidance, approve them, and install Events from the Vibra Repository.",
   "mcpServers": {
     "vibra": {

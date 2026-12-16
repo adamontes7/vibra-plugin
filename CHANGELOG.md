@@ -8,6 +8,11 @@ installs to it.
 ## [Unreleased]
 
 ### Changed
+- `vibra-sound-audit` asks first when the `vibra` server isn't connected:
+  "Connect MCP to get sound and haptic asset references", with **Connect and
+  sign in** or **Skip, I just want the audit**. Before, it swept the code and
+  only said at the end how to connect. Skip writes the inventory-only report,
+  as before. A headless run takes Skip.
 - Leaner install (Vibra-Website-V2#68): `vibra-sound-implement` asks the guide
   for the playback kit as checksummed downloads (`"kitFiles": "download"`) and
   writes them with `fetch-verified.mjs --index`, so about 10k characters of
