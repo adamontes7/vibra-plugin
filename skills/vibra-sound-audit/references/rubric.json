@@ -1,6 +1,6 @@
 {
   "$schema": "./rubric.schema.json",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "updated": "2026-12-16",
   "signoff": {
     "decision": "D5",
@@ -9,7 +9,7 @@
     "status": "pending",
     "date": null,
     "covers": ["rules", "roleMap"],
-    "note": "1.0.0 takes its roles from Mike Forst's UX Sound Set brief (Round 1): the 20 assets, a pair's two sides as two roles. A plan may be built against this rubric before sign-off. #49 (audit skill) does not ship until status is approved."
+    "note": "1.0.0 takes its roles from Mike Forst's UX Sound Set brief (Round 1): the 20 assets, a pair's two sides as two roles. 1.1.0 adds two plan fields and their checks: pageLoadFollows (R-SYNC-09: a cue the next page load would cut off stays silent) and loss (R-STRENGTH-06: a moment that ends something the person had is never cued as a win). A plan may be built against this rubric before sign-off. #49 (audit skill) does not ship until status is approved."
   },
   "verificationKey": {
     "verified": "The page was read on the checked date and the quote is copied from it verbatim.",
@@ -236,10 +236,10 @@
     {
       "id": "R-STRENGTH-06",
       "title": "Strength follows importance",
-      "rule": "Strength follows importance and the brief's intensity ladder: Brand Sounds loudest, Key Moments next, Interface Sounds quietest. Frequent cues are near-imperceptible (subtle). A low-importance moment is never strong. Errors may be stronger than successes.",
+      "rule": "Strength follows importance and the brief's intensity ladder: Brand Sounds loudest, Key Moments next, Interface Sounds quietest. Frequent cues are near-imperceptible (subtle). A low-importance moment is never strong. Errors may be stronger than successes. A loss (a moment that ends something the person had: cancelling a plan or subscription, downgrading, deleting their account, leaving a team, unsubscribing) is never cued as a win: no Success, Positive Reaction or Celebration, and at most a subtle cue.",
       "severity": "must",
       "check": "machine",
-      "planFields": ["moments[].frequency", "moments[].importance", "moments[].strength"],
+      "planFields": ["moments[].frequency", "moments[].importance", "moments[].strength", "moments[].loss", "moments[].role"],
       "appliesTo": { "modalities": ["sound", "haptic"], "platforms": ["ios", "android", "web"] },
       "sources": [
         {
@@ -368,7 +368,7 @@
     {
       "id": "R-SYNC-09",
       "title": "Sync with visuals",
-      "rule": "Sound and haptics are time-locked to the visual change they accompany, and match its weight and sharpness. A sound's attack lines up with its haptic pulse.",
+      "rule": "Sound and haptics are time-locked to the visual change they accompany, and match its weight and sharpness. A sound's attack lines up with its haptic pulse. A cue never plays on a page that a full page load is about to replace: the load cuts it off, so the moment is silent and the next page is the feedback, unless the app waits for the cue before it navigates.",
       "severity": "should",
       "check": "review",
       "appliesTo": { "modalities": ["sound", "haptic"], "platforms": ["ios", "android", "web"] },

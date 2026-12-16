@@ -3,7 +3,7 @@ name: vibra-sound-audit
 description: Use when the person wants to add sounds, sound effects, audio feedback, UI sounds or haptics (vibration, taptic feedback) to an app and has no approved Vibra sound plan yet; asks where sound or haptics belong; wants the app to feel nicer, more polished, tactile or satisfying; or asks to audit, review or check the UX feedback, sound or haptics of a web, React, Next.js, Vite, Expo, React Native, SwiftUI, UIKit or Android app. This is the starting point for any new sound or haptics work.
 license: MIT
 metadata:
-  rubric-version: "1.0.0"
+  rubric-version: "1.1.0"
   rubric: "adamontes7/Vibra-Website-V2 lib/mcp/standards/rubric.json"
 ---
 
@@ -67,7 +67,11 @@ Platforms are only `ios`, `android` and `web`. A Mac target goes in the caveats,
 
 ### 2. Brand
 
-If `.vibra/brand.md` is missing, run the `vibra-brand-sound` skill first and come back. Then take its three descriptors from the `## Descriptors` line, for example **Organic · Grounded · Calm**. If the person refuses a profile, use **Pure · Sleek · Soft** (the Minimal sound system's words) and say the brand is a default.
+If `.vibra/brand.md` is missing, run the `vibra-brand-sound` skill first and come back.
+
+If it exists but its descriptors are **defaults nobody chose**, the brand questions were never asked, and the sound system would be picked from guesses. You can tell by the line `Descriptors from: defaults`, or, in a profile older than that line, by the descriptors' row under "Where each fact came from" saying *default* or *(default, not asked)*. Then run `vibra-brand-sound` again (its re-run asks the personality and presence questions it skipped) before you sweep. Carry on with the defaults only when the person says to keep them, or no one can answer (a headless run). Then the report's first line and your chat summary say: "The brand words are defaults nobody chose."
+
+Then take its three descriptors from the `## Descriptors` line, for example **Organic · Grounded · Calm**. If the person refuses a profile, use **Pure · Sleek · Soft** (the Minimal sound system's words) and say the brand is a default.
 
 Also read the profile's `Interface sounds: on` or `off` line. Missing means **off**. It decides whether the brief's interface sounds play: taps, ticks, toggles, a layer opening and closing, and going forward and back.
 
@@ -105,6 +109,8 @@ Give every real moment these fields. They are the input to `recommend_events`. W
 | `frequency` | `rare`, `occasional`, `frequent` or `continuous` |
 | `importance` | `low`, `medium` or `high` |
 | `hasVisual` | `true` only if the code shows something on screen for this moment |
+| `pageLoadFollows` | `true` when a full page load follows the moment at once (`window.location.assign`, `location.href =`, `location.reload`, a plain form post), which would cut a cue off. A client-side route change doesn't count. Leave it out when false |
+| `loss` | `true` when the moment ends something the person had: a plan cancelled, a downgrade, an account deleted, leaving a team, unsubscribing. Leave it out when false |
 
 The roles are the rubric's role map: the assets of Mike Forst's UX Sound Set brief, with a pair's two sides as two roles. `list_roles` returns them as `planRoles`, with each asset's brief. Pass the role word:
 
@@ -144,6 +150,8 @@ A **running state** has `frequency: "continuous"`, however rarely the screen app
    - `brandDescriptors`: the three brand words;
    - `platforms`;
    - `interfaceSounds`: `true` only when the brand profile says `Interface sounds: on`.
+
+   **If `tiedWith` is not empty**, the sound systems in it scored the same as the pick, and catalog order chose, not the brand. Before you build a plan, ask the person to choose. Name the tied systems with their three descriptors, give one audition link each (the Success Event from `search_events` for that system), and ask which fits. This is a choice of style, not a plan, so it may come before the check. Then call `recommend_events` again with the same moments and `soundSystem` set to their choice. If no one can answer, keep the pick and say in the report that it was a tie broken by catalog order.
 2. Build the plan in the `.vibra/sound-plan.json` shape:
 
 ```json
@@ -185,7 +193,7 @@ The server can't check these rules. Judge each one against the code and the pick
 |---|---|
 | R-DEVICE-02 Respect the device | Will the install obey the silent switch and the system haptics setting? The Vibra kit does; existing custom audio might not. |
 | R-GESTURE-04 No sound before a gesture | Does any sound play on page load, on a timer, or on an arrival before the person has touched the app? |
-| R-SYNC-09 Sync with visuals | Does each cue line up with its visual change (the toast, the check, the sheet), or does a network wait delay the visual? |
+| R-SYNC-09 Sync with visuals | Does each cue line up with its visual change (the toast, the check, the sheet), or does a network wait delay the visual? Does any cued moment end in a full page load you missed? The server leaves `pageLoadFollows` moments silent, so a missed one is a cue that gets cut off: add `pageLoadFollows: true` to it and run step 5 again before you report. |
 | R-CLEAR-10 Clear, not buzzy | Are the haptics short taps, with no long vibration for a touch? |
 | R-DISCRIM-11 Discriminable sound | Can success, error and removal be told apart by rhythm and timbre, not by loudness? Do two cues ever fire back to back? |
 | R-PLATFORM-14 Platform capability | What won't play where? For example, iPhone web has no vibration. |
@@ -261,6 +269,10 @@ If `.vibra/sound-plan.json` already exists, read it first.
 
 | Mistake | Do this instead |
 |---|---|
+| Auditing on brand words nobody chose | When `.vibra/brand.md` says its descriptors are defaults, run `vibra-brand-sound` again first. Keep the defaults only if the person says so |
+| A success sound on a moment followed by `window.location.assign` or a reload | Mark it `pageLoadFollows: true`. The server leaves it silent: the next page is the feedback |
+| A success sound on a cancelled plan, a downgrade or a deleted account | Mark it `loss: true`. The server never cues a loss as a win |
+| Building the plan when `tiedWith` is not empty | Ask the person to audition the tied sound systems, then call `recommend_events` with `soundSystem` set to their choice |
 | Adding a sound hook, a haptics call or a settings toggle "while you're there" | Write the plan. `vibra-sound-implement` installs it after approval |
 | Synthesizing tones or proposing a Web Audio palette | Every sound is a Repository Event from `recommend_events` |
 | Showing picks before the check passes, as a "draft" | Validate first. The person sees only a plan that passed |

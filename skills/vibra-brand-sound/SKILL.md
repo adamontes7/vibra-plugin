@@ -3,7 +3,7 @@ name: vibra-brand-sound
 description: Use when the person wants their app's sounds or haptics to match their brand; asks what their app should sound or feel like; wants a sonic identity, audio branding, sound logo or brand sound profile; wants to update .vibra/brand.md; or when a sound or haptics task needs the brand and .vibra/brand.md does not exist yet.
 license: MIT
 metadata:
-  rubric-version: "1.0.0"
+  rubric-version: "1.1.0"
   template: "adamontes7/Vibra-Website-V2 lib/mcp/standards/brand.template.md"
 ---
 
@@ -99,7 +99,8 @@ If the `vibra` MCP server is connected, call `list_sound_systems` first: its sys
 Fill in [assets/brand.template.md](assets/brand.template.md). Its headings, in order: `# Brand sound profile: <App name>` (then `Rubric version:` and `Written:` lines), `## Descriptors`, `## Interface sounds`, `## Brand to sound`, `## Where each fact came from`, `## Hero-moment candidates`, `## Do`, `## Don't`.
 
 - Keep every heading and the order. Replace every `[bracketed]` value. Drop the HTML comment at the top.
-- `Rubric version:` is this skill's `rubric-version` (1.0.0). `Written:` is today's date.
+- `Rubric version:` is this skill's `rubric-version` (1.1.0). `Written:` is today's date.
+- **Descriptors from**: the line under the descriptors reads exactly `Descriptors from: the person` (they answered or confirmed the personality question), `Descriptors from: the repo` (brand docs gave them and the question was skipped), or `Descriptors from: defaults` (nobody chose them: no brand material and no answer, "use your defaults", or a headless run). The audit reads it: on `defaults` it sends the person back here before recommending anything.
 - **Interface sounds**: the line reads exactly `Interface sounds: off` or `Interface sounds: on`. The audit reads it as written; say why in the one sentence after it, with its source.
 - **Brand to sound**: five rows (pitch range, timbre, envelope, tempo, density), each a *direction* in words ("low to mid", "muted, woody", "soft attack, short decay"), never a number spec. Each row's "Because" is a brand fact and its "Source" is where it came from.
 - **Where each fact came from**: one row per fact, with "How" as one of *read from the repo*, *asked the person*, *inferred*, *default*. Then the questions with their answers.
@@ -118,6 +119,8 @@ The profile is **updated, never started over**.
 
 1. Read the current `.vibra/brand.md` and copy it to a temporary file outside the repo.
 2. Keep every earlier answer under "Questions asked". Don't ask those again unless the person asks to change them. New questions still count against the five.
+   - **A default is not an answer.** If the profile says `Descriptors from: defaults`, or a profile older than that line marks the descriptors *default* or *(default, not asked)*, the personality question (1) and the presence question (3) were never asked: ask them now, one per message, with the current words as the suggested default. When the person confirms or changes them, set `Descriptors from: the person`. If they say to keep the defaults, or no one can answer, leave it as `defaults`.
+   - A profile older than the `Descriptors from:` line gets one, from its own "Where each fact came from" rows.
 3. Look for the brand again (step 2) and note what changed since the file's `Written:` date.
 4. Edit the file in place: change only rows whose evidence or answers changed, and set `Written:` to today.
 5. Show the diff: `git diff --no-index -- <temp copy> .vibra/brand.md`. If nothing changed, say "No changes: the profile still matches the repo."
@@ -133,4 +136,6 @@ The profile is **updated, never started over**.
 | Asking everything at once, or a sixth question | One per message; five in total; skip what the repo answers. |
 | Stopping because there is no brand material | Finish with defaults and say so. |
 | Rewriting the file on a re-run | Edit in place and show the diff. |
+| Treating defaults as answers on a re-run | A descriptor marked *default* was never asked: ask the personality and presence questions now. |
+| Leaving out `Descriptors from:` | Always write it. The audit checks it before picking a sound system. |
 | Editing the person's code or copy to fit the brand | Mention the conflict; change nothing but `.vibra/brand.md`. |
