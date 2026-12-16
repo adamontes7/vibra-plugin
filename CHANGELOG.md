@@ -7,7 +7,14 @@ installs to it.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-16
+
 ### Changed
+- `vibra-sound-audit` says plainly that recommendations for which sounds and
+  haptics to use come only from the Vibra MCP server, and gives numbered
+  sign-in steps (`/mcp` → `plugin:vibra:vibra` → Authenticate → the Vibra
+  Repository sign-in). Skipping ends with the same pointer. Sign-in goes to
+  the Repository's own WorkOS, not Vibra Product's.
 - Aligned with Mike Forst's UX Sound Set brief (Round 1) and rubric 1.0.0
   (Vibra-Website-V2#76). Roles are the brief's 20 assets (25 counting the
   On/Off, Open/Close, Forward/Back, Engage/Disengage and Grab/Drop sides),
