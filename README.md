@@ -273,7 +273,7 @@ Ask your agent to add sound or haptics to your app, or to audit its UX feedback.
 5. writes `.vibra/sound-audit.md`: the sound system and why it fits your brand, a table of moments with `file:line`, the Event and its audition link, a **Leave silent** list, platform caveats, and notes on the rules only a person can judge;
 6. asks you to approve all, approve some, or change picks (swaps stay inside the one sound system), checks again after every change, and saves `.vibra/sound-plan.json` with `status: approved`.
 
-Then run `vibra-sound-implement` to install it. Without the `vibra` server (not connected, or not signed in) the skill stops after the inventory and says how to connect: no plan is shown unchecked. A copy of the standards rubric (Vibra-Website-V2#41) sits in the skill's `references/` for reading offline; the server stays the authority.
+Then run `vibra-sound-implement` to install it. If the `vibra` server isn't connected, the audit first asks "Connect MCP to get sound and haptic asset references": **Connect and sign in** starts the sign-in, and **Skip, I just want the audit** writes the inventory only, with no Events and no plan, since nothing is shown unchecked. A copy of the standards rubric (Vibra-Website-V2#41) sits in the skill's `references/` for reading offline; the server stays the authority.
 
 ## Commands, the sound-auditor subagent and MCP prompts
 
