@@ -26,19 +26,23 @@ The only files you create or change are `.vibra/sound-audit.md` and `.vibra/soun
 
 Check whether the `vibra` tools (`recommend_events`, `validate_sound_plan`) are in your tool list. If they are, the server is connected: say nothing about it and go to step 1.
 
-If they aren't, ask before you read any code. Use the host's question dialog if it has one (in Claude Code, the AskUserQuestion tool). Otherwise ask in plain text and end your turn.
-- **Question:** "Connect MCP to get sound and haptic asset references"
-- **Header:** "Vibra"
-- **Option 1, "Connect and sign in":** "Sign in to Vibra (free account). The audit picks Repository Events for each moment and checks them against Apple, Google and WCAG guidance."
-- **Option 2, "Skip, I just want the audit":** "Find the moments in the code and write the report. No Events, no picks and no standards check."
+If they aren't, ask before you read any code. **Which sounds and haptics to use comes only from the Vibra MCP server**: without it you can find the moments, but you can't recommend a single sound, haptic or sound system. Say so in the question. Use the host's question dialog if it has one (in Claude Code, the AskUserQuestion tool). Otherwise ask in plain text and end your turn.
+- **Question:** "Recommendations for which sounds and haptics to use come from the Vibra MCP server, which isn't connected. Connect it now?"
+- **Header:** "Vibra MCP"
+- **Option 1, "Connect and sign in":** "Sign in with a free Vibra Repository account. Then the audit picks a sound system and a sound, haptic or silence for each moment, with audition links, checked against Apple, Google and WCAG guidance."
+- **Option 2, "Skip, I just want the audit":** "Find the moments in the code and write the report. No sound or haptic recommendations and no standards check."
 
 **Connect:**
 1. If the host gives you a sign-in tool for `vibra` (in Claude Code, a tool named like `mcp__plugin_vibra_vibra__authenticate`), call it. It opens the sign-in page or returns its link. Show the link if it returns one.
-2. If there is no such tool, give the person the sign-in steps for their host from [When the server isn't available](#when-the-server-isnt-available).
+2. If there is no such tool, give the person the sign-in steps for their host from [When the server isn't available](#when-the-server-isnt-available), as numbered steps. In Claude Code:
+   1. Type `/mcp` and press Enter.
+   2. Choose `plugin:vibra:vibra`, then **Authenticate**.
+   3. A browser opens the **Vibra Repository** sign-in. Sign in, or create a free account.
+   4. Back in Claude Code, `/mcp` shows `plugin:vibra:vibra` as connected.
 3. Tell them to come back and say "done" once they've signed in, and end your turn.
 4. When they answer, check for the `vibra` tools again. If they're there, go to step 1. If they still aren't, say sign-in didn't finish, and ask the same question once more. If sign-in fails a second time, take the Skip path.
 
-**Skip:** follow [When the server isn't available](#when-the-server-isnt-available), without its sign-in steps. End the report with one line: "To get Events and the standards check, connect `vibra` and run the audit again."
+**Skip:** follow [When the server isn't available](#when-the-server-isnt-available), without its sign-in steps. End the report, and your message, with one line: "To get recommendations for which sounds and haptics to use, connect the Vibra MCP server (`/mcp` → `plugin:vibra:vibra` → Authenticate) and run the audit again."
 
 Ask this once per audit. If no one can answer (a headless run), take Skip and say so.
 
@@ -242,7 +246,7 @@ This is the Skip path from step 0. It's also what you do when a `vibra` call fai
    - Codex: run `codex mcp login vibra`, or `/mcp login vibra` inside a session.
    - Gemini CLI: run `/mcp auth vibra`.
    - VS Code, Grok Build (formerly Cursor) or Devin Desktop (formerly Windsurf): open the MCP server list and use the sign-in button on `vibra`. If `vibra` isn't listed, the plugin isn't installed.
-   If sign-in fails with a client registration error, say this host can't sign in to Vibra yet and point to the host table in the plugin's README.
+   If sign-in fails with a client registration error, the host may not be able to sign in to Vibra yet: point to the host table in the plugin's README. If it fails with "No MCP endpoint was found", the server address is wrong: it must be `https://www.vibra.dev/api/mcp`, with `www`.
 
 Write no `.vibra/sound-plan.json`, and recommend no Events and no decisions: without the standards check there is no plan to show. [references/rubric.json](references/rubric.json) is a copy of the rubric, for explaining the rules offline. It can't replace the check.
 

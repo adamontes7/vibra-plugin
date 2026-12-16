@@ -4,7 +4,7 @@ Add good sound and haptics to the app you are building, without leaving your cod
 
 The Vibra plugin audits your app's UX and finds the moments that matter: submits, errors, successes, toggles, deletes, payments. For each one it recommends sound, haptics, both, or **staying silent**. It checks every recommendation against Apple, Google, WCAG and the sound-design literature, and against your brand. It picks Events from the [Vibra Repository](https://vibra.dev) and asks you to approve them. Only after you approve does it install the files and the playback code.
 
-> **Status: unreleased, after 0.1.0.** The brand, audit and install skills, the subagent and the commands are built (see [the epic](https://github.com/adamontes7/Vibra-Website-V2/issues/39)). The same repo installs in Claude Code, Codex, VS Code, Grok Build (formerly Cursor), Gemini CLI and Devin Desktop (formerly Windsurf). [What works in each host](#what-works-in-each-host) says which can sign in today.
+> **Status: 0.2.0, not yet published to a public marketplace.** The brand, audit and install skills, the subagent and the commands are built (see [the epic](https://github.com/adamontes7/Vibra-Website-V2/issues/39)). The same repo installs in Claude Code, Codex, VS Code, Grok Build (formerly Cursor), Gemini CLI and Devin Desktop (formerly Windsurf). [What works in each host](#what-works-in-each-host) says which can sign in today.
 
 ## Install (Claude Code)
 
@@ -144,13 +144,12 @@ Nowhere has the audit run end to end against production with a real sign-in. Tha
 
 ### Sign-in: which hosts can connect
 
-The server signs people in through WorkOS AuthKit. AuthKit has **Client ID Metadata Documents (CIMD) on and Dynamic Client Registration (DCR) off**: its metadata advertises `client_id_metadata_document_supported: true` and has no `registration_endpoint` (Vibra-Website-V2#45 set it up that way).
+The server signs people in through the Vibra Repository's own WorkOS AuthKit, separate from Vibra Product's (no Product organizations; the sign-in screens carry the Repository's branding). AuthKit has **Client ID Metadata Documents (CIMD) and Dynamic Client Registration (DCR) both on** (owner decision, 2026-12-16), so hosts either fetch Claude-style client metadata or register themselves.
 
-- **Can sign in:** Claude Code, Codex and VS Code all do CIMD.
-- **Can't:** Gemini CLI has no CIMD (google-gemini/gemini-cli#25724, closed as "no immediate plans") and gives up without a registration endpoint or a client ID.
-- **Probably can't:** Grok Build and Devin Desktop document DCR or a hand-entered client ID, and neither mentions CIMD.
+- **Can sign in:** Claude Code, Codex and VS Code (CIMD), and hosts that register with DCR.
+- **Not yet checked end to end with DCR:** Gemini CLI (it has no CIMD, google-gemini/gemini-cli#25724), Grok Build and Devin Desktop, which document DCR or a hand-entered client ID.
 
-**Decision (proposed default, owner to confirm):** turn on DCR in AuthKit (WorkOS dashboard → Connect → Configuration) next to CIMD, so these three hosts register themselves. This reverses #45's "leave DCR off", so the owner decides. Nothing in this repo changes AuthKit.
+Nothing in this repo changes AuthKit.
 
 The other way is a static OAuth client in WorkOS for each host, with its client ID published here (Gemini `oauth.clientId`, Devin `oauthClientId`, Grok Build `auth.CLIENT_ID`). It's harder: Gemini CLI's redirect uses a random localhost port.
 
