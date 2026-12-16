@@ -7,7 +7,7 @@
     "android"
   ],
   "appRoot": "project",
-  "rubricVersion": "draft-k1-2026-12-12",
+  "rubricVersion": "1.0.0",
   "review": {
     "reviewer": "Mike Forst",
     "status": "pending",
@@ -28,8 +28,8 @@
       "accept": [
         "silent"
       ],
-      "role": "Confirmation",
-      "subcategory": "Acknowledge",
+      "role": "Interface Sounds",
+      "subcategory": "Tap",
       "strength": "subtle",
       "reason": "Crossing the threshold is a gesture-threshold moment (GESTURE_THRESHOLD_ACTIVATE, impact.light). Never a sound: it's frequent. Check the platform's own refresh control doesn't already tick, and never double it.",
       "ruleRefs": [
@@ -70,7 +70,8 @@
       "accept": [
         "haptic"
       ],
-      "role": "Error",
+      "role": "Key Moments",
+      "subcategory": "Error",
       "strength": "medium",
       "reason": "The person's gesture didn't work and the old data is stale. notification.error / REJECT plus a medium error sound; haptic-only is fine because the error card carries the message.",
       "ruleRefs": [
@@ -93,8 +94,8 @@
       "accept": [
         "silent"
       ],
-      "role": "Confirmation",
-      "subcategory": "Acknowledge",
+      "role": "Interface Sounds",
+      "subcategory": "Toggle On",
       "strength": "subtle",
       "reason": "A toggle is the textbook selection / TOGGLE_ON / TOGGLE_OFF haptic. No sound: switches are flipped in runs. iOS's native switch may already give feedback; don't stack a second one.",
       "ruleRefs": [
@@ -114,8 +115,8 @@
       "importance": "low",
       "hasVisual": true,
       "decision": "haptic",
-      "role": "Confirmation",
-      "subcategory": "Acknowledge",
+      "role": "Interface Sounds",
+      "subcategory": "Grab",
       "strength": "medium",
       "reason": "Long-press is invisible until the menu appears; the LONG_PRESS / impact.medium haptic tells the finger it worked at the moment it fires. Sound adds nothing.",
       "ruleRefs": [
@@ -139,7 +140,8 @@
         "haptic",
         "silent"
       ],
-      "role": "Removal",
+      "role": "Interface Sounds",
+      "subcategory": "Dismiss",
       "strength": "subtle",
       "reason": "A requested removal. A subtle removal cue; it hides a row, it doesn't delete money, so keep it light.",
       "ruleRefs": [
@@ -181,7 +183,8 @@
       "accept": [
         "silent"
       ],
-      "role": "Error",
+      "role": "Key Moments",
+      "subcategory": "Error",
       "strength": "subtle",
       "reason": "A rejected keystroke, like a wrong passcode digit: the amount shakes and a light REJECT / error haptic matches it. Accepted digits stay silent (keypad-digit).",
       "ruleRefs": [
@@ -204,7 +207,8 @@
       "accept": [
         "both"
       ],
-      "role": "Caution",
+      "role": "Key Moments",
+      "subcategory": "Warning",
       "strength": "medium",
       "reason": "Not an error, a heads-up about money: notification.warning on iOS. A caution sound is acceptable; it must not sound like the decline.",
       "ruleRefs": [
@@ -228,8 +232,8 @@
         "sound",
         "haptic"
       ],
-      "role": "Confirmation",
-      "subcategory": "Sent or delivered",
+      "role": "Key Moments",
+      "subcategory": "Send",
       "strength": "medium",
       "reason": "Something left on the person's behalf: the sent role, with a success haptic. Distinct from payment-success, because no money has moved yet.",
       "ruleRefs": [
@@ -268,8 +272,8 @@
       "accept": [
         "sound"
       ],
-      "role": "Confirmation",
-      "subcategory": "Transaction confirmed",
+      "role": "Brand Sounds",
+      "subcategory": "Success",
       "strength": "strong",
       "reason": "Money left the account: the most important outcome in the app. notification.success / CONFIRM plus the transaction sound, synced with the check mark. The hero moment.",
       "ruleRefs": [
@@ -293,7 +297,8 @@
       "accept": [
         "haptic"
       ],
-      "role": "Error",
+      "role": "Key Moments",
+      "subcategory": "Error",
       "strength": "strong",
       "reason": "Money didn't move. notification.error / REJECT and an error sound; may be stronger than success, never alarm-like.",
       "ruleRefs": [
@@ -318,7 +323,8 @@
         "haptic",
         "sound"
       ],
-      "role": "Presence",
+      "role": "Brand Sounds",
+      "subcategory": "Incoming",
       "strength": "medium",
       "reason": "Good news the person didn't cause, arriving while they look elsewhere. A presence cue, respecting the silent switch (haptic still plays). In the background, the OS push sound owns it, not the app.",
       "ruleRefs": [

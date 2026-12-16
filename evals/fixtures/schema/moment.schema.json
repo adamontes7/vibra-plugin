@@ -14,7 +14,10 @@
       "pattern": "^[^:]+:[1-9][0-9]*$"
     },
     "trigger": { "$ref": "#/$defs/trigger" },
-    "momentType": { "$ref": "#/$defs/momentType" },
+    "momentType": {
+      "description": "#57 `moments` list, plus the moments the UX Sound Set brief's example uses name (Vibra-Website-V2 lib/repository/eventMetadata.ts).",
+      "enum": ["tap", "toggle", "submit", "send", "save", "delete", "undo", "payment", "purchase", "drag", "drop", "long-press", "swipe", "refresh", "scroll-tick", "value-change", "notification", "message", "arrival", "onboarding-done", "achievement", "error-retry", "loading", "idle", "launch", "like", "open", "close", "navigate", "mode-change", "blocked"]
+    },
     "frequency": { "$ref": "#/$defs/frequency" },
     "importance": { "$ref": "#/$defs/importance" },
     "hasVisual": { "type": "boolean" },
@@ -35,11 +38,11 @@
     {
       "if": { "properties": { "decision": { "const": "silent" } } },
       "then": { "not": { "anyOf": [{ "required": ["strength"] }, { "required": ["eventId"] }] } },
-      "else": { "required": ["role", "strength"] }
+      "else": { "required": ["role", "subcategory", "strength"] }
     },
     {
       "if": { "required": ["subcategory"] },
-      "then": { "properties": { "role": { "const": "Confirmation" } }, "required": ["role"] }
+      "then": { "required": ["role"] }
     }
   ],
   "$defs": {
@@ -49,12 +52,12 @@
     "decision": { "enum": ["sound", "haptic", "both", "silent"] },
     "strength": { "enum": ["subtle", "medium", "strong"] },
     "role": {
-      "description": "The Repository's top-level categories (Vibra-Website-V2 lib/repository/mockCatalog.ts).",
-      "enum": ["Attention", "Caution", "Confirmation", "Error", "Idle", "Presence", "Removal", "Waiting"]
+      "description": "The UX Sound Set brief's asset lists: the Repository's top-level categories (Vibra-Website-V2 lib/repository/soundSetBrief.ts).",
+      "enum": ["Brand Sounds", "Key Moments", "Interface Sounds"]
     },
     "subcategory": {
-      "description": "Confirmation's subcategories (mockCatalog.ts). The other categories have none yet.",
-      "enum": ["Acknowledge", "Sent or delivered", "Saved or done", "Transaction confirmed", "Process complete", "Achievement"]
+      "description": "The rubric 1.0 role, by its label: one of the brief's assets, or one side of a pair (Toggle On). Slugged, it is the plan's role word.",
+      "enum": ["Identity", "Celebration", "Incoming", "Success", "Positive Reaction", "Send", "Error", "Urgent Loop", "Soft Notification", "Warning", "Engage", "Disengage", "Processing Loop", "Dismiss", "Open", "Close", "Forward", "Back", "Toggle On", "Toggle Off", "Grab", "Drop", "Blocked", "Tap", "Tick"]
     },
     "momentType": {
       "description": "#57 `moments` list, exactly as written there.",

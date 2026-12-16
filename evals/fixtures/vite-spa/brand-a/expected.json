@@ -2,10 +2,24 @@
   "$schema": "../../schema/brand-expected.schema.json",
   "brand": "Nightshift (deep-focus pro tool)",
   "brief": "BRAND.md",
-  "descriptorPool": ["Spacious", "Deep", "Swoopy", "Calm", "Grounded", "Soft"],
-  "soundSystem": "deep-dive",
-  "alsoAcceptable": ["zen-master"],
-  "mustNotPick": ["lightweight", "space-man"],
-  "heroCandidates": ["onboarding-complete"],
-  "why": "Immersive, low-key, expansive, long sweeping glides, no high-pitched sounds: Spacious, Deep, Swoopy. Zen master is a tolerable second (calm, low); anything bright or chirpy breaks the brief."
+  "descriptorPool": [
+    "Warm",
+    "Mellow",
+    "Vintage",
+    "Calm",
+    "Grounded",
+    "Soft"
+  ],
+  "soundSystem": "warm-analog-lo-fi",
+  "alsoAcceptable": [
+    "organic-natural"
+  ],
+  "mustNotPick": [
+    "casual-bubbly",
+    "futuristic-sci-fi"
+  ],
+  "heroCandidates": [
+    "onboarding-complete"
+  ],
+  "why": "Immersive, low-key, rich, no high-pitched sounds: Warm Analog / Lo-fi (Warm, Vintage, Mellow), the late-night radio host. Organic / Natural is a tolerable second (calm, low); anything bright, bubbly or glitchy breaks the brief."
 }

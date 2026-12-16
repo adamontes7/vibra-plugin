@@ -19,7 +19,9 @@ Moments are **outcomes, state changes and things that need attention** (R-EARN-0
 - a drag picked up and dropped;
 - a long-press that opens something;
 - pull-to-refresh starting, and failing;
-- onboarding finished, a streak or milestone, the list cleared.
+- onboarding finished, a streak or milestone, the list cleared;
+- a mode or session starting and stopping (recording, mic, going live);
+- a like or favorite, and a blocked action (a disabled button pressed, a locked item).
 
 ## Never moments: list these under "Leave silent"
 
@@ -29,15 +31,25 @@ These go straight into the report's **Leave silent** list with the reason. Don't
 |---|---|---|
 | Keystrokes in text fields | `onChange` on `<input>`, `TextInput onChangeText`, `TextField` bindings | The system keyboard already gives feedback (R-EARN-05) |
 | Scrolling and list motion | `onScroll`, `ScrollView`, `FlatList`, `List`, `LazyColumn` | Constant motion with nothing to announce (R-EARN-05) |
-| Route changes and nav links | `<Link>`, `NavLink`, `router.push` for plain navigation, tab bars, `TabView` | The new screen is the feedback (R-EARN-05) |
-| Tab, segment and filter switches | `Tabs`, `SegmentedControl`, filter pills, `Picker(.segmented)` | Frequent, reversible view changes (R-EARN-05) |
 | Hover and focus | `onMouseEnter`, `:hover`, `onFocus` | No outcome (R-EARN-05) |
-| Dismiss, cancel and close | dialog Cancel, sheet dismiss, banner close or auto-hide, swipe-to-dismiss | Backing out is not an outcome (R-EARN-05) |
+| Cancel | a dialog's Cancel, backing out of a flow | Backing out is not an outcome (R-EARN-05) |
 | Page and data loads | `useEffect` fetch on mount, `loading.tsx`, skeletons, `.task {}` | Every visit (R-EARN-05, R-GESTURE-04) |
 | Native keyboards and wheels | the system keyboard, `DatePicker(.wheel)`, `UIPickerView` wheels, time pickers | The platform already plays its own ticks (R-SEMANTIC-07, R-EARN-05) |
-| Opening a screen or sheet | a button that only presents a sheet, modal or screen | The new view is the feedback (R-EARN-05) |
 
-**Switches, steppers, sliders and value pickers are moments**, native or custom. Send them with role `toggle` (switches) or `selection` (steppers, sliders, value pickers), and the server decides between the platform haptic and silence (R-SEMANTIC-07). A segmented control that switches views is a tab switch: it stays in Leave silent.
+## Interface moments: silent unless the brand turns interface sounds on
+
+The brief's interface sounds are Tap, Tick, Toggle On and Off, Open and Close, and Forward and Back. They are the quietest, most neutral sounds in a set, and they stay off unless `.vibra/brand.md` says `Interface sounds: on` (R-EARN-05).
+
+| Place | Typical code | Interface sounds off (the default) | Interface sounds on |
+|---|---|---|---|
+| Route changes and nav links | `<Link>`, `NavLink`, `router.push` for plain navigation, `router.back()`, stack push and pop | Leave silent: the new screen is the feedback | `forward` (deeper) or `back` (returning) |
+| Tab, segment and filter switches | `Tabs`, `SegmentedControl`, filter pills, `Picker(.segmented)` | Leave silent: frequent, reversible view changes | `forward`, subtle, only for a real change of place; a filter stays silent |
+| Opening and closing a layer | a button that only presents a sheet, modal, menu or tooltip; sheet dismiss, banner close, swipe-to-dismiss a sheet | Leave silent: the new view is the feedback | `open` and `close` |
+| Switches | `Switch`, `Toggle`, `onCheckedChange` | Send as `toggle-on` / `toggle-off`: the platform toggle haptic, or nothing | the same roles: a subtle sound with the haptic |
+| Steppers, sliders, value pickers | `Stepper`, `Slider`, custom pickers | Send as `tick`: the platform selection haptic, or nothing | `tick`: a subtle sound, with the platform haptic |
+| Plain presses | a button with no outcome of its own, a key on a custom keypad | Send as `tap` only if the press itself matters (a custom keypad); else not a moment | `tap`: a subtle sound |
+
+Switches, steppers, sliders and value pickers are moments either way, native or custom: the server decides between the platform haptic, silence and (with interface sounds on) a subtle sound (R-SEMANTIC-07). A segmented control that switches views is a tab switch.
 
 A **running state** (a spinner, a "processing" screen, a sync badge, a setup wait) is a real moment. Send it with `frequency: "continuous"` and `momentType: "loading"` (or `idle`), however rarely the screen appears. The server leaves continuous moments silent and gives the reason. The outcome the wait ends in (the payment going through, setup done) is its own moment.
 
@@ -50,16 +62,19 @@ A **running state** (a spinner, a "processing" screen, a sync badge, a setup wai
 | `toast(`, `toast.success(`, `toast.error(`, `sonner`, `react-hot-toast`, `useToast()` | the outcome the toast announces. The toast is the visual, so `hasVisual: true` |
 | Inline errors: `setError(`, `formState.errors`, `zod` `safeParse` failing, `aria-invalid`, `role="alert"` | validation error. The inline message is the visual |
 | `ErrorBoundary`, `componentDidCatch`, `error.tsx`, `global-error.tsx`, `resetErrorBoundary`, `reset()` | crash fallback (`error-retry`, system), and recovery after Retry |
-| `Switch`, `Checkbox`, `onCheckedChange`, `<input type="checkbox">` | toggle: a checkbox that completes an item is `toggle` with the item's outcome role |
+| `Switch`, `Checkbox`, `onCheckedChange`, `<input type="checkbox">` | toggle: a checkbox that completes an item is the item's outcome (`success`), not a toggle |
 | `AlertDialog`, `confirm(`, "Are you sure", destructive buttons | delete confirm: the confirmed delete is the moment, the dialog opening is a `tap` |
 | Undo: `toast(..., { action: { label: "Undo" } })`, `restore`, `undo` | undo |
 | Stripe and payments: `stripe.confirmPayment`, `redirectToCheckout`, `/success` pages, `payment_intent.status`, `declined` | payment: success, declined, processing (`loading`) |
 | `navigator.clipboard.writeText` | copy: usually a plain `tap` with a "Copied" label |
-| `@dnd-kit` `onDragStart` / `onDragEnd` / `onDragCancel`, `react-beautiful-dnd`, HTML5 `draggable` | drag start, drop, cancel. `onDragOver` ticks are never moments |
+| `@dnd-kit` `onDragStart` / `onDragEnd` / `onDragCancel`, `react-beautiful-dnd`, HTML5 `draggable` | drag start (`grab`), drop (`drop`), cancel. `onDragOver` ticks are never moments |
 | WebSocket / SSE / polling / `useSWR` refresh / Supabase `on('postgres_changes')` / Pusher / Liveblocks | arrival: something the person didn't start |
 | `Notification(`, in-app banners | notification, arrival |
 | Wizard last step, `onboarding` state set to done, `router.push("/dashboard")` after setup | `onboarding-done` |
-| "All done", empty-after-completion states, confetti, streaks, badges | achievement, which is hero tier and rare |
+| "All done", empty-after-completion states, confetti, streaks, badges | `celebration`, which is hero tier and rare |
+| Like, heart, favorite, wishlist buttons | `positive-reaction` |
+| Recording, mic, "go live", connect and disconnect | `engage` and `disengage` |
+| A disabled button's click handler, a paywall or lock check that refuses | `blocked` |
 
 **Existing feedback:** `new Audio(`, `AudioContext`, `howler`, `use-sound`, `navigator.vibrate(`. Report it in the summary, and note where it breaks a rule.
 
@@ -87,7 +102,7 @@ A **running state** (a spinner, a "processing" screen, a sync badge, a setup wai
 | `.onDelete`, `.swipeActions`, `role: .destructive` | delete |
 | `Toggle`, `Stepper`, `Picker`, `DatePicker` | toggle and `value-change`. System controls play their own feedback |
 | `.alert(`, `.confirmationDialog(` | confirm open (`tap`) and the confirmed action |
-| `.sheet(isPresented:)` driven by a success flag, `withAnimation` on a completion | achievement, process complete |
+| `.sheet(isPresented:)` driven by a success flag, `withAnimation` on a completion | `celebration` (rare milestones) or `success` (a job finished) |
 | `.refreshable` | refresh |
 | `.onMove`, `.draggable`, `.dropDestination` | drag and drop |
 | `UNUserNotificationCenter`, in-app banners | arrival |
@@ -120,7 +135,7 @@ A **running state** (a spinner, a "processing" screen, a sync badge, a setup wai
 | `frequency` | `continuous`: runs rather than fires (spinner, loop). `frequent`: many times a session (checking items, keypad, refresh). `occasional`: a few times a session (send, save settings, invite). `rare`: once a session or less (payment, onboarding done, account deleted, streak) |
 | `importance` | `high`: money, data loss, a blocking error, or something the person must notice now. `medium`: an outcome the person should notice. `low`: a cosmetic or reversible change |
 | `hasVisual` | `true` only when the code at or near the line changes the screen for this moment (toast, inline error, state change, new screen). `false` if nothing visible happens. The server then leaves it silent (R-CHANNEL-01), and the report says to add a visual first |
-| `momentType` | one of: tap, toggle, submit, send, save, delete, undo, payment, purchase, drag, drop, long-press, swipe, refresh, scroll-tick, value-change, notification, message, arrival, onboarding-done, achievement, error-retry, loading, idle |
-| `role` | one role-map name: attention, caution, confirmation, acknowledge, sent-or-delivered, saved-or-done, transaction-confirmed, process-complete, achievement, error, idle, presence, removal, waiting, selection, toggle. Use `null` when the moment says nothing |
+| `momentType` | one of: tap, toggle, submit, send, save, delete, undo, payment, purchase, drag, drop, long-press, swipe, refresh, scroll-tick, value-change, notification, message, arrival, onboarding-done, achievement, error-retry, loading, idle, launch, like, open, close, navigate, mode-change, blocked |
+| `role` | one of the brief's roles (the table in SKILL.md step 4): identity, celebration, incoming, success, positive-reaction, send, error, urgent-loop, soft-notification, warning, engage, disengage, processing-loop, dismiss, open, close, forward, back, toggle-on, toggle-off, grab, drop, blocked, tap, tick. Use `null` when the moment says nothing |
 
 Two moments that are the same interaction (the same `momentType` and `role`) will share one Event (R-CONSISTENT-08). Give them the same classification unless they really differ.

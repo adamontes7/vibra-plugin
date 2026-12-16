@@ -2,10 +2,24 @@
   "$schema": "../../schema/brand-expected.schema.json",
   "brand": "Meridian Private (discreet private bank)",
   "brief": "BRAND.md",
-  "descriptorPool": ["Deep", "Spacious", "Grounded", "Calm", "Soft"],
-  "soundSystem": "deep-dive",
-  "alsoAcceptable": ["zen-master"],
-  "mustNotPick": ["lightweight", "space-man"],
-  "heroCandidates": ["payment-success"],
-  "why": "Weighty, deliberate, spacious, damped motion: Deep and Spacious lead. Zen master (Calm, Soft, Grounded) also fits 'discreet'. Anything playful or bright is ruled out by the brief."
+  "descriptorPool": [
+    "Warm",
+    "Mellow",
+    "Vintage",
+    "Calm",
+    "Grounded",
+    "Soft"
+  ],
+  "soundSystem": "warm-analog-lo-fi",
+  "alsoAcceptable": [
+    "organic-natural"
+  ],
+  "mustNotPick": [
+    "casual-bubbly",
+    "futuristic-sci-fi"
+  ],
+  "heroCandidates": [
+    "payment-success"
+  ],
+  "why": "Weighty, deliberate, discreet, damped motion: Warm Analog / Lo-fi (Warm, Vintage, Mellow) leads, Organic / Natural (Organic, Grounded, Calm) also fits 'discreet'. Anything playful, bubbly or sci-fi is ruled out by the brief."
 }

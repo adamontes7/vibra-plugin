@@ -115,16 +115,23 @@
         "title": { "type": "string", "minLength": 1 },
         "url": { "type": ["string", "null"], "format": "uri" },
         "verification": { "enum": ["verified", "record-only", "unverified"] },
-        "via": { "enum": ["browser", "fetch", "pdf", "catalog"] },
+        "via": { "enum": ["browser", "fetch", "pdf", "catalog", "document"] },
         "checked": { "type": "string", "format": "date" },
         "quote": { "type": "string", "minLength": 1 },
         "note": { "type": "string" }
       },
       "if": { "properties": { "verification": { "const": "verified" } } },
-      "then": {
-        "required": ["quote", "via"],
-        "properties": { "url": { "type": "string" } }
-      }
+      "then": { "required": ["quote", "via"] },
+      "allOf": [
+        {
+          "description": "A verified web source has its URL; a shared document (via document) may have none.",
+          "if": {
+            "properties": { "verification": { "const": "verified" }, "via": { "not": { "const": "document" } } },
+            "required": ["verification"]
+          },
+          "then": { "properties": { "url": { "type": "string" } } }
+        }
+      ]
     },
     "role": {
       "type": "object",
@@ -134,7 +141,10 @@
         "label",
         "category",
         "subcategory",
+        "event",
         "catalog",
+        "interface",
+        "aliases",
         "valence",
         "tier",
         "apple",
@@ -147,9 +157,23 @@
         "label": { "type": "string", "minLength": 1 },
         "category": { "type": ["string", "null"] },
         "subcategory": { "type": ["string", "null"] },
+        "event": {
+          "description": "The Event slug this role takes in every sound system: the asset, or one side of a pair (toggle-on).",
+          "type": ["string", "null"]
+        },
         "catalog": {
           "description": "true when the role is a Repository category or subcategory with Events; false for a platform-haptic-only role.",
           "type": "boolean"
+        },
+        "interface": {
+          "description": "An interface sound (Tier 3): silent, or the platform haptic alone, unless the plan opts into interface sounds.",
+          "type": "boolean"
+        },
+        "aliases": {
+          "description": "Older role words that still resolve to this role, so plans written before 1.0.0 validate.",
+          "type": "array",
+          "items": { "type": "string", "pattern": "^[a-z]+(-[a-z]+)*$" },
+          "uniqueItems": true
         },
         "valence": { "enum": ["positive", "neutral", "negative"] },
         "tier": { "enum": ["everyday", "notification", "hero"] },

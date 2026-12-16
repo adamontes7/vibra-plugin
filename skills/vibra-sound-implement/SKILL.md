@@ -68,6 +68,7 @@ Ask the step 2 question in the same message as any overwrite question from step 
    - **No membership, or a sign-in or permission error:** stop. Show the server's message as it is: it names the membership, the price and where to join (https://vibra.dev/membership). Nothing has been written, so nothing is half-installed. Say that running this again after joining picks up from here.
    - Anything in `unavailable` or `unknownEventIds`: stop and list it. A moment without its file can't play.
    - Every path in the guide's `downloads` must have a file in the answer.
+   - **One Event can have several files per platform.** Following the UX Sound Set brief, Tap and Tick come with four round-robin takes (`variant` 1-4; files after the first end in `_02`, `_03`, `_04`), and the loop assets (Urgent Loop, Processing Loop) come with an ending (`part: "end"`, a file ending in `_end`). Install every file the answer gives. The kit plays variant 1 and the main part for now, so the others sit beside it unused; that is expected, not a missing wire. Desktop and web files are WAV, phone files are the platform's own formats (with `.ahap` or haptic JSON beside them).
 3. Save the answer's structured content to a temporary file **outside the project** (the links are signed and never go in the repo). Then fetch and check every file, the Event files and the kit, with the script in this skill's folder:
 
 ```bash
@@ -146,7 +147,7 @@ End with this summary:
 2. **Files added** and **files changed**: two lists of paths.
 3. **How to hear each moment:** one line per wired moment saying what to do in the app ("Sign up with an empty email on /signup: plays Hum 4").
 4. **Checks:** what ran and the result, and anything that was already broken.
-5. **Notes:** the license placeholder (if it is one), the guide's `notes` (platform caveats), unverified files, the `should` findings, and anything skipped with its reason.
+5. **Notes:** whether the plan has interface sounds on (`"interfaceSounds": true`; off or missing means taps, toggles and navigation were left silent on purpose), the license placeholder (if it is one), the guide's `notes` (platform caveats), unverified files, the `should` findings, and anything skipped with its reason.
 6. **How to undo:** `git restore <the changed files>`, and delete the added files (list both), or delete the branch if you made one. Then set the plan's `status` back to `approved`.
 
 Don't commit.

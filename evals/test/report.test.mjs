@@ -41,10 +41,10 @@ test("writes a report and a JSON summary, and estimates from it", () => {
   const a = mkdtempSync(join(tmpdir(), "cell-a-"));
   const b = mkdtempSync(join(tmpdir(), "cell-b-"));
   const meta = { runId: "test-run", pluginCommit: "abc1234", mcpUrl: "http://localhost:3055/api/mcp", platform: "linux", started: "2026-12-12T00:00:00Z", hosts: { claude: "2.1.220" }, model: null, matrix: { fixtures: ["nextjs-app"], brands: ["brand-a", "brand-b"], hosts: ["claude"], reps: 1, stages: ["audit", "implement"] }, bar: matrix.bar };
-  const r = writeReport({ meta, results: [fakeResult("brand-a", "zen-master", a), fakeResult("brand-b", "lightweight", b)], expectedDir: fixtures, reportsDir: out, matrix });
+  const r = writeReport({ meta, results: [fakeResult("brand-a", "organic-natural", a), fakeResult("brand-b", "casual-bubbly", b)], expectedDir: fixtures, reportsDir: out, matrix });
   const md = readFileSync(r.md, "utf8");
   assert.match(md, /\| nextjs-app \| claude \| 2 \| 1\.00 ±0\.00 \| 1\.00 ±0\.00 \| 1\.00 ±0\.00 \| 0 max \| 1\/2 \| 2\/2 \| \$5\.50 \| 10\.0 min \| \*\*pass\*\* \|/);
-  assert.match(md, /zen-master \(expected\) \| lightweight \(expected\) \| yes \| 1\.00/);
+  assert.match(md, /organic-natural \(expected\) \| casual-bubbly \(expected\) \| yes \| 1\.00/);
   assert.deepEqual(r.verdicts, [{ fixture: "nextjs-app", host: "claude", pass: true }]);
 
   const e = estimate([{ fixture: "nextjs-app", host: "claude" }, { fixture: "vite-spa", host: "claude" }, { fixture: "vite-spa", host: "codex" }], out, matrix);

@@ -258,7 +258,7 @@ Ask your agent what your app should sound like, or to match its sounds to your b
 
 1. reads the brand from your repo (brand and style docs, README, marketing copy, design tokens, app name) and quotes where each fact came from;
 2. asks you at most five short questions, one at a time, each with a suggested default you can just accept;
-3. writes `.vibra/brand.md`: three descriptors in the sound-system vocabulary (such as **Calm · Soft · Grounded**), the closest Repository sound system, a brand → sound map, hero-moment candidates, and do's and don'ts.
+3. writes `.vibra/brand.md`: three descriptors in the sound-system vocabulary (such as **Organic · Grounded · Calm**), the closest Repository sound system (Minimal or one of the UX Sound Set brief's style directions), whether interface sounds are on, a brand → sound map, hero-moment candidates, and do's and don'ts.
 
 With no brand material in the repo it still finishes, on defaults, and says so. Running it again updates the file in place and shows the diff. The method and its sources (Kantar, Material Design 2's sound hierarchy, *The Sonic Boom*) are in [`skills/vibra-brand-sound/references/brand-to-sound.md`](skills/vibra-brand-sound/references/brand-to-sound.md). The profile's format is the brand template from the standards rubric (Vibra-Website-V2#41), copied into the skill's `assets/`.
 

@@ -1,6 +1,6 @@
 <!--
   Copied unchanged from adamontes7/Vibra-Website-V2 lib/mcp/standards/brand.template.md
-  (main at 2ff5173). Keep the two in step.
+  (PR #76, website/sound-set-brief). Keep the two in step.
 
   Vibra brand sound profile template (#41). The brand skill (#47) fills this in
   and saves it to .vibra/brand.md in the person's repo. Keep every heading.
@@ -14,16 +14,22 @@
 
 # Brand sound profile: [App name]
 
-Rubric version: [0.1.0]
+Rubric version: [1.0.0]
 Written: [YYYY-MM-DD]
 
 ## Descriptors
 
-Three words, the same shape as a sound system's (for example Spacious · Deep · Swoopy).
+Three words, the same shape as a sound system's (for example Organic · Grounded · Calm).
 
 **[Word] · [Word] · [Word]**
 
 Closest Repository sound system: [sound system name] ([its three descriptors]), because [one sentence].
+
+## Interface sounds
+
+Interface sounds: [off / on]
+
+Off (the default): plain taps, ticks, toggles, a layer opening and closing, and going forward and back stay silent, or take the platform haptic alone. On: they play their sound from the sound system at subtle strength. Turn them on only when the brand wants a tactile, audible interface (a game, a creative tool, a playful consumer app), because [one sentence, with its source].
 
 ## Brand to sound
 

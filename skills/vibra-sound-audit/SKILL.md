@@ -3,7 +3,7 @@ name: vibra-sound-audit
 description: Use when the person wants to add sounds, sound effects, audio feedback, UI sounds or haptics (vibration, taptic feedback) to an app and has no approved Vibra sound plan yet; asks where sound or haptics belong; wants the app to feel nicer, more polished, tactile or satisfying; or asks to audit, review or check the UX feedback, sound or haptics of a web, React, Next.js, Vite, Expo, React Native, SwiftUI, UIKit or Android app. This is the starting point for any new sound or haptics work.
 license: MIT
 metadata:
-  rubric-version: "0.1.0"
+  rubric-version: "1.0.0"
   rubric: "adamontes7/Vibra-Website-V2 lib/mcp/standards/rubric.json"
 ---
 
@@ -63,7 +63,9 @@ Platforms are only `ios`, `android` and `web`. A Mac target goes in the caveats,
 
 ### 2. Brand
 
-If `.vibra/brand.md` is missing, run the `vibra-brand-sound` skill first and come back. Then take its three descriptors from the `## Descriptors` line, for example **Calm · Soft · Grounded**. If the person refuses a profile, use **Calm · Soft · Airy** and say the brand is a default.
+If `.vibra/brand.md` is missing, run the `vibra-brand-sound` skill first and come back. Then take its three descriptors from the `## Descriptors` line, for example **Organic · Grounded · Calm**. If the person refuses a profile, use **Pure · Sleek · Soft** (the Minimal sound system's words) and say the brand is a default.
+
+Also read the profile's `Interface sounds: on` or `off` line. Missing means **off**. It decides whether the brief's interface sounds play: taps, ticks, toggles, a layer opening and closing, and going forward and back.
 
 ### 3. Inventory
 
@@ -71,15 +73,18 @@ Sweep the code for moments with [references/moment-patterns.md](references/momen
 
 **First, check for the `sound-auditor` subagent.** The sweep is the step that reads the most code, so it runs in the subagent when the host has one. Asking for this audit is asking for that subagent: you don't need a separate request to use it. Files you already opened for the brand don't change this.
 - **Claude Code:** if `vibra:sound-auditor` is in your list of available agents, call it now with the Agent tool (`Task` in some versions), `subagent_type: "vibra:sound-auditor"`.
-- **Codex:** if a custom agent named `sound-auditor` is installed, ask for it explicitly, because Codex spawns subagents only when asked: "Spawn the sound-auditor agent on <repo root>, stack <stack>, platforms <platforms>, patterns file <path>, and wait for its JSON."
-- Give it the repo root, the stack and platforms, and the absolute path of [references/moment-patterns.md](references/moment-patterns.md). It returns one JSON object: `moments` in the step 4 shape, `leaveSilent` and `existingFeedback`. That is your inventory. Open a `location` only to check a classification you doubt, then go on to step 4.
+- **Codex:** if a custom agent named `sound-auditor` is installed, ask for it explicitly, because Codex spawns subagents only when asked: "Spawn the sound-auditor agent on <repo root>, stack <stack>, platforms <platforms>, interface sounds <on|off>, patterns file <path>, and wait for its JSON."
+- Give it the repo root, the stack and platforms, whether interface sounds are on (from step 2), and the absolute path of [references/moment-patterns.md](references/moment-patterns.md). It returns one JSON object: `moments` in the step 4 shape, `leaveSilent` and `existingFeedback`. That is your inventory. Open a `location` only to check a classification you doubt, then go on to step 4.
 
 **Sweep inline** when there is no such agent, or when it returns no valid JSON:
 - Read every screen, form, list, dialog, payment flow, error boundary and data hook. Grep for each pattern in the stack's table, then open each hit.
 
 Either way:
-- Some places are never moments: keystrokes, scrolling (scroll wheels and wheel pickers included), route changes, tab, segment and filter switches, hover, dismiss and cancel, and page loads. Put each one straight into the **Leave silent** list with its reason, and don't send it to the server.
-- Switches, steppers, sliders and value pickers **are** moments, even native ones. Send them with role `toggle` or `selection`, and the server decides between the platform haptic and silence. Say in the label when the control is a system control.
+- Some places are never moments: keystrokes, scrolling (scroll wheels and wheel pickers included), hover, cancel and page loads. Put each one straight into the **Leave silent** list with its reason, and don't send it to the server.
+- Navigation and layers depend on the brand's interface sounds line:
+  - **Off (the default):** route changes, tab, segment and filter switches, and a dialog, sheet or menu opening or closing are never moments either. List them under Leave silent with the reason "Interface sounds are off".
+  - **On:** send them. A route push or page swipe deeper is `forward`, a pop or going back is `back`. A menu, modal, sheet or tooltip appearing is `open`, and it going away is `close`.
+- Switches, steppers, sliders and value pickers **are** moments, even native ones. Send a switch as `toggle-on` or `toggle-off` (one moment per direction when the code handles them apart, else `toggle-on`), and a changing value as `tick`. The server decides between the platform haptic and silence, or a subtle sound when interface sounds are on. Say in the label when the control is a system control.
 
 ### 4. Classify each moment
 
@@ -90,32 +95,39 @@ Give every real moment these fields. They are the input to `recommend_events`. W
 | `id` | kebab-case, unique (`checkout-declined`) |
 | `label` | a few plain words ("Card declined") |
 | `location` | repo-relative `file:line`. For a `user action`, the line in the view where the gesture is handled (the button action, `onCheckedChange`, `.onDelete`), not the store or model method it calls. For an `outcome`, the branch where the result arrives (`onSuccess`, the `catch`). For `system`, where the app starts it |
-| `role` | a role-map name (table below), or `null` if the moment says nothing |
-| `momentType` | tap, toggle, submit, send, save, delete, undo, payment, purchase, drag, drop, long-press, swipe, refresh, scroll-tick, value-change, notification, message, arrival, onboarding-done, achievement, error-retry, loading, idle |
+| `role` | a role from the table below, or `null` if the moment says nothing |
+| `momentType` | tap, toggle, submit, send, save, delete, undo, payment, purchase, drag, drop, long-press, swipe, refresh, scroll-tick, value-change, notification, message, arrival, onboarding-done, achievement, error-retry, loading, idle, launch, like, open, close, navigate, mode-change, blocked |
 | `trigger` | `user action`, `outcome` or `system` |
 | `frequency` | `rare`, `occasional`, `frequent` or `continuous` |
 | `importance` | `low`, `medium` or `high` |
 | `hasVisual` | `true` only if the code shows something on screen for this moment |
 
-The roles are the rubric's role map. `list_roles` gives each catalog role's one-line meaning, but `recommend_events` takes the role-map name:
+The roles are the rubric's role map: the assets of Mike Forst's UX Sound Set brief, with a pair's two sides as two roles. `list_roles` returns them as `planRoles`, with each asset's brief. Pass the role word:
 
-| Role | For |
-|---|---|
-| `error` | something failed or was refused |
-| `caution` | a warning before something risky or irreversible |
-| `attention` | something that must be noticed now (high importance only) |
-| `confirmation` | a general success |
-| `saved-or-done` | an item saved, completed or checked off |
-| `sent-or-delivered` | something handed to another person or system |
-| `transaction-confirmed` | money or a purchase went through |
-| `process-complete` | a longer job finished |
-| `achievement` | a rare celebration (hero tier: onboarding done, all done, streak) |
-| `acknowledge` | a light "got it" for a press |
-| `removal` | something deleted, hidden or cleared |
-| `presence` | someone or something arrived (a teammate's edit, an incoming payment) |
-| `waiting`, `idle` | running states (loops, sound only) |
-| `selection` | a changing value (picker, stepper, slider): platform haptic only |
-| `toggle` | a switch: platform haptic only, and only for custom switches |
+| Asset list | Role | For |
+|---|---|---|
+| Brand Sounds | `identity` | the brand's signature: app launch, splash, welcome back (hero tier, once a session at most) |
+| | `celebration` | a rare, earned win: onboarding done, all done, streak, first booking (hero tier) |
+| | `incoming` | something arrived for the person: a message, a booking, a deposit, a teammate's edit |
+| | `success` | done, and it worked: saved, synced, uploaded, payment cleared, a longer job finished |
+| Key Moments | `positive-reaction` | an expressive yes: like, heart, favorite, wishlist |
+| | `send` | something handed to another person or system: message sent, invite sent, order placed |
+| | `error` | it failed, try again: invalid input, payment declined, wrong password |
+| | `urgent-loop` | needs attention now and repeats until handled: alarm, timer done, incoming call (high importance only; loops) |
+| | `soft-notification` | a low-priority FYI: badge update, background sync done |
+| | `warning` | heads up, nothing broken yet: low balance, unsaved changes, session expiring |
+| | `engage`, `disengage` | a mode or session starts and stops: mic on and off, recording, go live, connect |
+| | `processing-loop` | working on it: loading, syncing, verifying payment (a running state; loops, sound only) |
+| Interface Sounds | `dismiss` | an expressive no: delete, archive, swipe away, remove from cart |
+| | `open`, `close` | a menu, modal, sheet or tooltip appears or goes away (interface sound) |
+| | `forward`, `back` | a screen push or pop, a page swipe, undo and redo (interface sound) |
+| | `toggle-on`, `toggle-off` | a binary switch flips (interface sound) |
+| | `grab`, `drop` | an object is picked up and placed: drag to reorder, long-press |
+| | `blocked` | that can't happen right now: a disabled button, a locked level |
+| | `tap` | a plain press acknowledged (interface sound) |
+| | `tick` | a small incremental step: picker, stepper, slider (interface sound) |
+
+**Interface sounds** are silent, or the platform haptic alone, unless the brand turns them on. Then they play at subtle strength. Older role words (`saved-or-done`, `attention`, `caution`, `acknowledge`, `selection`, `toggle`...) still resolve, but write the new words.
 
 Use the frequency and importance guides in the patterns file. Classify honestly: don't raise the importance or lower the frequency to win a sound.
 
@@ -126,7 +138,8 @@ A **running state** has `frequency: "continuous"`, however rarely the screen app
 1. Call `recommend_events` with:
    - `moments`: the step 4 fields, without `location`;
    - `brandDescriptors`: the three brand words;
-   - `platforms`.
+   - `platforms`;
+   - `interfaceSounds`: `true` only when the brand profile says `Interface sounds: on`.
 2. Build the plan in the `.vibra/sound-plan.json` shape:
 
 ```json
@@ -137,6 +150,7 @@ A **running state** has `frequency: "continuous"`, however rarely the screen app
   "platforms": ["web"],
   "brand": { "descriptors": ["Calm", "Soft", "Grounded"], "profile": ".vibra/brand.md" },
   "soundSystem": "<recommend_events soundSystem.id>",
+  "interfaceSounds": false,
   "controls": { "soundToggle": true, "hapticToggle": true },
   "moments": [
     {
@@ -171,8 +185,8 @@ The server can't check these rules. Judge each one against the code and the pick
 | R-CLEAR-10 Clear, not buzzy | Are the haptics short taps, with no long vibration for a touch? |
 | R-DISCRIM-11 Discriminable sound | Can success, error and removal be told apart by rhythm and timbre, not by loudness? Do two cues ever fire back to back? |
 | R-PLATFORM-14 Platform capability | What won't play where? For example, iPhone web has no vibration. |
-| R-PAIRS-16 Opposite states sound related | Do paired moments (add and remove, on and off, done and undone) get related cues? |
-| R-VARY-17 Frequent sounds vary slightly | Does any sound repeat often enough to grate? |
+| R-PAIRS-16 Opposite states sound related | Do paired moments (on and off, open and close, forward and back, grab and drop, engage and disengage) take both sides of the pair from the same sound system? |
+| R-VARY-17 Frequent sounds vary slightly | Does any sound repeat often enough to grate? Tap and Tick ship four round-robin variations; say whether the kit rotates them. |
 
 Also judge **brand fit**: does the sound system's character suit `.vibra/brand.md`, including its don'ts? If it doesn't, say so, and offer one of the alternative systems from `recommend_events`.
 
@@ -248,6 +262,8 @@ If `.vibra/sound-plan.json` already exists, read it first.
 | Showing picks before the check passes, as a "draft" | Validate first. The person sees only a plan that passed |
 | Choosing Events or sound systems yourself, or inventing ids | Use only `recommend_events`' picks and alternatives |
 | A sound on every tap, toggle and keystroke | Frequent moments are silent or a subtle haptic (R-EARN-05). The server decides |
+| Sounds on taps, toggles or navigation when the brand never turned interface sounds on | Interface sounds are off unless `.vibra/brand.md` says `Interface sounds: on`. Pass `interfaceSounds` from that line, never from taste |
+| The old role words (`saved-or-done`, `acknowledge`) in a new plan | They still validate, but write the brief's roles: `success`, `tap` |
 | No Leave silent list | Silence is a decision. List every silent place with its reason |
 | Approving tiers or the whole idea, not the plan | The person approves the validated plan, moment by moment if they want |
 | Marking the plan approved because the run is headless, or because the person said "use your defaults" | Leave it `validated`, ask, and say approval is pending |
