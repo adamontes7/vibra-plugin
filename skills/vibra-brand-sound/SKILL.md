@@ -28,6 +28,7 @@ Read, in this order, and stop reading a group once you have what it gives:
 | Look in | For | Typical paths |
 |---|---|---|
 | Brand and style docs | personality, audience, voice, don'ts | `BRAND.md`, `brand/`, `docs/brand*`, `STYLE*.md`, `VOICE*.md`, `docs/design*` |
+| `.vibra/business.md` | what the business is for, who uses it and where, its Never list (written by the audit's step 0; confirmed answers there are never asked again) |
 | README and marketing copy | app name, who it's for, tone | `README.md`, landing page (`app/page.tsx`, `src/pages/Home*`, `index.html`), `locales/en*.json` |
 | App name and logo | the name to put in the title | `package.json` `name`, `app.json` `expo.name`, `Info.plist` `CFBundleDisplayName`, layout `metadata.title`, `public/logo*`, `assets/icon*` |
 | Design tokens | colour, type, radius, motion | `tailwind.config.*` theme, `@theme` / `:root` variables in CSS, `tokens.json`, `theme.ts`, SwiftUI `Color` assets, Compose `Theme.kt` |
@@ -86,7 +87,7 @@ The sound systems are Minimal plus the style directions of Mike Forst's UX Sound
 | Warm Analog / Lo-fi | `warm-analog-lo-fi` | Warm · Vintage · Mellow |
 | Fantasy & Magical | `fantasy-magical` | Magical · Sparkly · Floaty |
 
-If the `vibra` MCP server is connected, call `list_sound_systems` first: its systems and their descriptors replace the two lists above. Otherwise use them as written.
+If Node.js is available, run `node <engine> sound-systems` first (the engine is `skills/vibra-sound-audit/scripts/vibra.mjs` in the plugin; in Claude Code, `${CLAUDE_PLUGIN_ROOT}/skills/vibra-sound-audit/scripts/vibra.mjs`): its systems and their descriptors replace the two lists above. The plugin's `catalog/README.md` lists the same systems with every Event and its Listen link. Otherwise use the lists as written.
 
 - Map the brand to descriptors with [references/brand-to-sound.md](references/brand-to-sound.md) (brand signals → descriptors → sound attributes). If you can't open it, map from the brand's own words; the vocabulary above still holds.
 - Pick the closest sound system: the one sharing the most descriptors, then the one whose "Fits apps like" matches the app and whose "Watch out for" the brand's don'ts don't make worse. Name it with one sentence of why.

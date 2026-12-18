@@ -1,6 +1,6 @@
 ---
 name: sound-auditor
-description: Read-only sweep of an app's codebase for sound and haptic moments, used by the vibra-sound-audit skill's inventory step. Give it the repo root, the stack and platforms, whether interface sounds are on, and the moment-patterns file; it returns only the moment list as JSON (moments, never-a-moment places, existing feedback), never file contents. Use it for the audit's inventory on any repo bigger than a few screens.
+description: Read-only sweep of an app's codebase for sound and haptic moments, used by the vibra-sound-audit skill's inventory step. Give it the repo root, the stack and platforms, whether interface sounds are on, the moment-patterns file and the business file (.vibra/business.md); it returns only the moment list as JSON (moments, never-a-moment places, existing feedback), never file contents. Use it for the audit's inventory on any repo bigger than a few screens.
 tools: Read, Grep, Glob
 model: inherit
 color: purple
@@ -30,6 +30,7 @@ For each real moment fill every field below, using the patterns file's classific
 
 - `location` is a repo-relative `file:line`. For a `user action`, the line in the view where the gesture is handled; for an `outcome`, the branch where the result arrives; for `system`, where the app starts it. Check the line number by reading the file.
 - Classify honestly. Don't raise `importance` or lower `frequency`.
+- If your hand-off names a business file (`.vibra/business.md`), Read it before you classify. Pick each `role` for what the moment means to that business, not what the code calls it, and set `importance` from it: a core value moment, or a failure that costs what the file says it costs, is `high`. Don't act on its Never list: that is the audit's job after you.
 - A running state (spinner, "Processing…", sync badge, setup wait) is a moment with `frequency: "continuous"` and `momentType: "loading"` (or `"idle"`).
 - Add `"pageLoadFollows": true` when a full page load follows the moment at once (`window.location.assign`, `location.href =`, `location.reload`, a plain form post): read past the success line to the next navigation. A client-side route change doesn't count. Add `"loss": true` when the moment ends something the person had (a plan cancelled, a downgrade, an account deleted, leaving a team, unsubscribing). Leave either field out when it is false. The patterns file's table says how to tell.
 - Switches, steppers, sliders and value pickers are moments (role `toggle-on`, `toggle-off` or `tick`), even native ones. Say "system control" in the label when it is one.

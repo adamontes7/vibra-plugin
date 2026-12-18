@@ -25,7 +25,7 @@ Moments are **outcomes, state changes and things that need attention** (R-EARN-0
 
 ## Never moments: list these under "Leave silent"
 
-These go straight into the report's **Leave silent** list with the reason. Don't send them to `recommend_events`.
+These go straight into the report's **Leave silent** list with the reason. Don't send them to the engine's `recommend`.
 
 | Place | Typical code | Reason |
 |---|---|---|
@@ -49,9 +49,9 @@ The brief's interface sounds are Tap, Tick, Toggle On and Off, Open and Close, a
 | Steppers, sliders, value pickers | `Stepper`, `Slider`, custom pickers | Send as `tick`: the platform selection haptic, or nothing | `tick`: a subtle sound, with the platform haptic |
 | Plain presses | a button with no outcome of its own, a key on a custom keypad | Send as `tap` only if the press itself matters (a custom keypad); else not a moment | `tap`: a subtle sound |
 
-Switches, steppers, sliders and value pickers are moments either way, native or custom: the server decides between the platform haptic, silence and (with interface sounds on) a subtle sound (R-SEMANTIC-07). A segmented control that switches views is a tab switch.
+Switches, steppers, sliders and value pickers are moments either way, native or custom: the engine decides between the platform haptic, silence and (with interface sounds on) a subtle sound (R-SEMANTIC-07). A segmented control that switches views is a tab switch.
 
-A **running state** (a spinner, a "processing" screen, a sync badge, a setup wait) is a real moment. Send it with `frequency: "continuous"` and `momentType: "loading"` (or `idle`), however rarely the screen appears. The server leaves continuous moments silent and gives the reason. The outcome the wait ends in (the payment going through, setup done) is its own moment.
+A **running state** (a spinner, a "processing" screen, a sync badge, a setup wait) is a real moment. Send it with `frequency: "continuous"` and `momentType: "loading"` (or `idle`), however rarely the screen appears. The engine leaves continuous moments silent and gives the reason. The outcome the wait ends in (the payment going through, setup done) is its own moment.
 
 ## React, Next.js, Vite (web)
 
@@ -136,7 +136,7 @@ A **running state** (a spinner, a "processing" screen, a sync badge, a setup wai
 | `trigger` | `user action`: the person's own gesture, felt at the moment of the gesture. `outcome`: a result that comes back (success, failure, declined). `system`: the app starts it (arrivals, crash fallback, background work) |
 | `frequency` | `continuous`: runs rather than fires (spinner, loop). `frequent`: many times a session (checking items, keypad, refresh). `occasional`: a few times a session (send, save settings, invite). `rare`: once a session or less (payment, onboarding done, account deleted, streak) |
 | `importance` | `high`: money, data loss, a blocking error, or something the person must notice now. `medium`: an outcome the person should notice. `low`: a cosmetic or reversible change |
-| `hasVisual` | `true` only when the code at or near the line changes the screen for this moment (toast, inline error, state change, new screen). `false` if nothing visible happens. The server then leaves it silent (R-CHANNEL-01), and the report says to add a visual first |
+| `hasVisual` | `true` only when the code at or near the line changes the screen for this moment (toast, inline error, state change, new screen). `false` if nothing visible happens. The engine then leaves it silent (R-CHANNEL-01), and the report says to add a visual first |
 | `momentType` | one of: tap, toggle, submit, send, save, delete, undo, payment, purchase, drag, drop, long-press, swipe, refresh, scroll-tick, value-change, notification, message, arrival, onboarding-done, achievement, error-retry, loading, idle, launch, like, open, close, navigate, mode-change, blocked |
 | `role` | one of the brief's roles (the table in SKILL.md step 4): identity, celebration, incoming, success, positive-reaction, send, error, urgent-loop, soft-notification, warning, engage, disengage, processing-loop, dismiss, open, close, forward, back, toggle-on, toggle-off, grab, drop, blocked, tap, tick. Use `null` when the moment says nothing |
 | `pageLoadFollows` | `true` when a **full page load** follows the moment at once, so the page that would play the cue is torn down: `window.location.assign(`, `window.location.href =`, `location.replace(`, `location.reload(`, a plain `<form action>` post or a server route that answers with a redirect, a native app restart. Read past the success line to the next navigation. A client-side route change (`router.push`, `<Link>`, a Next.js server action's `redirect()`, React Navigation) keeps the page alive and does **not** count. Leave the field out when false. The server leaves the moment silent: the next page is the feedback (R-SYNC-09) |

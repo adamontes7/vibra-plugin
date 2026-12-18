@@ -7,6 +7,24 @@ installs to it.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-18
+
+### Changed
+- **No MCP server.** The plugin works offline with no sign-in. `.mcp.json` and `mcp.json` are gone, and no manifest declares a server. The Repository's own recommender, standards check and install guide ship in the plugin as `skills/vibra-sound-audit/scripts/vibra.mjs`, with the catalog built in. Recommendations are the same ones the server made.
+- **The audit starts with the business.** Step 0 reads the repo, asks the person meaning questions (purpose, core value moments, who uses it and where, what failure costs, what must never happen, sensitivities), plays its understanding back for a "yes", and writes `.vibra/business.md`. Moments are classified by what they mean to that business.
+- **Business sense check.** After the engine recommends, every pick is read against `.vibra/business.md`, and any cue that breaks it is lowered to a haptic or silence, or swapped within the sound system. It never adds a cue.
+- **The report links every sound.** The key moments table gives each moment's sound (Event name and id) and its Listen link, the Event's interaction page in the Vibra Repository.
+- `vibra-sound-implement` gets the kit and wiring from the engine offline. It never downloads Event files: it gives the person a checklist of each Event's page and the path to save its file at, and installs nothing until every file is in place.
+
+### Added
+- `catalog/README.md` and `catalog/catalog.json`: every sound system and sound and haptic Event, with ids, roles, haptics and interaction links. No sound or haptic files.
+- `skills/vibra-sound-audit/assets/business.template.md`.
+- The manifests check now fails if an MCP server comes back, or if the catalog was built for another version.
+
+### Removed
+- `skills/vibra-sound-implement/scripts/fetch-verified.mjs` (signed download links are gone with the MCP server).
+- The CI job that checked the MCP server's sign-in contract.
+
 ## [0.3.0] - 2026-12-16
 
 ### Changed
