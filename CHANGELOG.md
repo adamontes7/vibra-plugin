@@ -7,6 +7,29 @@ installs to it.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-16
+
+### Changed
+- Rubric 1.1.0 (Vibra-Website-V2#83). Two new moment
+  fields the audit fills in and the server acts on:
+  - `pageLoadFollows`: a full page load right after the moment
+    (`window.location.assign`, a reload, a plain form post) would cut a cue
+    off, so the server leaves it silent and the next page is the feedback
+    (R-SYNC-09).
+  - `loss`: a moment that ends something the person had (a plan cancelled, a
+    downgrade, an account deleted, unsubscribing) is never cued as a win, and
+    any cue on it is subtle (R-STRENGTH-06).
+- `vibra-sound-audit` stops when `recommend_events` reports a tie between
+  sound systems (`tiedWith`), asks the person to audition them, and calls
+  again with `soundSystem` set to their choice.
+- `vibra-sound-audit` no longer audits on brand words nobody chose: when
+  `.vibra/brand.md` says its descriptors are defaults, it runs
+  `vibra-brand-sound` again first, which now asks the skipped personality and
+  presence questions on a re-run.
+- The brand profile gains a `Descriptors from:` line (the person, the repo or
+  defaults). The `sound-auditor` subagent and the moment patterns file teach
+  the two new fields.
+
 ## [0.2.0] - 2026-12-16
 
 ### Changed

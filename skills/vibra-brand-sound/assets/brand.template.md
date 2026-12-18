@@ -1,6 +1,6 @@
 <!--
   Copied unchanged from adamontes7/Vibra-Website-V2 lib/mcp/standards/brand.template.md
-  (PR #76, website/sound-set-brief). Keep the two in step.
+  (rubric 1.1.0, PR #83). Keep the two in step.
 
   Vibra brand sound profile template (#41). The brand skill (#47) fills this in
   and saves it to .vibra/brand.md in the person's repo. Keep every heading.
@@ -14,7 +14,7 @@
 
 # Brand sound profile: [App name]
 
-Rubric version: [1.0.0]
+Rubric version: [1.1.0]
 Written: [YYYY-MM-DD]
 
 ## Descriptors
@@ -22,6 +22,8 @@ Written: [YYYY-MM-DD]
 Three words, the same shape as a sound system's (for example Organic · Grounded · Calm).
 
 **[Word] · [Word] · [Word]**
+
+Descriptors from: [the person / the repo / defaults]
 
 Closest Repository sound system: [sound system name] ([its three descriptors]), because [one sentence].
 
