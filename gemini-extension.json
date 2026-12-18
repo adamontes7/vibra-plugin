@@ -1,11 +1,5 @@
 {
   "name": "vibra",
-  "version": "0.3.0",
-  "description": "Add good sound and haptics to the app you are building: audit the UX, get recommendations checked against Apple, Google and WCAG guidance, approve them, and install Events from the Vibra Repository.",
-  "mcpServers": {
-    "vibra": {
-      "url": "${VIBRA_MCP_URL:-https://www.vibra.dev/api/mcp}",
-      "type": "http"
-    }
-  }
+  "version": "0.4.0",
+  "description": "Add good sound and haptics to the app you are building. Asks about your business first, audits your app’s UX, recommends where sound or haptics help and where the app should stay silent, checks every pick against Apple, Google and WCAG guidance, and links each pick to its Event in the Vibra Repository. Works offline: no MCP server, no sign-in."
 }

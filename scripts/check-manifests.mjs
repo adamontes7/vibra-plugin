@@ -2,8 +2,8 @@
 // Keeps the per-host manifests in step, so one repo installs the same plugin
 // in every agent:
 //
-//   .claude-plugin/plugin.json + .mcp.json        Claude Code
-//   plugin.json + mcp.json (Agent Plugins 1.0.0)  Codex, VS Code, Grok Build
+//   .claude-plugin/plugin.json                    Claude Code
+//   plugin.json (Agent Plugins 1.0.0)             Codex, VS Code, Grok Build
 //   .cursor-plugin/plugin.json                    Grok Build (formerly Cursor)
 //   .agents/plugins/marketplace.json              Codex marketplace
 //   gemini-extension.json                         Gemini CLI
@@ -11,23 +11,18 @@
 //   node scripts/check-manifests.mjs [repo-root]
 //
 // It checks that every manifest names the plugin "vibra" at the same version,
-// that every MCP entry points at the same production URL, and that the files
-// read by hosts that don't expand variables in a URL hold a literal one.
+// that no manifest connects an MCP server (since 0.3.0 the plugin works
+// offline: the catalog and the engine ship in the repo), and that the
+// shipped catalog and engine were built for this version.
 
 import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const PLUGIN_NAME = "vibra";
-// The canonical resource (Vibra-Website-V2 #45): vibra.dev 308-redirects to
-// www, and the server's protected resource metadata names the www URL, which
-// a strict OAuth client compares with the URL it was given.
-export const PRODUCTION_URL = "https://www.vibra.dev/api/mcp";
+export const ENGINE = "skills/vibra-sound-audit/scripts/vibra.mjs";
+export const CATALOG = "catalog/catalog.json";
 const AGENT_PLUGINS_PLUGIN = "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json";
-const AGENT_PLUGINS_MCP = "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json";
-
-// ${VAR:-default}: Claude Code and Gemini CLI expand it. The default must be production.
-const OVERRIDE_RE = /^\$\{[A-Z0-9_]+:-(.+)\}$/;
 
 export function checkManifests(root) {
   const errors = [];
@@ -42,8 +37,6 @@ export function checkManifests(root) {
   const agent = read("plugin.json");
   const cursor = read(".cursor-plugin/plugin.json");
   const gemini = read("gemini-extension.json");
-  const claudeMcp = read(".mcp.json");
-  const agentMcp = read("mcp.json");
   const claudeMarket = read(".claude-plugin/marketplace.json");
   const codexMarket = read(".agents/plugins/marketplace.json");
 
@@ -54,38 +47,30 @@ export function checkManifests(root) {
     if (m.name !== PLUGIN_NAME) errors.push(`${rel}: name is "${m.name}"; every manifest must say "${PLUGIN_NAME}"`);
     if (!m.version) errors.push(`${rel}: version is required`);
     else if (version && m.version !== version) errors.push(`${rel}: version ${m.version} differs from .claude-plugin/plugin.json (${version}); bump them together`);
+    if (m.mcpServers) errors.push(`${rel}: declares mcpServers; the plugin works offline and connects no MCP server`);
   }
 
   if (agent && agent.$schema !== AGENT_PLUGINS_PLUGIN) errors.push(`plugin.json: $schema must be ${AGENT_PLUGINS_PLUGIN}, or hosts won't read it as an Agent Plugins manifest`);
-  if (agentMcp && agentMcp.$schema !== AGENT_PLUGINS_MCP) errors.push(`mcp.json: $schema must be ${AGENT_PLUGINS_MCP}`);
 
   for (const [rel, market] of [[".claude-plugin/marketplace.json", claudeMarket], [".agents/plugins/marketplace.json", codexMarket]]) {
     if (market && !market.plugins?.some((p) => p.name === PLUGIN_NAME)) errors.push(`${rel}: lists no plugin named "${PLUGIN_NAME}"`);
   }
 
-  // MCP entries. literal: the host doesn't expand variables in url.
-  const entries = [
-    [".mcp.json", claudeMcp?.mcpServers?.[PLUGIN_NAME], false],
-    ["gemini-extension.json", gemini?.mcpServers?.[PLUGIN_NAME], false],
-    ["mcp.json", agentMcp?.mcpServers?.[PLUGIN_NAME], true],
-    [".cursor-plugin/plugin.json", cursor?.mcpServers?.[PLUGIN_NAME], true],
-  ];
-  for (const [rel, server, literal] of entries) {
-    const json = { ".mcp.json": claudeMcp, "gemini-extension.json": gemini, "mcp.json": agentMcp, ".cursor-plugin/plugin.json": cursor }[rel];
-    if (!json) continue;
-    if (!server) { errors.push(`${rel}: no MCP server named "${PLUGIN_NAME}"`); continue; }
-    const url = String(server.url ?? "");
-    if (literal) {
-      if (url.includes("$")) errors.push(`${rel}: url "${url}" has a variable; the hosts reading this file don't expand one in url, so write the URL itself`);
-      else if (url !== PRODUCTION_URL) errors.push(`${rel}: url is ${url}; expected ${PRODUCTION_URL}`);
-    } else {
-      const m = OVERRIDE_RE.exec(url);
-      const fallback = m ? m[1] : url;
-      if (fallback !== PRODUCTION_URL) errors.push(`${rel}: url falls back to ${fallback}; expected ${PRODUCTION_URL}`);
+  for (const rel of [".mcp.json", "mcp.json"]) {
+    if (existsSync(join(root, rel))) errors.push(`${rel}: present; the plugin connects no MCP server, so delete it`);
+  }
+
+  // The offline catalog and engine, built together for this version.
+  if (!existsSync(join(root, ENGINE))) errors.push(`${ENGINE}: missing; build it from the website repo (node scripts/plugin-engine/build.mjs <this repo>)`);
+  if (!existsSync(join(root, "catalog/README.md"))) errors.push("catalog/README.md: missing; the engine build writes it");
+  const catalog = existsSync(join(root, CATALOG)) ? read(CATALOG) : (errors.push(`${CATALOG}: missing; the engine build writes it`), null);
+  if (catalog) {
+    if (version && catalog.engineVersion !== version) errors.push(`${CATALOG}: built for ${catalog.engineVersion}, the plugin is ${version}; rebuild the engine`);
+    if (!Array.isArray(catalog.events) || catalog.events.length === 0) errors.push(`${CATALOG}: has no Events`);
+    for (const e of catalog.events ?? []) {
+      if (!/^https:\/\/www\.vibra\.dev\/repository\/events\//.test(String(e.auditionUrl))) { errors.push(`${CATALOG}: ${e.id} has no vibra.dev interaction link`); break; }
     }
   }
-  const agentServer = agentMcp?.mcpServers?.[PLUGIN_NAME];
-  if (agentServer && agentServer.type !== "streamable-http") errors.push(`mcp.json: type must be "streamable-http" (the Agent Plugins name for HTTP)`);
 
   return { errors };
 }
