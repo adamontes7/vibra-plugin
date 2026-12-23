@@ -5,7 +5,7 @@ import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:f
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { checkManifests, CATALOG, ENGINE } from "./check-manifests.mjs";
+import { checkManifests, CATALOG, ENGINE, NEEDS } from "./check-manifests.mjs";
 
 const repo = join(dirname(fileURLToPath(import.meta.url)), "..");
 const FILES = [
@@ -16,6 +16,7 @@ const FILES = [
   ".agents/plugins/marketplace.json",
   "gemini-extension.json",
   ENGINE,
+  NEEDS,
   CATALOG,
   "catalog/README.md",
 ];
@@ -82,4 +83,16 @@ test("a missing engine fails", () => {
   const root = copy();
   rmSync(join(root, ENGINE));
   assert.match(checkManifests(root).errors.join("\n"), /vibra.mjs: missing/);
+});
+
+test("a missing needs tool fails", () => {
+  const root = copy();
+  rmSync(join(root, NEEDS));
+  assert.match(checkManifests(root).errors.join("\n"), /needs\.mjs: missing/);
+});
+
+test("a needs tool that imports the catalog or the engine fails", () => {
+  const root = copy();
+  writeFileSync(join(root, NEEDS), `import x from "../../../catalog/catalog.json";\n${readFileSync(join(root, NEEDS), "utf8")}`);
+  assert.match(checkManifests(root).errors.join("\n"), /imports something other than Node built-ins/);
 });

@@ -22,6 +22,8 @@ import { fileURLToPath } from "node:url";
 export const PLUGIN_NAME = "vibra";
 export const ENGINE = "skills/vibra-sound-audit/scripts/vibra.mjs";
 export const CATALOG = "catalog/catalog.json";
+// The discovery audit's needs record tool: hand-written here, catalog-free.
+export const NEEDS = "skills/vibra-sound-audit/scripts/needs.mjs";
 const AGENT_PLUGINS_PLUGIN = "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json";
 
 export function checkManifests(root) {
@@ -63,6 +65,8 @@ export function checkManifests(root) {
   // The offline catalog and engine, built together for this version.
   if (!existsSync(join(root, ENGINE))) errors.push(`${ENGINE}: missing; build it from the website repo (node scripts/plugin-engine/build.mjs <this repo>)`);
   if (!existsSync(join(root, "catalog/README.md"))) errors.push("catalog/README.md: missing; the engine build writes it");
+  if (!existsSync(join(root, NEEDS))) errors.push(`${NEEDS}: missing; the audit and review skills save every need and decision through it`);
+  else if (/from "(?!node:)[^"]+"/.test(readFileSync(join(root, NEEDS), "utf8"))) errors.push(`${NEEDS}: imports something other than Node built-ins; discovery must not depend on the catalog or the engine`);
   const catalog = existsSync(join(root, CATALOG)) ? read(CATALOG) : (errors.push(`${CATALOG}: missing; the engine build writes it`), null);
   if (catalog) {
     if (version && catalog.engineVersion !== version) errors.push(`${CATALOG}: built for ${catalog.engineVersion}, the plugin is ${version}; rebuild the engine`);

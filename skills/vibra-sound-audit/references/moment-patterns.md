@@ -1,6 +1,6 @@
 # Moment patterns
 
-Where to look for moments, per stack. A pattern is a place to **read**, not a moment by itself. Open the code around each hit and ask: what changes for the person here, how often does it happen, and what does the screen already show?
+Where to look for moments, per stack, and how to trace what really happens at each one. The discovery audit (`SKILL.md`) and the `sound-auditor` subagent use all of it; the asset plan (`asset-plan.md`) also uses the classification table at the end. A pattern is a place to **read**, not a moment by itself. Open the code around each hit and ask: what changes for the person here, how often does it happen, and what does the screen already show?
 
 A moment's `location` depends on its trigger:
 - **Outcome:** the line where the result is handled: the `onSuccess` body, the `catch`, or the `setState` that shows the result. Not the line that starts the request.
@@ -23,9 +23,25 @@ Moments are **outcomes, state changes and things that need attention** (R-EARN-0
 - a mode or session starting and stopping (recording, mic, going live);
 - a like or favorite, and a blocked action (a disabled button pressed, a locked item).
 
+## Tracing what really happened
+
+A moment is where something **became true** for someone, not where code was called. Follow each interaction from the UI action, through the state change or service response, to what the person sees, and put the moment where the outcome is known.
+
+| Case | How to tell | Where the moment goes |
+|---|---|---|
+| Queued, not done | `202`, a returned job id, `status: "pending"` or `"queued"`, "we'll email you", a background job enqueue (`queue.add`, `enqueue`, `BackgroundTasks`) | Where completion arrives: the poll result, webhook handler, push or socket event, `status === "done"`. If the app never learns that it finished, note it and ask |
+| Optimistic update | state set before `await`, `onMutate`, `optimisticResponse`, `useOptimistic` | With what the person sees. The rollback (`onError` restoring the old state) is its own moment |
+| Retries | `retry:` options, backoff loops, `retryWhen`, a "Retrying…" label | On the final outcome only. Note whether a failure recovers by itself or blocks someone |
+| Batches | bulk actions, select all, `Promise.all` over items, imports | One moment for the batch's outcome, with its partial-failure branch |
+| One gesture, several outcomes | one handler that can set several result flags (item done, list complete, streak reached, level up) | One moment per outcome, plus a **coincidence**: the gesture and its moments, rarest and most meaningful first. Only one cue plays |
+| The action confirms itself | Play starting audio or video, a camera shutter, recording starting with a visible timer, a native control's own feedback, a full page load | No moment: the action's own result is the feedback. List it under Leave silent |
+| Nothing visible | the outcome changes nothing on screen | Still a moment, with "add a visual first" in `existing`. A cue must never be the only signal |
+
+For each moment, record who needs the feedback, what became true, when the cue would fire (one plain sentence), the exact code condition, what already happens there, and `evidence` lines with an **anchor**: text on that line, so the reference survives the code moving.
+
 ## Never moments: list these under "Leave silent"
 
-These go straight into the report's **Leave silent** list with the reason. Don't send them to the engine's `recommend`.
+These go straight into the **Leave silent** list with the reason. They are never moments.
 
 | Place | Typical code | Reason |
 |---|---|---|
@@ -38,20 +54,20 @@ These go straight into the report's **Leave silent** list with the reason. Don't
 
 ## Interface moments: silent unless the brand turns interface sounds on
 
-The brief's interface sounds are Tap, Tick, Toggle On and Off, Open and Close, and Forward and Back. They are the quietest, most neutral sounds in a set, and they stay off unless `.vibra/brand.md` says `Interface sounds: on` (R-EARN-05).
+Interface sounds are taps, ticks, toggles on and off, layers opening and closing, and going forward and back. They are heard hundreds of times a session, so they stay off unless `.vibra/brand.md` says `Interface sounds: on` (R-EARN-05). With them off, a switch, stepper or slider can still be a moment for a light haptic alone.
 
 | Place | Typical code | Interface sounds off (the default) | Interface sounds on |
 |---|---|---|---|
 | Route changes and nav links | `<Link>`, `NavLink`, `router.push` for plain navigation, `router.back()`, stack push and pop | Leave silent: the new screen is the feedback | `forward` (deeper) or `back` (returning) |
 | Tab, segment and filter switches | `Tabs`, `SegmentedControl`, filter pills, `Picker(.segmented)` | Leave silent: frequent, reversible view changes | `forward`, subtle, only for a real change of place; a filter stays silent |
 | Opening and closing a layer | a button that only presents a sheet, modal, menu or tooltip; sheet dismiss, banner close, swipe-to-dismiss a sheet | Leave silent: the new view is the feedback | `open` and `close` |
-| Switches | `Switch`, `Toggle`, `onCheckedChange` | Send as `toggle-on` / `toggle-off`: the platform toggle haptic, or nothing | the same roles: a subtle sound with the haptic |
-| Steppers, sliders, value pickers | `Stepper`, `Slider`, custom pickers | Send as `tick`: the platform selection haptic, or nothing | `tick`: a subtle sound, with the platform haptic |
-| Plain presses | a button with no outcome of its own, a key on a custom keypad | Send as `tap` only if the press itself matters (a custom keypad); else not a moment | `tap`: a subtle sound |
+| Switches | `Switch`, `Toggle`, `onCheckedChange` | A custom switch: a moment for a light haptic at most. A native one already gives the platform's feedback: leave it silent | a subtle sound with the haptic |
+| Steppers, sliders, value pickers | `Stepper`, `Slider`, custom pickers | A light selection haptic per step at most, never a sound | a subtle tick, with the haptic |
+| Plain presses | a button with no outcome of its own, a key on a custom keypad | A moment only if the press itself matters (a custom keypad); else not a moment | a subtle tap sound |
 
-Switches, steppers, sliders and value pickers are moments either way, native or custom: the engine decides between the platform haptic, silence and (with interface sounds on) a subtle sound (R-SEMANTIC-07). A segmented control that switches views is a tab switch.
+A segmented control that switches views is a tab switch.
 
-A **running state** (a spinner, a "processing" screen, a sync badge, a setup wait) is a real moment. Send it with `frequency: "continuous"` and `momentType: "loading"` (or `idle`), however rarely the screen appears. The engine leaves continuous moments silent and gives the reason. The outcome the wait ends in (the payment going through, setup done) is its own moment.
+A **running state** (a spinner, a "processing" screen, a sync badge, a setup wait) gets no cue of its own, however rarely it appears: its frequency is `continuous`. The outcome the wait ends in (the payment going through, setup done) is the moment.
 
 ## React, Next.js, Vite (web)
 
@@ -130,6 +146,8 @@ A **running state** (a spinner, a "processing" screen, a sync badge, a setup wai
 **Existing feedback:** `performHapticFeedback(`, `HapticFeedbackConstants`, `LocalHapticFeedback`, `Vibrator`, `VibrationEffect`, `SoundPool`, `MediaPlayer`.
 
 ## Classifying a moment
+
+Discovery needs `frequency` and `importance` from this table. The asset plan (`asset-plan.md`) uses every field, because its engine takes them as input.
 
 | Field | How to decide |
 |---|---|

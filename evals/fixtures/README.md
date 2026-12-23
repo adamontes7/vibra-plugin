@@ -18,6 +18,7 @@ The answer key that tells us whether the audit is any good ([Vibra-Website-V2#44
   README.md         why each label is what it is, citing rule ids
   brand-a/          BRAND.md (copied into project/ as BRAND.md for a brand run) + expected.json
   brand-b/          a contrasting brand, same shape
+  needs.expected.json   optional discovery key: coincidences (which cue wins) and moments that must be different needs
 ```
 
 The labels and the brand briefs live **outside** `project/` on purpose: the plugin must find moments by reading code, not by reading the answers. The apps carry no hints either (no `// sound here` comments).

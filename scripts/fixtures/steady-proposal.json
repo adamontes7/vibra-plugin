@@ -1,0 +1,223 @@
+{
+  "about": "A needs audit's proposal for the Steady fixture (evals/fixtures/swiftui-app/project), in the shape needs.mjs merge takes. Used by scripts/needs.test.mjs. Hand-written to match the fixture's labels; it is not plugin output.",
+  "app": {
+    "name": "Steady",
+    "purpose": "A habit tracker for people building small daily routines: check habits off each day and keep streaks going.",
+    "stack": "swiftui",
+    "platforms": ["ios"]
+  },
+  "feel": { "words": ["calm", "encouraging", "never nagging"], "source": ".vibra/business.md" },
+  "needs": [
+    {
+      "key": "check",
+      "name": "Habit check",
+      "family": "success",
+      "means": "You did today's habit.",
+      "distinct": "Daily progress, felt several times a day, so it is the lightest success.",
+      "sound": null,
+      "haptic": "One light confirmation as the circle fills."
+    },
+    {
+      "key": "saved",
+      "name": "Habit saved",
+      "family": "success",
+      "means": "Your new habit is on the list.",
+      "distinct": "A setup change, not progress, so it should not feel like checking a habit off.",
+      "sound": null,
+      "haptic": "One light success confirmation as the sheet closes."
+    },
+    {
+      "key": "day",
+      "name": "Day complete",
+      "family": "celebration",
+      "means": "Every habit is done for today.",
+      "distinct": "At most once a day, so it can be a small, warm celebration.",
+      "sound": "A short, warm flourish, clearly bigger than a check.",
+      "haptic": "Two gentle taps."
+    },
+    {
+      "key": "streak",
+      "name": "Streak milestone",
+      "family": "celebration",
+      "means": "You kept a habit going for a week.",
+      "distinct": "Rarer than finishing a day, so it gets the bigger celebration.",
+      "sound": "The fullest sound in the app: a rising, unhurried flourish.",
+      "haptic": "A short rising pattern of three taps."
+    },
+    {
+      "key": "remove",
+      "name": "Habit removed",
+      "family": "removal",
+      "means": "That habit and its streak are gone.",
+      "distinct": "One item, the person asked for it.",
+      "sound": "A soft, low swipe-away sound.",
+      "haptic": "One soft tap as the row leaves."
+    },
+    {
+      "key": "wipe",
+      "name": "Progress wiped",
+      "family": "removal",
+      "means": "Every streak and the history are gone, and it can't be undone.",
+      "distinct": "Wipes everything at once, so it should feel heavier and more final than removing one habit.",
+      "sound": "A low, final sound that is clearly different from removing one habit.",
+      "haptic": "One firm tap."
+    },
+    {
+      "key": "refused",
+      "name": "Can't save yet",
+      "family": "error",
+      "means": "Something is missing, so nothing was saved.",
+      "sound": null,
+      "haptic": "The system's error feedback, once."
+    },
+    {
+      "key": "careful",
+      "name": "Second thought",
+      "family": "warning",
+      "means": "This next choice is destructive.",
+      "sound": null,
+      "haptic": "The system's warning feedback, once."
+    },
+    {
+      "key": "step",
+      "name": "Goal step",
+      "family": "step",
+      "means": "The weekly goal moved by one.",
+      "sound": null,
+      "haptic": "One selection tick per step."
+    }
+  ],
+  "placements": [
+    {
+      "key": "habit-done",
+      "title": "Habit checked off",
+      "need": "check",
+      "when": "When a habit is marked done for today.",
+      "who": "The person checking off their own habit",
+      "becameTrue": "The habit is done today and its streak went up by one",
+      "fires": "toggleDone sets doneToday to true (not when it is unchecked)",
+      "existing": "The circle fills green and the name is struck through",
+      "haptic": { "why": "Felt with the circle filling in, a few times a day." },
+      "sound": { "why": "It happens several times a day; the check filling in is enough." },
+      "trace": ["HabitRow button → store.toggleDone(habit)", "doneToday toggles and streak += 1", "row re-renders: filled check, strikethrough"],
+      "evidence": [
+        { "file": "Sources/Steady/Views/TodayView.swift", "line": 34, "anchor": "withAnimation(.snappy) { store.toggleDone(habit) }", "role": "action" },
+        { "file": "Sources/Steady/Models/HabitStore.swift", "line": 27, "anchor": "habits[index].doneToday.toggle()", "role": "fires" }
+      ]
+    },
+    {
+      "key": "all-done-sheet",
+      "title": "All done for today",
+      "need": "day",
+      "when": "When the last open habit is checked off and the All done sheet appears.",
+      "who": "The person finishing their list",
+      "becameTrue": "Every habit is done today",
+      "fires": "allDone becomes true on this tap (wasAllDone was false), so showAllDoneSheet = true",
+      "existing": "A sheet with sparkles: All done for today",
+      "sound": { "why": "Once a day at most, and it has its own sheet." },
+      "trace": ["toggleDone on the last open habit", "allDone && !wasAllDone", "showAllDoneSheet = true → sheet"],
+      "evidence": [{ "file": "Sources/Steady/Models/HabitStore.swift", "line": 39, "anchor": "showAllDoneSheet = true", "role": "fires" }]
+    },
+    {
+      "key": "streak-milestone",
+      "title": "7-day streak",
+      "need": "streak",
+      "when": "When a habit reaches a 7-day streak and the banner appears.",
+      "who": "The person who kept the habit going",
+      "becameTrue": "The habit has been done every day for a week",
+      "fires": "streak == 7 right after it goes up, so milestoneHabit is set",
+      "existing": "A 🔥 7-day streak! banner at the top of Today",
+      "sound": { "why": "The rarest win in the app." },
+      "trace": ["toggleDone", "streak += 1 → 7", "milestoneHabit = habit → banner"],
+      "evidence": [{ "file": "Sources/Steady/Models/HabitStore.swift", "line": 32, "anchor": "milestoneHabit = habits[index]", "role": "fires" }]
+    },
+    {
+      "key": "habit-delete",
+      "title": "Habit swiped away",
+      "need": "remove",
+      "when": "When a habit is swiped away and its row leaves the list.",
+      "who": "The person removing it",
+      "becameTrue": "The habit and its streak are gone",
+      "fires": "onDelete runs store.delete; the system's full-swipe threshold already ticks, so not there",
+      "existing": "The row animates out",
+      "evidence": [{ "file": "Sources/Steady/Views/TodayView.swift", "line": 38, "anchor": "withAnimation { store.delete(at: offsets) }", "role": "fires" }]
+    },
+    {
+      "key": "progress-reset",
+      "title": "All progress reset",
+      "need": "wipe",
+      "when": "When Reset all progress is confirmed and every streak goes to zero.",
+      "who": "The person who confirmed the reset",
+      "becameTrue": "Every streak and all history are gone",
+      "fires": "the confirmation dialog's destructive button runs resetAllProgress",
+      "existing": "The history list empties",
+      "evidence": [{ "file": "Sources/Steady/Views/HistoryView.swift", "line": 33, "anchor": "withAnimation { store.resetAllProgress() }", "role": "fires" }]
+    },
+    {
+      "key": "habit-name-missing",
+      "title": "Habit needs a name",
+      "need": "refused",
+      "when": "When Save is pressed with an empty name and the red caption appears.",
+      "who": "The person adding a habit",
+      "becameTrue": "Nothing was saved; the name is missing",
+      "fires": "the empty-name guard sets nameError",
+      "existing": "A red caption under the name field",
+      "evidence": [{ "file": "Sources/Steady/Views/AddHabitView.swift", "line": 57, "anchor": "withAnimation { nameError = \"Give your habit a name\" }", "role": "fires" }]
+    },
+    {
+      "key": "habit-saved",
+      "title": "Habit saved",
+      "need": "saved",
+      "when": "When a new habit is saved and the sheet closes.",
+      "who": "The person adding a habit",
+      "becameTrue": "The habit is on today's list",
+      "fires": "store.add after the name check passes",
+      "existing": "The sheet closes and the habit appears in the list",
+      "evidence": [{ "file": "Sources/Steady/Views/AddHabitView.swift", "line": 60, "anchor": "store.add(Habit(name: trimmed", "role": "fires" }]
+    },
+    {
+      "key": "reset-confirm-open",
+      "title": "Reset asks to confirm",
+      "need": "careful",
+      "when": "When Reset all progress is pressed and the confirmation appears.",
+      "who": "The person about to reset",
+      "becameTrue": "Nothing yet: the app is asking for a second thought",
+      "fires": "confirmingReset = true",
+      "existing": "A confirmation dialog",
+      "evidence": [{ "file": "Sources/Steady/Views/HistoryView.swift", "line": 26, "anchor": "confirmingReset = true", "role": "fires" }]
+    },
+    {
+      "key": "goal-stepper",
+      "title": "Weekly goal stepped",
+      "need": "step",
+      "when": "Each time the weekly goal stepper moves by one.",
+      "who": "The person setting up a habit",
+      "becameTrue": "The goal changed by one",
+      "fires": "the Stepper's value changes",
+      "existing": "The label shows the new count",
+      "evidence": [{ "file": "Sources/Steady/Views/AddHabitView.swift", "line": 32, "anchor": "Stepper(\"\\(timesPerWeek)× a week\", value: $timesPerWeek, in: 1...7)", "role": "action" }]
+    }
+  ],
+  "coincidences": [
+    {
+      "gesture": "One check-in",
+      "placements": ["streak-milestone", "all-done-sheet", "habit-done"],
+      "why": "toggleDone can set the streak banner and the All done sheet on the same tap. One cue per tap: the streak is rarest, then the finished day, and either replaces the check's own cue.",
+      "evidence": { "file": "Sources/Steady/Models/HabitStore.swift", "line": 24, "anchor": "func toggleDone(_ habit: Habit) {" }
+    }
+  ],
+  "questions": [
+    {
+      "text": "Should finishing the day and a 7-day streak feel like the same celebration, or recognizably different?",
+      "guess": "Different: the streak is rarer, so it's the bigger one.",
+      "affects": ["all-done-sheet", "streak-milestone"]
+    }
+  ],
+  "leaveSilent": [
+    { "place": "Unchecking a habit", "reason": "Correcting a mis-tap; never the success cue in reverse.", "evidence": "Sources/Steady/Models/HabitStore.swift:35" },
+    { "place": "Remind me daily toggle", "reason": "A system Toggle already gives the platform's own feedback.", "evidence": "Sources/Steady/Views/AddHabitView.swift:36" },
+    { "place": "Typing a habit name", "reason": "The system keyboard gives its own feedback.", "evidence": "Sources/Steady/Views/AddHabitView.swift:20" },
+    { "place": "Switching tabs", "reason": "Navigation between peers; the new screen is the feedback.", "evidence": "Sources/Steady/Views/ContentView.swift:7" }
+  ],
+  "existingFeedback": []
+}

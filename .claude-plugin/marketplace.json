@@ -9,7 +9,7 @@
     {
       "name": "vibra",
       "source": "./",
-      "description": "Ask about the business, audit the app’s UX, and get sound and haptic recommendations checked against platform and accessibility standards, each linked to its Event in the Vibra Repository."
+      "description": "Ask about the business, trace the app’s interactions, and get the sounds and haptics it needs described in plain words, moment by moment, for you to approve or keep silent."
     }
   ]
 }

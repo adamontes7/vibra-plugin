@@ -43,6 +43,13 @@ Rule ids are the drafts in [`../schema/rules.draft.json`](../schema/rules.draft.
 | `milestone-close` | dismiss | Dismissing is not an outcome (R-EARN-01). |
 | `reset-cancel` | dismiss | Nothing happened (R-EARN-01). |
 
+## Discovery key
+
+[`needs.expected.json`](needs.expected.json) labels what a needs audit (`/vibra:audit` since 0.5.0) should capture beyond each moment:
+
+- **One check-in, several outcomes.** `HabitStore.toggleDone` can set `milestoneHabit` and `showAllDoneSheet` on the same tap. Only one cue plays, in this order: `streak-milestone` > `all-done-sheet` > `habit-done`.
+- **Different needs, same family:** `habit-done` and `habit-saved` (daily progress against a setup change), `all-done-sheet` and `streak-milestone` (two sizes of celebration), and `habit-delete` and `progress-reset` (one item against everything).
+
 ## Brands
 
 | Folder | Brand | Expected sound system | Why |

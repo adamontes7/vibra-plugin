@@ -1,0 +1,33 @@
+{
+  "fixture": "swiftui-app",
+  "about": "The discovery answer key: what a needs audit (/vibra:audit since 0.5.0) should capture in Steady, beyond the per-moment labels in expected.json. Ids are expected.json moment ids.",
+  "review": {
+    "reviewer": "Mike Forst",
+    "status": "pending",
+    "date": null
+  },
+  "coincidences": [
+    {
+      "id": "check-in",
+      "gesture": "One check-in",
+      "location": "Sources/Steady/Views/TodayView.swift:34",
+      "anchor": "withAnimation(.snappy) { store.toggleDone(habit) }",
+      "order": ["streak-milestone", "all-done-sheet", "habit-done"],
+      "why": "HabitStore.toggleDone can set milestoneHabit and showAllDoneSheet on the same tap. Only one cue plays: the 7-day streak is the rarest, then the finished day, and both replace the check's own cue."
+    }
+  ],
+  "distinctNeeds": [
+    {
+      "moments": ["habit-done", "habit-saved"],
+      "why": "Both are successes, but one is daily progress and the other a setup change: they should not feel the same."
+    },
+    {
+      "moments": ["all-done-sheet", "streak-milestone"],
+      "why": "Two celebrations of different size: the streak is rarer, so it is the bigger one."
+    },
+    {
+      "moments": ["habit-delete", "progress-reset"],
+      "why": "Removing one habit and wiping every streak at once are different weights of loss."
+    }
+  ]
+}

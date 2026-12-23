@@ -7,4 +7,4 @@ Read `${CLAUDE_PLUGIN_ROOT}/skills/vibra-sound-implement/SKILL.md` and follow it
 
 The plan to install: $ARGUMENTS
 
-An empty path means `.vibra/sound-plan.json`. If there is no plan, or it isn't approved yet, run the `vibra:vibra-sound-audit` skill first instead; nothing is installed without an approved plan.
+An empty path means `.vibra/sound-plan.json`. If there is no plan, or it isn't approved yet, stop: nothing is installed without an approved plan. Approved needs in `.vibra/sound-needs.json` are not a plan. They say what the person wants, not which files to install. Tell the person that building an installable plan from existing Vibra sounds is a separate step (`skills/vibra-sound-audit/references/asset-plan.md`), and offer to start it only if they ask.
