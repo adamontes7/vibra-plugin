@@ -41,7 +41,7 @@ If `.vibra/business.md` exists and says `Confirmed by the person: yes`, read it,
 Otherwise:
 
 1. **Read first.** Read the README, the landing page or app store copy, the app's name, its main screens' titles and its onboarding copy. Note what each one says about the six things below, with `file:line`.
-2. **Ask only what the repo didn't answer**, as meaning questions about the business, not about sound. Each question offers your best guess from the repo as its first option, so the person can confirm with one click. Use the host's question dialog if it has one (in Claude Code, the AskUserQuestion tool, up to four questions at once). Otherwise ask in plain text, at most three questions in one message, and end your turn.
+2. **Ask only what the repo didn't answer**, as meaning questions about the business, not about sound. Each question offers your best guess from the repo as its first option, marked recommended with a short reason (in a question dialog, end its label with "(Recommended)"; in plain text, write **Recommended:**), so the person can confirm with one click. Use the host's question dialog if it has one (in Claude Code, the AskUserQuestion tool, up to four questions at once). Otherwise ask in plain text, at most three questions in one message, and end your turn.
 
    | Ask about | Example question | Why it matters for sound |
    |---|---|---|
@@ -159,7 +159,7 @@ Run `node <engine> recommend <input.json>` with this input:
 
 It returns one sound system for the whole app (with two alternatives), and for each moment the `decision`, `role`, `strength`, chosen `event` (with its `id`, `name` and `auditionUrl`), up to two `alternatives`, the `reason` and the `ruleRefs`.
 
-**If `tiedWith` is not empty**, the sound systems in it scored the same as the pick, and catalog order chose, not the brand. Before you build a plan, ask the person to choose. Name the tied systems with their three descriptors, give one audition link each (the Success Event from `node <engine> search` for that system), and ask which fits. This is a choice of style, not a plan, so it may come before the check. Then run `recommend` again with the same moments and `soundSystem` set to their choice. If no one can answer, keep the pick and say in the report that it was a tie broken by catalog order.
+**If `tiedWith` is not empty**, the sound systems in it scored the same as the pick, and catalog order chose, not the brand. Before you build a plan, ask the person to choose. Name the tied systems with their three descriptors, give one audition link each (the Success Event from `node <engine> search` for that system), and ask which fits. Recommend the one whose descriptors share the most words with `.vibra/brand.md`, listed first, and say which words match; if that's a tie too, recommend the engine's pick and say so. This is a choice of style, not a plan, so it may come before the check. Then run `recommend` again with the same moments and `soundSystem` set to their choice. If no one can answer, keep the pick and say in the report that it was a tie broken by catalog order.
 
 ### 6. The business sense check
 
@@ -267,7 +267,7 @@ Tell the person once that the links open each Event's page in the Vibra Reposito
 
 ### 10. Approve
 
-Ask the person to choose one of:
+Ask the person to choose one of the options below, with the one you recommend first and the reason: **Approve all** when the check passed with no `should` findings, otherwise **Change picks** for the moments those findings name. A recommendation is not an approval: wait for their choice.
 - **Approve all.**
 - **Approve some:** name the moments to drop. Each one becomes silent, with the reason "The person chose silence".
 - **Change picks:** swap an Event for another one from the **same sound system**, or change a decision (for example, sound to haptic). The swap comes from the moment's `alternatives`, or from `node <engine> search` with `{ "soundSystem": "<the plan's sound system>", "role": "<the moment's role>" }`. Show each option's Listen link.
@@ -294,7 +294,7 @@ Write no `.vibra/sound-plan.json`, and recommend no Events and no decisions: wit
 ## Running it again
 
 If `.vibra/sound-plan.json` already exists, read it first.
-- If it's `approved` or `installed`, ask whether to re-audit. Keep every choice the person made (dropped moments, swapped Events) unless they say otherwise.
+- If it's `approved` or `installed`, ask whether to re-audit, recommending **Keep the current plan** unless the code has changed since it was approved. Keep every choice the person made (dropped moments, swapped Events) unless they say otherwise.
 - Reuse a confirmed `.vibra/business.md` (step 0).
 - New moments go through steps 4 to 10.
 - The whole plan is validated again before anything is shown.

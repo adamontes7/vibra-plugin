@@ -677,6 +677,9 @@ export function cardData(record, p) {
   const proposed = CHANNELS.filter((ch) => briefOf(record, p, ch));
   const approveLabel = proposed.length === 2 ? "Approve both" : proposed.length === 1 ? `Approve ${proposed[0]}` : null;
   const options = [approveLabel, "Adjust", "Keep silent", "Review later"].filter(Boolean);
+  // Every question offers a recommendation, listed first: what the audit proposed,
+  // or silence when it proposed nothing. The person still chooses.
+  const recommended = approveLabel ?? "Keep silent";
   const co = record.coincidences.find((c) => c.order.includes(p.id));
   const openQ = record.questions.find((q) => !q.answer && q.affects?.includes(p.id));
   return {
@@ -693,6 +696,7 @@ export function cardData(record, p) {
     stale: (p.evidence ?? []).some((e) => e.stale),
     origin: p.origin,
     options,
+    recommended,
   };
 }
 
@@ -716,7 +720,7 @@ export function renderCard(record, p) {
   const meta = [d.need ? `${d.need.name}${d.need.places > 1 ? `, shared by ${plural(d.need.places, "moment")}` : ""}` : null, d.code ? `\`${d.code}\`` : null, d.origin === "requested" ? "you added this" : null].filter(Boolean).join(" · ");
   if (meta) notes.push(meta);
   if (notes.length) out.push(`_${notes.join(" · ")}_`);
-  out.push(d.options.map((o) => `**${o}**`).join(" · "));
+  out.push(d.options.map((o) => (o === d.recommended ? `**${o}** (recommended)` : `**${o}**`)).join(" · "));
   return out.join("\n");
 }
 

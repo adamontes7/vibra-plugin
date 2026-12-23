@@ -160,9 +160,10 @@ test("the card is compact and matches the review shape", () => {
     "**Sound** — A short, noticeable success sound. Someone may have switched tabs while waiting.",
     "**Haptic** — One light confirmation on mobile.",
   ].join("\n"));
-  assert.match(card, /\*\*Approve both\*\* · \*\*Adjust\*\* · \*\*Keep silent\*\* · \*\*Review later\*\*\n$/);
+  assert.match(card, /\*\*Approve both\*\* \(recommended\) · \*\*Adjust\*\* · \*\*Keep silent\*\* · \*\*Review later\*\*\n$/);
   const json = cli("card", "export", "--json").data;
   assert.deepEqual(json.options, ["Approve both", "Adjust", "Keep silent", "Review later"]);
+  assert.equal(json.recommended, "Approve both");
   assert.equal(json.code, "src/export.ts:6");
 });
 

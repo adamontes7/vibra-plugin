@@ -22,7 +22,7 @@ Never show a catalog Event, a sound system, a Listen link or a sound file here, 
 Run `node <needs> status`.
 - **No record** (`exists: false`): run the `vibra-sound-audit` skill first. There is nothing to review yet.
 - **The person named a moment** ("show me Export ready", `/vibra:review export`): run `node <needs> card "<their words>"`. If it matches several, list them by title and ask which. If it matches none, say so and offer to add it as a missed moment (step 5).
-- **Otherwise** resume with `node <needs> card next`. It gives the first moment with an unanswered channel. When none are left but some were left for later, say how many and ask whether to go through them now (`card next --later`).
+- **Otherwise** resume with `node <needs> card next`. It gives the first moment with an unanswered channel. When none are left but some were left for later, say how many and ask whether to go through them now (`card next --later`), recommending **Go through them now**.
 
 Say where the review stands in one line first, using `progress.line` ("3 of 11 moments decided · 2 for later · 6 to review").
 
@@ -35,16 +35,16 @@ Show the card **exactly as the tool prints it**:
 When the export finishes and the file is available to download.
 **Sound** — A short, noticeable success sound. Someone may have switched tabs while waiting.
 **Haptic** — One light confirmation on mobile.
-**Approve both** · **Adjust** · **Keep silent** · **Review later**
+**Approve both** (recommended) · **Adjust** · **Keep silent** · **Review later**
 ```
 
 Extra lines appear when they apply: **If it coincides** (one gesture with several outcomes, and which cue plays), **Question** (an open question about this moment), and an italic line with the current decisions, anything reopened, the need it shares, and its code reference.
 
 Then ask:
-- **With a question dialog** (in Claude Code, AskUserQuestion): one question, "<Title>: what would you like?", with the card's options as buttons (`card <id> --json` gives `options`: **Approve both** or **Approve sound** / **Approve haptic**, **Adjust**, **Keep silent**, **Review later**). The dialog's own "Other" box takes any reply in the person's words.
+- **With a question dialog** (in Claude Code, AskUserQuestion): one question, "<Title>: what would you like?", with the card's options as buttons (`card <id> --json` gives `options`: **Approve both** or **Approve sound** / **Approve haptic**, **Adjust**, **Keep silent**, **Review later**). Put the card's `recommended` option first, its label ending in "(Recommended)", with the reason in its description: what the audit proposed and why (the card's `why`), or, for **Keep silent**, that nothing was proposed. The dialog's own "Other" box takes any reply in the person's words.
 - **Without one:** the card's last line is the question. End your turn and wait.
 
-Never answer for the person, and never move on before they have answered. "Looks good" on its own approves what the card proposes. "Looks good, but…" is an adjustment (step 4).
+The recommendation is the audit's proposal, not the person's answer. Never answer for the person, and never move on before they have answered. "Looks good" on its own approves what the card proposes. "Looks good, but…" is an adjustment (step 4).
 
 ## 3. Turn the answer into ops
 
@@ -69,7 +69,7 @@ Read buttons and ordinary replies alike, and save with `node <needs> apply <ops.
 
 ## 4. Adjust
 
-When the person picks **Adjust** without saying what, ask what to change: **Sound**, **Haptic**, **When it fires**, or **Something else**. Then ask for the change in their words. Keep it to one question at a time.
+When the person picks **Adjust** without saying what, ask what to change: **Sound**, **Haptic**, **When it fires**, or **Something else**. Recommend the first one their reply or the card hints at (an open **Question** on the card points to **When it fires**), or **Sound** when nothing does. Then ask for the change in their words. Keep it to one question at a time.
 - **A different feel:** rewrite the brief in plain words from what they said ("a softer sound, almost a breath"). Keep their sentence in `words`. Never swap in a catalog name.
 - **A different trigger:** change `when`, `fires` or `conditions`. If they say it fires somewhere else in the code, read that code and update `fires` to match.
 - **A different need:** `move` the moment to an existing need, or make a new one with `split-need`, including a one-sentence `distinct` on how it differs.
