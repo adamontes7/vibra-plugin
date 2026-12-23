@@ -7,6 +7,25 @@ installs to it.
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-23
+
+### Changed
+- **`/vibra:audit` discovers what the app needs.** It traces each important interaction from the UI action, through the state change or service response, to what the person sees, and describes each sound or haptic that would help in plain words, with when it fires and why. It names no catalog Event, sound system, audition link, download step or placeholder file, never runs the engine or reads `catalog/`, and works with an empty catalog. Brand words shape the briefs; nobody picks a sound system.
+- The trace tells a request being queued apart from the work finishing, fires once for a batch or a retried call, records which cue wins when one gesture has several outcomes (a coincidence, in priority order), and leaves alone actions that confirm themselves, such as pressing Play.
+- Moments are grouped into **needs**, one per thing the sound team would make. A need is reused across moments that tell the person the same thing, and split when the person must tell an outcome, urgency or meaning apart. Each says in one sentence how it differs. Families are open-ended, so an app can have several kinds of success.
+- The audit asks only what the code can't answer, each question with its best guess, and always asks for moments it missed.
+- The `sound-auditor` subagent (Claude Code and Codex) returns moments with their trace, who needs the feedback, what became true, the firing condition, existing feedback and anchored code references, plus coincidences and questions.
+- The old catalog-matching flow (engine `recommend` and `validate`, then an approved `.vibra/sound-plan.json`) is now the **asset plan**, `skills/vibra-sound-audit/references/asset-plan.md`. It runs only when the person asks to use existing Repository sounds, and it starts from their approved needs. Existing plans keep installing with `/vibra:implement`.
+- `vibra-brand-sound`'s profile feeds the audit's feel words. Only the asset plan uses its sound system line.
+
+### Added
+- `/vibra:review` and the `vibra-sound-review` skill: one compact card per moment (**Approve both** · **Adjust** · **Keep silent** · **Review later**), buttons where the host has them and ordinary replies everywhere. Sound and haptic are decided separately, silence is a decision distinct from "not answered", and a moment can be opened by name. The skill triggers on plain language ("review my sound needs") for hosts without slash commands.
+- `skills/vibra-sound-audit/scripts/needs.mjs`: the hand-written, catalog-free needs tool. It keeps `.vibra/sound-needs.json` (versioned; schema in `references/sound-needs.schema.json`) and writes the summary `.vibra/sound-needs.md`, which answers what the sound team should make and where each sound or haptic would be used. Needs and moments have stable ids and record whether Vibra inferred them or the person asked for them, in the person's own words. Each decision is pinned to its brief and trigger: a changed brief reopens that channel's approval, a changed trigger reopens both. Code references follow their anchor through line moves, and re-running the audit keeps every decision.
+- `assets/sound-needs.template.md`, for writing the summary by hand when Node can't run.
+- Steady's discovery answer key, `evals/fixtures/swiftui-app/needs.expected.json`: one check-in that completes the day and reaches a 7-day streak plays only the streak. `npm run check` validates it.
+- `scripts/needs.test.mjs`, covering an audit with no catalog, two distinct approved success sounds, one sound reused in three places, a sound approved and a haptic deferred surviving a re-run after the code moved, silence surviving, the reopen rules, Steady's priority, and a missed moment added by the person.
+- The manifests check fails if the needs tool is missing or imports anything but Node built-ins.
+
 ## [0.4.0] - 2026-12-18
 
 ### Changed

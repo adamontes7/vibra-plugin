@@ -1,0 +1,156 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/adamontes7/vibra-plugin/skills/vibra-sound-audit/references/sound-needs.schema.json",
+  "title": "Vibra sound needs record (.vibra/sound-needs.json), version 1",
+  "description": "Discovery's local record: what sounds and haptics the app needs (needs), where each would be used (placements), and what the person decided for each channel. scripts/needs.mjs reads and writes it; write it by hand only when Node.js can't run. It holds no catalog Events, sound systems, links or files.",
+  "type": "object",
+  "required": ["schema", "version", "createdAt", "updatedAt", "app", "feel", "needs", "placements", "coincidences", "questions", "leaveSilent", "existingFeedback", "audits", "log"],
+  "properties": {
+    "schema": { "const": "vibra.sound-needs" },
+    "version": { "const": 1, "description": "Bumped only for a change old readers can't handle. needs.mjs refuses a newer version." },
+    "createdAt": { "type": "string", "format": "date-time" },
+    "updatedAt": { "type": "string", "format": "date-time" },
+    "app": {
+      "type": "object",
+      "properties": {
+        "name": { "type": ["string", "null"] },
+        "purpose": { "type": ["string", "null"], "description": "One sentence from .vibra/business.md." },
+        "stack": { "type": ["string", "null"] },
+        "platforms": { "type": "array", "items": { "enum": ["ios", "android", "web"] } }
+      }
+    },
+    "feel": {
+      "type": "object",
+      "description": "Words that shape the briefs (\"quiet and reassuring\"), from .vibra/brand.md or .vibra/business.md. Never a sound system.",
+      "properties": {
+        "words": { "type": "array", "items": { "type": "string" } },
+        "source": { "type": ["string", "null"] },
+        "setByPerson": { "type": "boolean" }
+      }
+    },
+    "needs": { "type": "array", "items": { "$ref": "#/$defs/need" } },
+    "placements": { "type": "array", "items": { "$ref": "#/$defs/placement" } },
+    "coincidences": { "type": "array", "items": { "$ref": "#/$defs/coincidence" } },
+    "questions": { "type": "array", "items": { "$ref": "#/$defs/question" } },
+    "leaveSilent": {
+      "type": "array",
+      "description": "Places the audit looked at and found need no cue (keystrokes, scrolling, a system control). Not the person's decisions: those live on each placement.",
+      "items": { "type": "object", "properties": { "place": { "type": "string" }, "reason": { "type": "string" }, "evidence": { "type": "array", "items": { "$ref": "#/$defs/evidence" } } } }
+    },
+    "existingFeedback": {
+      "type": "array",
+      "items": { "type": "object", "properties": { "what": { "type": "string" }, "evidence": { "type": "array", "items": { "$ref": "#/$defs/evidence" } } } }
+    },
+    "audits": { "type": "array", "items": { "type": "object", "properties": { "at": { "type": "string" }, "focus": { "type": ["string", "null"] }, "added": { "type": "integer" }, "kept": { "type": "integer" } } } },
+    "log": {
+      "type": "array",
+      "description": "Every change, oldest first: who made it (vibra or person), the op and its target.",
+      "items": { "type": "object", "required": ["at", "by", "op"], "properties": { "at": { "type": "string" }, "by": { "enum": ["vibra", "person"] }, "op": { "type": "string" }, "target": { "type": ["string", "null"] }, "detail": { "type": "string" } } }
+    }
+  },
+  "$defs": {
+    "need": {
+      "type": "object",
+      "description": "One thing for the sound team to make. Families are open-ended: an app may have several success needs, each with its own meaning.",
+      "required": ["id", "name", "family", "means", "distinct", "sound", "haptic", "origin", "words"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^need-[a-z0-9-]+$", "description": "Stable: never changes on rename." },
+        "name": { "type": "string" },
+        "family": { "type": ["string", "null"], "description": "Free text: success, error, celebration, arrival..." },
+        "means": { "type": ["string", "null"], "description": "What it tells the person, in one sentence." },
+        "distinct": { "type": ["string", "null"], "description": "One sentence: why this is its own cue and not another need in the same family." },
+        "sound": { "type": ["string", "null"], "description": "The sound brief in plain words, or null for no sound." },
+        "haptic": { "type": ["string", "null"], "description": "The haptic brief in plain words, or null for no haptic." },
+        "origin": { "enum": ["inferred", "requested"], "description": "inferred: Vibra suggested it. requested: the person asked for it, or split it out." },
+        "words": { "type": ["string", "null"], "description": "The person's own wording, kept as they said it." },
+        "changedByPerson": { "type": "boolean" },
+        "splitFrom": { "type": "string" },
+        "mergedInto": { "type": "string" },
+        "retired": { "type": "object" }
+      }
+    },
+    "placement": {
+      "type": "object",
+      "description": "One moment in the app where a need would be used.",
+      "required": ["id", "need", "title", "when", "who", "becameTrue", "fires", "conditions", "existing", "trace", "evidence", "sound", "haptic", "origin", "words"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^pl-[a-z0-9-]+$", "description": "Stable across re-runs and line movement." },
+        "need": { "type": "string" },
+        "title": { "type": "string" },
+        "when": { "type": "string", "description": "When the cue would fire, in plain words. Part of the trigger." },
+        "who": { "type": ["string", "null"], "description": "Who needs the feedback." },
+        "becameTrue": { "type": ["string", "null"], "description": "What became true: the outcome, not the request." },
+        "fires": { "type": ["string", "null"], "description": "The code condition it fires on (done, not queued). Part of the trigger." },
+        "conditions": { "type": ["string", "null"], "description": "The person's scoping (\"only when it finishes in the background\"). Part of the trigger." },
+        "existing": { "type": ["string", "null"], "description": "What the app already shows or plays here." },
+        "trace": { "type": "array", "items": { "type": "string" }, "description": "UI action → state change or service response → what the person sees." },
+        "evidence": { "type": "array", "items": { "$ref": "#/$defs/evidence" } },
+        "sound": { "$ref": "#/$defs/channel" },
+        "haptic": { "$ref": "#/$defs/channel" },
+        "origin": { "enum": ["inferred", "requested"] },
+        "words": { "type": ["string", "null"] },
+        "retired": { "type": "object" }
+      }
+    },
+    "channel": {
+      "type": "object",
+      "description": "The person's decision for one channel at one placement, saved separately for sound and haptic.",
+      "required": ["decision"],
+      "properties": {
+        "why": { "type": ["string", "null"], "description": "Why this channel helps here (\"someone may have switched tabs\")." },
+        "decision": { "enum": ["undecided", "approved", "silent", "deferred"], "description": "approved: I want this feedback here. silent: deliberately none. deferred: review later. undecided: not answered yet." },
+        "at": { "type": ["string", "null"] },
+        "by": { "type": ["string", "null"] },
+        "words": { "type": ["string", "null"] },
+        "note": { "type": ["string", "null"] },
+        "pinned": {
+          "type": ["object", "null"],
+          "description": "Fingerprints of the brief and trigger the decision was made against. A changed trigger reopens both channels; a changed brief reopens that channel's approval.",
+          "properties": { "brief": { "type": "string" }, "trigger": { "type": "string" } }
+        },
+        "reopened": { "type": ["object", "null"], "properties": { "at": { "type": "string" }, "because": { "type": "string" }, "was": { "type": "string" } } }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "required": ["file"],
+      "properties": {
+        "file": { "type": "string", "description": "Repo-relative path." },
+        "line": { "type": "integer" },
+        "anchor": { "type": "string", "description": "Text on the line, so the reference follows the code when lines move." },
+        "role": { "enum": ["action", "fires", "visual"] },
+        "note": { "type": "string" },
+        "stale": { "type": "boolean", "description": "The anchor is no longer in the file." }
+      }
+    },
+    "coincidence": {
+      "type": "object",
+      "description": "One gesture with several outcomes. Only one cue plays: the first in order that fires.",
+      "required": ["id", "gesture", "order", "rule", "origin", "confirmed"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^co-[a-z0-9-]+$" },
+        "gesture": { "type": "string" },
+        "order": { "type": "array", "minItems": 2, "items": { "type": "string" } },
+        "rule": { "enum": ["first"] },
+        "why": { "type": ["string", "null"] },
+        "evidence": { "type": "array", "items": { "$ref": "#/$defs/evidence" } },
+        "origin": { "enum": ["inferred", "requested"] },
+        "confirmed": { "type": "boolean" },
+        "words": { "type": "string" }
+      }
+    },
+    "question": {
+      "type": "object",
+      "required": ["id", "text", "guess", "affects", "answer"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^q-[a-z0-9-]+$" },
+        "text": { "type": "string" },
+        "guess": { "type": ["string", "null"], "description": "The best-supported answer from the repo, used until the person answers." },
+        "affects": { "type": "array", "items": { "type": "string" } },
+        "answer": { "type": ["string", "null"] },
+        "answeredAt": { "type": ["string", "null"] },
+        "answeredBy": { "type": ["string", "null"] }
+      }
+    }
+  }
+}

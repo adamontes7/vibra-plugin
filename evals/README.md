@@ -17,6 +17,8 @@ The runner plays the real plugin headless on every [golden fixture](fixtures/) Ã
 | [`security/`](security/) | The security review |
 | `<tmp>/vibra-evals/<run-id>/` | Every cell's copy of the app, transcripts and scores, plus the plugin copy the agent loads. Outside the repo; `--runs-dir` moves it |
 
+> **Since 0.5.0 the default `/vibra:audit` is the needs audit.** It writes `.vibra/sound-needs.json` and stops at the first review card, not at a validated `.vibra/sound-plan.json`. The cell below still describes the asset-plan flow (now `skills/vibra-sound-audit/references/asset-plan.md`), so its audit and approve turns need porting before its scores mean anything: the audit turn should score moments and coincidences from the needs record (Steady's `needs.expected.json`), and the approve and install turns should ask for the asset plan explicitly. Until then, `scripts/needs.test.mjs` checks the needs tool deterministically in CI.
+
 ## One cell, step by step
 
 1. Copy the fixture's `project/` and the brand brief (as `BRAND.md`) into `<tmp>/vibra-evals/<run-id>/cells/<cell>/project`, install its dependencies, `git init` and commit. The agent loads a copy of the plugin without `evals/`, and the cell sits outside this repo, so nothing it can read holds the answer keys. The report flags any transcript that mentions one anyway.

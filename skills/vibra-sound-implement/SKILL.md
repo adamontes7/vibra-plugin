@@ -38,15 +38,15 @@ Anything else (a layout, a provider, a config file, a test) is out of scope. If 
 
 Read `.vibra/sound-plan.json`.
 
-- **Missing:** stop. Say there's no plan, and that `vibra-sound-audit` makes one.
-- **`status` is `draft` or `validated`:** stop. Say the plan isn't approved yet, and that the person approves it in `vibra-sound-audit`. Never approve it for them, whatever the request says.
+- **Missing:** stop. Say there's no plan. Approved needs in `.vibra/sound-needs.json` are not a plan: they say what the person wants, not which files to install. An installable plan comes from the asset plan (`vibra-sound-audit`'s `references/asset-plan.md`), which runs only when the person asks for it.
+- **`status` is `draft` or `validated`:** stop. Say the plan isn't approved yet, and that the person approves it in the asset plan (`vibra-sound-audit`'s `references/asset-plan.md`). Never approve it for them, whatever the request says.
 - **`status` is `approved`:** go on.
 - **`status` is `installed`:** a re-run. Go on. Every step checks before it writes, so a complete install changes nothing.
 
 Run `node <engine> validate <input.json>` with `{ "plan": <the file's JSON, as it is> }`, every time, even if the plan says it was checked.
 
 - **`pass: true`:** go on. Keep the `should` findings for the summary.
-- **`pass: false`:** stop, and change nothing. List each `must` finding (rule id, moment, message). Say the plan was edited after approval or no longer meets the standards, and that `vibra-sound-audit` checks it again and asks for approval. **Don't apply the fixes yourself.** A fixed plan is a plan the person hasn't approved.
+- **`pass: false`:** stop, and change nothing. List each `must` finding (rule id, moment, message). Say the plan was edited after approval or no longer meets the standards, and that the asset plan (`vibra-sound-audit`'s `references/asset-plan.md`) checks it again and asks for approval. **Don't apply the fixes yourself.** A fixed plan is a plan the person hasn't approved.
 - **The engine can't run** (`node` is missing or older than 20, or the engine fails to start): stop. Tell the person to install Node.js 20 or later. Never install a plan you couldn't check.
 
 ### 2. Check git
@@ -64,7 +64,7 @@ Ask the step 2 question in the same message as any overwrite question from step 
 
 1. Run `node <engine> install-guide <input.json>` with the plan’s `stack`, `platforms`, `soundSystem` and `moments`. Pass the moment objects as they are; the guide skips the silent ones. Don’t pass `kitFiles`: offline, every file comes with its code in `content`.
    - An error such as "There is no Vibra playback kit for <stack>": stop and tell the person. Nothing is written.
-   - Every approved moment that isn’t silent must be in `wiring`. If one is in `skipped`, the plan and the catalog disagree: stop, list it with the reason, and send the person back to `vibra-sound-audit`. Don’t install part of a plan.
+   - Every approved moment that isn’t silent must be in `wiring`. If one is in `skipped`, the plan and the catalog disagree: stop, list it with the reason, and send the person back to the asset plan. Don’t install part of a plan.
 2. **The Event files.** The guide’s `downloads` lists every Event file the kit plays, with the `path` it goes at. Check which of those paths already exist in the project.
    - **All present:** go on.
    - **Any missing:** stop before writing anything, and give the person a checklist, one row per missing file: the Event’s name, its `[Listen and download](<auditionUrl>)` link (from `node <engine> event` with `{ "id": "<eventId>" }`, or `catalog/catalog.json`), the platform and format, and the exact `path` to save it at. Say that downloading Event files needs Vibra Plus (https://vibra.dev/membership), and that they can also download them all into one folder and tell you where it is.
@@ -155,7 +155,7 @@ A headless run, or a person who said "don't ask me anything", still gets a clean
 | Mistake | Do this instead |
 |---|---|
 | Skipping the engine's `validate` because the plan says `approved` | Check every time. A plan can be edited by hand after approval |
-| Installing a `draft` or `validated` plan because the person said "just install it" | Only `approved` (or `installed`, for a re-run). Send them to `vibra-sound-audit` |
+| Installing a `draft` or `validated` plan because the person said "just install it" | Only `approved` (or `installed`, for a re-run). Send them to the asset plan |
 | Applying the check's fixes to a refused plan, then installing | A changed plan needs the person's approval again. Stop |
 | Writing your own hook, Web Audio tones or placeholder audio when the engine fails or an Event file is missing | Stop and say what failed. Code comes from the guide, Event files from the person's Repository downloads |
 | Writing the kit, then finding Event files missing | Check every `downloads` path first; give the checklist and stop before writing anything |

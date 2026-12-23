@@ -9,7 +9,7 @@ metadata:
 
 # Vibra brand sound profile
 
-Writes `.vibra/brand.md`: the brand as **three descriptors** in the sound-system vocabulary (for example **Organic · Grounded · Calm**), the closest Repository sound system, whether interface sounds are on, and a brand → sound map. The audit skill reads this file to pick one sound system for the whole app (rubric rule R-BRAND-15).
+Writes `.vibra/brand.md`: the brand as **three descriptors** in the sound-system vocabulary (for example **Organic · Grounded · Calm**), the closest Repository sound system, whether interface sounds are on, and a brand → sound map. The discovery audit takes its descriptors and don'ts as feel words for the briefs it writes, and never asks the person to pick a sound system. Only the asset plan, which matches needs to existing Repository sounds, uses the sound system line to pick one for the whole app (rubric rule R-BRAND-15).
 
 **Core principle: every brand fact comes from the repo or from the person, and says which.** A fact you can't point to is a question or a default, never a statement.
 
@@ -112,7 +112,7 @@ Create the `.vibra/` folder if needed. Write nothing else.
 
 ### 7. Report
 
-In four lines or fewer: the descriptors, the sound system, interface sounds on or off, what came from defaults (if anything), and the path. Then the next step: "Next, the Vibra sound audit uses this profile to recommend sounds and haptics."
+In four lines or fewer: the descriptors, the sound system, interface sounds on or off, what came from defaults (if anything), and the path. Then the next step: "Next, the Vibra sound audit uses these words to describe the sounds and haptics your app needs."
 
 ## Re-running
 

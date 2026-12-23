@@ -100,6 +100,27 @@ for (const name of fixtures) {
     for (const id of seen) if (!readme.includes(`\`${id}\``)) report(name, `README.md never names \`${id}\``);
   }
 
+  // The discovery answer key (optional): which cue wins when one gesture has
+  // several outcomes, and which moments must not share a need.
+  const needsPath = join(dir, "needs.expected.json");
+  if (existsSync(needsPath)) {
+    const needsKey = readJson(needsPath);
+    const momentIds = new Set((expected.moments ?? []).map((m) => m.id));
+    const known = (id, where) => { if (!momentIds.has(id)) report(name, `needs.expected.json ${where}: ${id} is not a labelled moment`); };
+    for (const c of needsKey.coincidences ?? []) {
+      if (!Array.isArray(c.order) || c.order.length < 2) report(name, `needs.expected.json ${c.id}: order needs at least two moments, the winner first`);
+      for (const id of c.order ?? []) known(id, c.id);
+      const [file, lineStr] = String(c.location).split(/:(?=\d+$)/);
+      const path = join(appRoot, file);
+      const hits = existsSync(path) ? readFileSync(path, "utf8").split(/\r?\n/).flatMap((l, i) => (l.includes(c.anchor) ? [i + 1] : [])) : [];
+      if (hits.length !== 1 || hits[0] !== Number(lineStr)) report(name, `needs.expected.json ${c.id}: anchor not found once on ${c.location}`);
+    }
+    for (const d of needsKey.distinctNeeds ?? []) {
+      for (const id of d.moments ?? []) known(id, "distinctNeeds");
+      if (!d.why) report(name, `needs.expected.json distinctNeeds ${d.moments}: say why in one sentence`);
+    }
+  }
+
   const picks = [];
   for (const b of ["brand-a", "brand-b"]) {
     const bExpectedPath = join(dir, b, "expected.json");
