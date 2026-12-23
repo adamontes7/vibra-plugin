@@ -44,6 +44,8 @@ It prints `{ "ok": true, "data": ..., "summary": ... }` or `{ "ok": false, "erro
 
 If `node` is missing or older than 20, follow [When Node can't run](#when-node-cant-run).
 
+**Every question offers a recommended answer.** Put the option you'd pick first, from the repo's evidence, and say why in a few words. In a question dialog (in Claude Code, AskUserQuestion), end that option's label with "(Recommended)" and give the reason in its description. In plain text, write **Recommended:** and the option, then the reason. A recommendation is never an answer: wait for the person to choose, and when no one can (a headless run), say the recommendation was used. Two kinds of question carry none: a check of your own work ("Did I get that right?") and an open invitation ("Is there a moment … that I missed?").
+
 ## The steps
 
 ### 0. Understand the business
@@ -54,7 +56,7 @@ If `.vibra/business.md` exists and says `Confirmed by the person: yes`, read it,
 
 Otherwise:
 1. **Read first:** the README, landing or app store copy, the app's name, its main screens' titles and its onboarding. Note each fact with its `file:line`.
-2. **Ask only what the repo didn't answer.** Ask meaning questions about the business, not about sound. Give your best guess from the repo as the first option. Use the host's question dialog if it has one (in Claude Code, AskUserQuestion, up to four questions). Otherwise ask in plain text, at most three in one message, and end your turn.
+2. **Ask only what the repo didn't answer.** Ask meaning questions about the business, not about sound. Give your best guess from the repo as the first option, marked recommended. Use the host's question dialog if it has one (in Claude Code, AskUserQuestion, up to four questions). Otherwise ask in plain text, at most three in one message, and end your turn.
 
    | Ask about | Example | Why it matters |
    |---|---|---|
@@ -139,7 +141,7 @@ One need is one thing for the sound team to make.
 
 ### 6. Ask what the repo can't answer
 
-Repo evidence first. Ask only when the answer would change a recommendation, and offer your best-supported guess so the person can confirm it in one click. Ask at most four questions per round with the question dialog, or three in plain text, and end your turn. For example:
+Repo evidence first. Ask only when the answer would change a recommendation, and offer your best-supported guess as the recommended first option so the person can confirm it in one click. Ask at most four questions per round with the question dialog, or three in plain text, and end your turn. For example:
 - "I found 'Campaign scheduled' and 'First message delivered.' Which one feels like completion to the person who launched it?"
 - "Do reviewers approve these one at a time, or clear thirty in a sitting?"
 - "Should saving a draft and publishing it feel the same, or recognizably different?"

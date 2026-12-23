@@ -7,6 +7,12 @@ installs to it.
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-23
+
+### Changed
+- **Every question offers a recommended answer.** The audit's business and follow-up questions, the brand questions, the review card, the Adjust question, the asset plan's tie, approval and re-audit questions, and the install's git and file-matching questions all list the option Vibra would pick first, with a short reason. In a question dialog (Claude Code's AskUserQuestion) its label ends with "(Recommended)"; in plain text it reads **Recommended:**. A recommendation is never an answer: the person still chooses, and a headless run says when it used one. Checks of Vibra's own work ("Did I get that right?") and the open "anything I missed?" question carry none.
+- The needs tool's card marks the recommended option, **Approve both** (recommended), and `card --json` returns it as `recommended`: what the audit proposed, or **Keep silent** when it proposed nothing.
+
 ## [0.5.0] - 2026-12-23
 
 ### Changed

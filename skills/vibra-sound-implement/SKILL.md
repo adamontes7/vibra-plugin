@@ -53,10 +53,12 @@ Run `node <engine> validate <input.json>` with `{ "plan": <the file's JSON, as i
 
 Run `git status --porcelain` and `git branch --show-current`.
 
-- **Not a git repository:** say that undoing will mean deleting the listed files by hand, and ask whether to go on.
+Every question here offers a recommended option, listed first with a short reason: in a question dialog (in Claude Code, AskUserQuestion), its label ends with "(Recommended)"; in plain text, write **Recommended:**. The person still chooses.
+
+- **Not a git repository:** say that undoing will mean deleting the listed files by hand, and ask whether to go on. Recommend **Stop so I can run `git init` first**.
 - **Uncommitted changes only in files this install writes or edits** (the table above, for this plan): that's an earlier run of this skill. Go on, and mention it in the summary.
-- **Uncommitted changes in any other file:** ask before writing anything: carry on over them, or stop so they can commit or stash. If no one can answer (a headless run), stop here.
-- **Clean:** offer a new branch, `vibra/sound-install`. On yes, run `git switch -c vibra/sound-install`. If no one answers, stay on the current branch and say so in the summary.
+- **Uncommitted changes in any other file:** ask before writing anything: carry on over them, or stop so they can commit or stash. Recommend **Stop so I can commit or stash**, so the install can be undone on its own. If no one can answer (a headless run), stop here.
+- **Clean:** offer a new branch, `vibra/sound-install`, as the recommended option. On yes, run `git switch -c vibra/sound-install`. If no one answers, stay on the current branch and say so in the summary.
 
 Ask the step 2 question in the same message as any overwrite question from step 4, once you have the guide.
 
@@ -68,7 +70,7 @@ Ask the step 2 question in the same message as any overwrite question from step 
 2. **The Event files.** The guide’s `downloads` lists every Event file the kit plays, with the `path` it goes at. Check which of those paths already exist in the project.
    - **All present:** go on.
    - **Any missing:** stop before writing anything, and give the person a checklist, one row per missing file: the Event’s name, its `[Listen and download](<auditionUrl>)` link (from `node <engine> event` with `{ "id": "<eventId>" }`, or `catalog/catalog.json`), the platform and format, and the exact `path` to save it at. Say that downloading Event files needs Vibra Plus (https://vibra.dev/membership), and that they can also download them all into one folder and tell you where it is.
-   - **The person names a folder:** match each needed file by Event, platform and format (the guide’s file names, such as `organic_natural_send_web.wav`, say all three). Show the matches and ask before copying. A file you can’t match with certainty stays on the checklist: never guess which file is which Event, and never use a file that isn’t from the Repository.
+   - **The person names a folder:** match each needed file by Event, platform and format (the guide’s file names, such as `organic_natural_send_web.wav`, say all three). Show the matches and ask before copying, recommending **Copy these matches**. A file you can’t match with certainty stays on the checklist: never guess which file is which Event, and never use a file that isn’t from the Repository.
    - End your turn on the checklist. Running this skill again once the files are in place picks up from here. Nothing has been written, so nothing is half-installed.
    - **One Event can have several files per platform.** Following the UX Sound Set brief, Tap and Tick come with four round-robin takes (files after the first end in `_02`, `_03`, `_04`), and the loop assets (Urgent Loop, Processing Loop) come with an ending (a file ending in `_end`). The kit plays the first take and the main part for now, so the others are optional.
 

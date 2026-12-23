@@ -52,7 +52,7 @@ If nothing brand-like exists, say so in one sentence: "I found no brand docs, to
 
 ### 4. Ask at most five questions, one per message
 
-Ask only what the evidence didn't answer. Each question carries a suggested default, taken from the evidence where possible, so the person can just say "yes":
+Ask only what the evidence didn't answer. Each question carries a recommended answer, taken from the evidence where possible, so the person can just say "yes". Put it first and say where it came from: in a question dialog (in Claude Code, AskUserQuestion), end its label with "(Recommended)" and put the source in its description; in plain text, write **Recommended:** and the answer. The defaults below are the recommendation when the evidence says nothing:
 
 1. **Personality in three words.** "From BRAND.md I'd say *unhurried, warm, earthy*. Right?"
 2. **Who uses it and where** (quiet office, commute, gym, kids, in bed). Default from the audience you found, else "on a phone, out and about".
@@ -61,7 +61,7 @@ Ask only what the evidence didn't answer. Each question carries a suggested defa
 5. **One product whose feel they love.** Default: none given.
 
 Rules:
-- One question per message, then wait for the answer.
+- One question per message, then wait for the answer. The recommendation is not the answer until the person accepts it.
 - A question the evidence already answers is not asked. List the answer under "Questions asked" as *(from the repo, not asked)* so the person can correct it.
 - If the person says "use your defaults", "just pick", or no one can answer (a headless run), stop asking and take the defaults. Record each as *(default, not asked)*.
 - Five is the ceiling for the whole run, follow-ups included.

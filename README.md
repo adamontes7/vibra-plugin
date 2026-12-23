@@ -8,7 +8,7 @@ You review each moment, deciding sound and haptic separately: approve, adjust, k
 
 **It works offline, with no catalog.** The audit doesn't connect to an MCP server, needs no sign-in, names no catalog sounds and links to no files. The sounds it discovers may not exist yet. That's the point.
 
-> **Status: 0.5.0, not yet published to a public marketplace.** The same repo installs in Claude Code, Codex, VS Code, Grok Build (formerly Cursor), Gemini CLI and Devin Desktop (formerly Windsurf). It needs Node.js 20 or later.
+> **Status: 0.5.1, not yet published to a public marketplace.** The same repo installs in Claude Code, Codex, VS Code, Grok Build (formerly Cursor), Gemini CLI and Devin Desktop (formerly Windsurf). It needs Node.js 20 or later.
 
 ## Install (Claude Code)
 
@@ -99,7 +99,7 @@ Ask your agent to add sound or haptics to your app, or run `/vibra:audit`. The s
 3. **Traces what actually happens.** For each important interaction it follows the code from the UI action, through the state change or service response, to what the person sees. It records who needs the feedback, what became true, when the cue would fire, what the app already shows, and a code reference with an anchor that survives line moves. It tells a request being queued apart from the work finishing, fires once for a batch or a retried call, and when one gesture causes several outcomes (one check-in completes today's list *and* earns a seven-day streak) it says which cue plays. Pressing Play needs no cue, because the audio starting is the confirmation.
 4. **Says what each moment needs**, sound and haptic separately, each with one sentence of why.
 5. **Groups the moments into needs.** One quiet confirmation can serve six places. A noticeable "export ready" and a celebratory "first achievement" are needs of their own, even though all three are successes, and each need says in one sentence how it differs.
-6. **Asks what the repo can't answer**, each question with its best guess: "Do reviewers approve these one at a time, or clear thirty in a sitting?" It always ends with "Is there a moment where you expected to feel or hear something that I missed?"
+6. **Asks what the repo can't answer**, each question with its best guess as the recommended first option: "Do reviewers approve these one at a time, or clear thirty in a sitting?" It always ends with "Is there a moment where you expected to feel or hear something that I missed?"
 7. Saves everything with the needs tool and shows the first review card.
 
 ## Review (`/vibra:review`, `vibra-sound-review`)
@@ -110,7 +110,7 @@ One card per moment:
 > When the export finishes and the file is available to download.
 > **Sound** — A short, noticeable success sound. Someone may have switched tabs while waiting.
 > **Haptic** — One light confirmation on mobile.
-> **Approve both** · **Adjust** · **Keep silent** · **Review later**
+> **Approve both** (recommended) · **Adjust** · **Keep silent** · **Review later**
 
 Approving means "I want this feedback at this moment". It installs nothing. Click a button where your agent has them, or just answer: "Approve the sound, leave the haptic undecided", or "Only when the export finishes in the background". **Adjust** changes either channel, describes a different feel, or corrects when it fires. You can also rename, split or merge needs, change which cue wins, or add a moment the audit missed. It's kept in your words and marked as yours.
 
@@ -133,7 +133,7 @@ Everything stays in your repo. Nothing is sent anywhere.
 
 ## Brand sound profile (`vibra-brand-sound`)
 
-The skill reads the brand from your repo and from `.vibra/business.md`, quoting where each fact came from. It asks you at most five short questions, then writes `.vibra/brand.md`:
+The skill reads the brand from your repo and from `.vibra/business.md`, quoting where each fact came from. It asks you at most five short questions, each with a recommended answer, then writes `.vibra/brand.md`:
 - three descriptors in the sound-system vocabulary (such as **Organic · Grounded · Calm**);
 - the closest sound system;
 - whether interface sounds are on;
