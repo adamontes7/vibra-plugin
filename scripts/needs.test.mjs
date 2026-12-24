@@ -167,6 +167,69 @@ test("the card is compact and matches the review shape", () => {
   assert.equal(json.code, "src/export.ts:6");
 });
 
+test("the batch review asks one approve-all question, and approving it decides every open channel", () => {
+  const { cli, apply, pl, record } = setup();
+  const ids = cli("merge", "proposal.json").data.keys.placements;
+  // A decision made one by one before the batch is kept.
+  apply([{ op: "decide", placement: ids.note, sound: "silent", haptic: "approved" }]);
+  const plan = cli("plan", "--json").data;
+  assert.equal(plan.first.recommended, "Approve all");
+  assert.deepEqual(plan.first.options, ["Approve all", "Go through them", "Review later"]);
+  assert.equal(plan.moments, 3);
+  assert.deepEqual(plan.groups.map((g) => [g.name, g.moments.length, g.recommended]), [["Quiet confirmation", 2, "Approve both"], ["Export ready", 1, "Approve both"]]);
+  assert.ok(plan.maxQuestions < 10);
+  assert.match(cli("plan").text, /\*\*Approve all\*\* \(recommended\) · \*\*Go through them\*\* \(at most 2 questions\)/);
+
+  const res = apply([{ op: "decide-many", all: true, both: "approved", words: "Approve all" }]).data;
+  assert.equal(res.progress.toReview, 0);
+  assert.deepEqual(res.cards.map((c) => c.id).sort(), [ids.draft, ids.export, ids.settings].sort());
+  assert.equal(pl(ids.note).sound.decision, "silent");
+  assert.equal(pl(ids.note).haptic.decision, "approved");
+  assert.equal(pl(ids.export).haptic.decision, "approved");
+  assert.equal(record().placements.find((p) => p.id === ids.draft).sound.words, "Approve all");
+  assert.equal(cli("plan", "--json").data.done, true);
+});
+
+test("grouped answers: one need at a time, sound only, and everything except one moment", () => {
+  const { cli, apply, pl } = setup();
+  const ids = cli("merge", "proposal.json").data.keys.placements;
+  const quiet = cli("plan", "--json").data.groups[0].key;
+  apply([{ op: "decide-many", need: quiet, sound: "approved", haptic: "silent", words: "Sound only" }]);
+  for (const id of [ids.draft, ids.note, ids.settings]) {
+    assert.equal(pl(id).sound.decision, "approved");
+    assert.equal(pl(id).haptic.decision, "silent");
+  }
+  assert.equal(pl(ids.export).sound.decision, "undecided");
+
+  const fresh = setup();
+  const fids = fresh.cli("merge", "proposal.json").data.keys.placements;
+  fresh.apply([{ op: "decide-many", all: true, except: ["Export ready"], both: "approved" }]);
+  assert.equal(fresh.pl(fids.export).sound.decision, "undecided");
+  assert.equal(fresh.pl(fids.draft).sound.decision, "approved");
+  assert.throws(() => fresh.apply([{ op: "decide-many", both: "approved" }]), /say which moments/);
+});
+
+test("more than eight needs: the least involved share one last question, so the review stays under ten", () => {
+  const p = draftboardProposal();
+  for (let i = 1; i <= 9; i++) {
+    p.needs.push({ key: `n${i}`, name: `Extra ${i}`, family: "info", means: `Extra thing ${i}.`, distinct: `Number ${i}.`, haptic: "One light tap." });
+    p.placements.push({ key: `p${i}`, title: `Extra moment ${i}`, need: `n${i}`, when: `When extra ${i} happens.` });
+  }
+  const { cli, apply } = setup(DRAFTBOARD, p);
+  cli("merge", "proposal.json");
+  const plan = cli("plan", "--json").data;
+  assert.equal(plan.needs, 11);
+  assert.equal(plan.groups.length, 8);
+  assert.equal(plan.maxQuestions, 9);
+  const rest = plan.groups.at(-1);
+  assert.equal(rest.key, "rest");
+  assert.equal(rest.recommended, "Approve all");
+  assert.equal(rest.needs.length, 4);
+  assert.equal(plan.groups[0].name, "Quiet confirmation");
+  const res = apply([{ op: "decide-many", needs: rest.needs, both: "approved" }]).data;
+  assert.equal(res.results[0].placements.length, 4);
+});
+
 test("two distinct success sounds are approved in one app, and one sound is reused across three places", () => {
   const { cli, apply, summary, record } = setup();
   const merged = cli("merge", "proposal.json").data;

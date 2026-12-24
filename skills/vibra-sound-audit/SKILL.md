@@ -195,13 +195,11 @@ Add `"need": "<need id>"` in place of `newNeed` when an existing need fits. The 
 
 In chat, show:
 - one line on what the business is for;
-- the needs as a short table: name, what it tells the person, sound, haptic, and how many places use it. Before review, every one is a suggestion;
-- the coincidences, one line each ("One check-in: 7-day streak > All done > Habit checked off");
 - a one-line count of places left silent ("9 places left silent; the summary lists them");
-- open questions, if any;
-- the path `.vibra/sound-needs.md`.
+- the path `.vibra/sound-needs.md`;
+- the review plan from `node <needs> plan`, exactly as printed: the cues as a table (what each tells the person, sound, haptic, the moments that use it), the coincidences and open questions, and the approve-all question. Before review, every cue is a suggestion. Show the table once.
 
-Then start the review: follow the `vibra-sound-review` skill from its step 2, with the first card from `node <needs> card next`. **Only the person approves.** End your turn on the card's question. "Use your defaults" or "just do it" covers the business questions, not approval. In a headless run, stop with every moment not reviewed and say the review is pending (`/vibra:review` resumes it).
+Then start the review: follow the `vibra-sound-review` skill from its step 2, the batch review from `node <needs> plan`: one "approve all?" question, then at most eight by cue. **Only the person approves.** End your turn on the review's question. "Use your defaults" or "just do it" covers the business questions, not approval. In a headless run, stop with every moment not reviewed and say the review is pending (`/vibra:review` resumes it).
 
 ## Running it again
 

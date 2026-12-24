@@ -10,6 +10,8 @@
 //
 //   node needs.mjs merge <proposal.json | ->   add an audit's findings; keeps every decision
 //   node needs.mjs apply <ops.json | ->        the person's decisions and edits
+//   node needs.mjs plan                        the batch review: one approve-all question, then at most
+//                                              eight grouped ones (Markdown; --json for data)
 //   node needs.mjs card [<moment> | next]      the review card for one moment (Markdown; --json for data)
 //   node needs.mjs status                      review progress and the next moment to review
 //   node needs.mjs summary                     write .vibra/sound-needs.md (--stdout to print it instead)
@@ -502,6 +504,46 @@ const OPS = {
     return { placement: p.id, did: done.join(", ") };
   },
 
+  // One answer for many moments: every moment of the named needs (or the named
+  // moments, or all of them) that still has an unanswered channel. Decisions the
+  // person already made one by one are kept; only open channels are filled.
+  "decide-many"(record, op, ctx) {
+    let list = active(record.placements);
+    if (op.needs || op.need) {
+      const ids = new Set([].concat(op.needs ?? op.need).map((ref) => requireNeed(record, ref).id));
+      list = list.filter((p) => ids.has(p.need));
+    } else if (op.placements) {
+      const ids = new Set(op.placements.map((ref) => requirePlacement(record, ref).id));
+      list = list.filter((p) => ids.has(p.id));
+    } else if (op.all !== true) fail("decide-many: say which moments (needs, placements, or all: true)");
+    if (op.except) {
+      const skip = new Set();
+      for (const ref of [].concat(op.except)) {
+        const needId = resolveNeedRef(record, ref);
+        if (needId) placementsOf(record, needId).forEach((p) => skip.add(p.id));
+        else skip.add(requirePlacement(record, ref).id);
+      }
+      list = list.filter((p) => !skip.has(p.id));
+    }
+    const open = (p, ch) => { const d = p[ch]?.decision ?? "undecided"; return d === "undecided" || (op.later && d === "deferred"); };
+    const touched = [];
+    const counts = {};
+    for (const p of list) {
+      let did = false;
+      for (const ch of CHANNELS) {
+        const raw = op[ch] ?? op.both;
+        if (raw === undefined || !briefOf(record, p, ch) || !open(p, ch)) continue;
+        const d = decisionOf(raw);
+        setDecision(record, p, ch, d, ctx, op);
+        counts[`${ch} ${DECISION_WORDS[d].toLowerCase()}`] = (counts[`${ch} ${DECISION_WORDS[d].toLowerCase()}`] ?? 0) + 1;
+        did = true;
+      }
+      if (did) { p.updatedAt = ctx.now; touched.push(p.id); }
+    }
+    const did = touched.length ? `${plural(touched.length, "moment")}: ${Object.entries(counts).map(([k, n]) => `${k} ${n}`).join(", ")}` : "nothing left open there";
+    return { placements: touched, target: op.all ? "all" : [].concat(op.needs ?? op.need ?? op.placements ?? []).join(","), did };
+  },
+
   adjust(record, op, ctx) {
     const p = requirePlacement(record, op.placement);
     guardCatalogFree(pick(op, ["sound", "haptic", "soundWhy", "hapticWhy", "when", "fires", "conditions", "title", "words", "name", "distinct"]), `adjust ${p.id}`);
@@ -724,6 +766,115 @@ export function renderCard(record, p) {
   return out.join("\n");
 }
 
+// ---------- the batch review ----------
+
+// The review asks at most 1 + MAX_GROUPS approval questions: "approve all the
+// recommendations?" and, only if the person wants to go through them, one
+// question per need. Past MAX_GROUPS needs, the least involved ones share a last
+// question.
+export const MAX_GROUPS = 8;
+
+function groupOptions(proposed) {
+  if (proposed.length === 2) return ["Approve both", "Sound only", "Keep silent", "Adjust"];
+  if (proposed.length === 1) return [`Approve ${proposed[0]}`, "Keep silent", "Review later", "Adjust"];
+  return ["Keep silent", "Adjust"];
+}
+
+export function planData(record, opts = {}) {
+  const open = (p) => placementState(record, p) === "to review" || (opts.later && placementState(record, p) === "later");
+  const moments = active(record.placements).filter(open);
+  const byNeed = new Map();
+  for (const p of moments) {
+    if (!byNeed.has(p.need)) byNeed.set(p.need, []);
+    byNeed.get(p.need).push(p);
+  }
+  const ids = new Set(moments.map((p) => p.id));
+  const flagged = (ps) => ps.some((p) => record.questions.some((q) => !q.answer && q.affects?.includes(p.id)) || record.coincidences.some((c) => !c.confirmed && c.order.includes(p.id)));
+  const groups = [...byNeed.entries()].map(([needId, ps], i) => {
+    const need = needById(record, needId);
+    const proposed = CHANNELS.filter((ch) => need?.[ch]);
+    const question = record.questions.find((q) => !q.answer && q.affects?.some((id) => ps.some((p) => p.id === id)));
+    const coincidences = record.coincidences.filter((c) => c.order.some((id) => ids.has(id) && ps.some((p) => p.id === id)))
+      .map((c) => ({ id: c.id, gesture: c.gesture, order: c.order.map((id) => titleOf(record, id)), confirmed: !!c.confirmed }));
+    const options = groupOptions(proposed);
+    return {
+      key: needId,
+      needs: [needId],
+      name: need?.name ?? needId,
+      means: need?.means ?? null,
+      sound: need?.sound ?? null,
+      haptic: need?.haptic ?? null,
+      proposed,
+      moments: ps.map((p) => ({ id: p.id, title: p.title, when: p.when })),
+      question: question ? { id: question.id, text: question.text, guess: question.guess } : null,
+      coincidences,
+      options,
+      recommended: options[0],
+      flagged: flagged(ps),
+      order: i,
+    };
+  });
+  // Needs with an open question or an unconfirmed coincidence come first, then the most used.
+  groups.sort((a, b) => (b.flagged - a.flagged) || (b.moments.length - a.moments.length) || (a.order - b.order));
+  let shown = groups;
+  if (groups.length > MAX_GROUPS) {
+    shown = groups.slice(0, MAX_GROUPS - 1);
+    const rest = groups.slice(MAX_GROUPS - 1);
+    shown.push({
+      key: "rest",
+      needs: rest.flatMap((g) => g.needs),
+      name: `The other ${plural(rest.length, "cue")}`,
+      means: null,
+      sound: null,
+      haptic: null,
+      proposed: [...new Set(rest.flatMap((g) => g.proposed))],
+      moments: rest.flatMap((g) => g.moments),
+      parts: rest.map((g) => ({ need: g.key, name: g.name, places: g.moments.length })),
+      question: null,
+      coincidences: rest.flatMap((g) => g.coincidences),
+      options: ["Approve all", "Keep silent", "Review later", "Go through them"],
+      recommended: "Approve all",
+      flagged: false,
+    });
+  }
+  for (const g of shown) delete g.order;
+  const channels = Object.fromEntries(CHANNELS.map((ch) => [ch, moments.filter((p) => briefOf(record, p, ch)).length]));
+  return {
+    done: moments.length === 0,
+    moments: moments.length,
+    needs: byNeed.size,
+    channels,
+    first: { text: `Approve all ${plural(moments.length, "recommendation")}?`, options: ["Approve all", "Go through them", "Review later"], recommended: "Approve all" },
+    groups: shown,
+    maxQuestions: 1 + shown.length,
+    progress: progress(record, opts),
+  };
+}
+
+export function renderPlan(record, opts = {}) {
+  const d = planData(record, opts);
+  if (d.done) return `Every moment has a decision. ${d.progress.line}.`;
+  const out = [
+    `**${plural(d.moments, "moment")} to review, ${plural(d.needs, "cue")} to make** (${d.channels.sound} with a sound, ${d.channels.haptic} with a haptic)`,
+    "",
+    "| Cue | What it tells the person | Sound | Haptic | Moments |",
+    "|---|---|---|---|---|",
+  ];
+  for (const g of d.groups) {
+    if (g.key === "rest") {
+      out.push(`| ${g.name} | ${g.parts.map((x) => `${cell(x.name)} (${x.places})`).join(", ")} | as proposed | as proposed | ${g.moments.length} |`);
+      continue;
+    }
+    out.push(`| **${cell(g.name)}** | ${cell(g.means) || "—"} | ${cell(g.sound) || "—"} | ${cell(g.haptic) || "—"} | ${g.moments.map((m) => cell(m.title)).join(", ")} |`);
+  }
+  const notes = [];
+  for (const g of d.groups) for (const c of g.coincidences) notes.push(`${sentence(c.gesture).replace(/\.$/, "")}: only one cue plays, the first of ${c.order.join(" > ")}.`);
+  for (const g of d.groups) if (g.question) notes.push(`Open question: ${g.question.text}${g.question.guess ? ` My guess, used if you approve: ${g.question.guess}` : ""}`);
+  if (notes.length) out.push("", ...[...new Set(notes)].map((n) => `- ${n}`));
+  out.push("", `**Approve all** (recommended) · **Go through them** (at most ${plural(d.groups.length, "question")}) · **Review later**`);
+  return out.join("\n");
+}
+
 function originText(n) {
   if (n.origin === "requested") return n.words ? `You asked: “${n.words}”` : n.splitFrom ? "You split it out" : "You asked for it";
   return n.changedByPerson ? "Vibra suggested, you changed it" : "Vibra suggested";
@@ -908,7 +1059,7 @@ export function run(argv, { cwd = process.cwd() } = {}) {
   const out = (data, summary) => ({ ok: true, data, summary, text: null });
 
   if (!cmd || cmd === "help" || cmd === "--help") {
-    return { ok: true, text: readFileSync(fileURLToPath(import.meta.url), "utf8").split("\n").slice(1, 24).map((l) => l.replace(/^\/\/ ?/, "")).join("\n") };
+    return { ok: true, text: readFileSync(fileURLToPath(import.meta.url), "utf8").split("\n").slice(1, 26).map((l) => l.replace(/^\/\/ ?/, "")).join("\n") };
   }
 
   const record = loadRecord(file, now);
@@ -936,7 +1087,7 @@ export function run(argv, { cwd = process.cwd() } = {}) {
       const results = applyOps(record, ops, ctx);
       const reopened = persist();
       const prog = progress(record);
-      const touched = [...new Set(results.map((r) => r.placement).filter(Boolean))].map((id) => placementById(record, id));
+      const touched = [...new Set(results.flatMap((r) => r.placements ?? (r.placement ? [r.placement] : [])))].map((id) => placementById(record, id));
       const briefs = [...new Set([...touched.map((p) => p.need), ...results.map((r) => r.need).filter(Boolean)])].map((id) => {
         const n = needById(record, id);
         const st = needStats(record, n);
@@ -949,6 +1100,11 @@ export function run(argv, { cwd = process.cwd() } = {}) {
       const loc = relocate(record, root);
       persist();
       return out(loc, `${plural(loc.moved.length, "reference")} moved, ${loc.missing.length} not found`);
+    }
+    case "plan": {
+      normalize(record, ctx);
+      const data = { ...planData(record, { later: opts.later }), markdown: renderPlan(record, { later: opts.later }) };
+      return opts.json ? out(data, data.done ? "Every moment has a decision" : `${plural(data.moments, "moment")} in ${plural(data.groups.length, "group")}`) : { ok: true, text: `${data.markdown}\n` };
     }
     case "card": {
       normalize(record, ctx);
@@ -989,7 +1145,7 @@ export function run(argv, { cwd = process.cwd() } = {}) {
       return res.errors.length ? { ok: false, error: res.errors.join("; "), data: res } : out(res, `Record OK${res.warnings.length ? `, ${plural(res.warnings.length, "warning")}` : ""}`);
     }
     default:
-      fail(`unknown command "${cmd}": use merge, apply, card, status, summary, relocate or check`);
+      fail(`unknown command "${cmd}": use merge, apply, plan, card, status, summary, relocate or check`);
   }
 }
 
