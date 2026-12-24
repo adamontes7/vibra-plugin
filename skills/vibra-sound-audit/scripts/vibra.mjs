@@ -24681,7 +24681,7 @@ function catalogJson() {
     ];
   });
   return {
-    engineVersion: "0.5.1",
+    engineVersion: "0.6.0",
     rubricVersion: RUBRIC_VERSION,
     builtAt: "2026-12-23T20:18:56.466Z",
     soundSystems: systems.map((s) => ({
@@ -24755,7 +24755,7 @@ function main(argv) {
     return 0;
   }
   if (command === "version") {
-    print({ ok: true, engineVersion: "0.5.1", rubricVersion: RUBRIC_VERSION, builtAt: "2026-12-23T20:18:56.466Z" });
+    print({ ok: true, engineVersion: "0.6.0", rubricVersion: RUBRIC_VERSION, builtAt: "2026-12-23T20:18:56.466Z" });
     return 0;
   }
   if (command === "catalog") {
