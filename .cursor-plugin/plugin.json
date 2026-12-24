@@ -1,7 +1,7 @@
 {
   "name": "vibra",
   "displayName": "Vibra",
-  "version": "0.5.1",
+  "version": "0.6.0",
   "description": "Find the sounds and haptics your app needs. Asks about your business first, traces what really happens in your app, and describes in plain words each sound or haptic that would help: when it fires and why. You approve, adjust or keep each moment silent, and the needs are saved locally in .vibra/. Works offline: no MCP server, no sign-in, no catalog needed.",
   "author": {
     "name": "Vibra"

@@ -7,6 +7,17 @@ installs to it.
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-23
+
+### Changed
+- **The review takes at most nine approval questions.** `/vibra:review` now opens with one table of every recommended cue and the moments that use it, and one question: **Approve all** (recommended) · **Go through them** · **Review later**. Going through them asks one question per cue, not per moment, four to a dialog. Past eight cues, the least involved share a last question. Answers like "approve all but keep the reset silent" work too. Approving all also confirms the plan's coincidence orders and the guesses on its open questions.
+- Single cards stay for a moment opened by name, for Adjust, and when the person asks to go one by one.
+- The audit's business questions are unchanged.
+
+### Added
+- The needs tool's `plan` command (Markdown, or `--json` with `first`, `groups` and `maxQuestions`), and the `decide-many` op: one decision for every open channel of the named needs, the named moments, or all of them, with `except`. It never overwrites a decision made earlier.
+- Tests: approve all keeps an earlier one-by-one decision, sound only by cue, all but one moment, and eleven cues folded into eight groups (nine questions).
+
 ## [0.5.1] - 2026-12-23
 
 ### Changed

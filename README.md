@@ -8,7 +8,7 @@ You review each moment, deciding sound and haptic separately: approve, adjust, k
 
 **It works offline, with no catalog.** The audit doesn't connect to an MCP server, needs no sign-in, names no catalog sounds and links to no files. The sounds it discovers may not exist yet. That's the point.
 
-> **Status: 0.5.1, not yet published to a public marketplace.** The same repo installs in Claude Code, Codex, VS Code, Grok Build (formerly Cursor), Gemini CLI and Devin Desktop (formerly Windsurf). It needs Node.js 20 or later.
+> **Status: 0.6.0, not yet published to a public marketplace.** The same repo installs in Claude Code, Codex, VS Code, Grok Build (formerly Cursor), Gemini CLI and Devin Desktop (formerly Windsurf). It needs Node.js 20 or later.
 
 ## Install (Claude Code)
 
@@ -100,11 +100,17 @@ Ask your agent to add sound or haptics to your app, or run `/vibra:audit`. The s
 4. **Says what each moment needs**, sound and haptic separately, each with one sentence of why.
 5. **Groups the moments into needs.** One quiet confirmation can serve six places. A noticeable "export ready" and a celebratory "first achievement" are needs of their own, even though all three are successes, and each need says in one sentence how it differs.
 6. **Asks what the repo can't answer**, each question with its best guess as the recommended first option: "Do reviewers approve these one at a time, or clear thirty in a sitting?" It always ends with "Is there a moment where you expected to feel or hear something that I missed?"
-7. Saves everything with the needs tool and shows the first review card.
+7. Saves everything with the needs tool and shows the review plan: every cue in one table, with one question to approve them all.
 
 ## Review (`/vibra:review`, `vibra-sound-review`)
 
-One card per moment:
+Reviewing takes **at most nine approval questions**. First, one table of every cue the audit recommends, with the moments that use each, and one question:
+
+> **Approve all** (recommended) · **Go through them** (at most 8 questions) · **Review later**
+
+Approve all and you're done. Go through them and you get one question per cue (a cue shared by six moments is one answer), four to a dialog, each with its recommendation first. Past eight cues, the least involved share the last question. You can also answer in your own words: "approve all but keep the reset silent".
+
+Open any moment by name (`/vibra:review export`) to see its card:
 
 > **Export ready**
 > When the export finishes and the file is available to download.
